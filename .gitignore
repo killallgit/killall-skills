@@ -21,3 +21,6 @@ _old
 tmp/
 .venv
 ___*
+
+# Plugin eval run output
+skills/*/evals/results/
