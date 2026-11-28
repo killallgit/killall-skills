@@ -31,7 +31,6 @@ def identity(login):
 
 
 def bot(login):
-    """Known bot identities plus GitHub's general bot suffix."""
     login = login or ""
     return login.endswith("[bot]") or login.lower() in {"coderabbitai", "copilot", "copilot-pull-request-reviewer", "github-copilot"}
 
@@ -60,7 +59,6 @@ class Client:
         return json.loads(result.stdout)
 
     def pages(self, endpoint):
-        # gh pagination handles check/status/comment collections beyond page one.
         return self.gh("api", "--paginate", "--slurp", endpoint)
 
     def snapshot(self, pr):
