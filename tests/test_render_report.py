@@ -26,32 +26,26 @@ FINDINGS = {
 }
 
 
-def test_render_escapes_candidate_text():
-    html = render(FINDINGS, date="2026-11-08")
+def candidate(**changes):
+    return {**FINDINGS["candidates"][0], **changes}
+
+
+def test_render_escapes_candidate_text_and_accepts_null_optional_fields():
+    findings = {**FINDINGS, "candidates": [candidate(rules=None, adr_conflict=None)]}
+
+    html = render(findings, date="2026-11-08")
 
     assert "Deepen &lt;Order&gt; intake" in html
     assert "<Order>" not in html
 
 
-def test_render_rejects_an_unknown_strength():
-    bad = {
-        **FINDINGS,
-        "candidates": [{**FINDINGS["candidates"][0], "strength": "maybe"}],
-    }
+def test_bead_plan_is_one_epic_with_a_one_line_child_per_candidate():
+    findings = {**FINDINGS, "candidates": [candidate(solution="merge\nthem")]}
 
-    with pytest.raises(InvalidFindings):
-        render(bad, date="2026-11-08")
-
-
-def test_bead_plan_is_one_epic_with_a_child_per_candidate():
-    epic, *children = bead_plan(FINDINGS, date="2026-11-08")
+    epic, *children = bead_plan(findings, date="2026-11-08")
 
     assert epic.type == "epic"
-    assert children == [Bead("Deepen Order intake", "task", 2, "s", parent="epic")]
-
-
-def candidate(**changes):
-    return {**FINDINGS["candidates"][0], **changes}
+    assert children == [Bead("Deepen Order intake", "task", 2, "merge them", parent="epic")]
 
 
 @pytest.mark.parametrize(
@@ -80,6 +74,7 @@ def candidate(**changes):
         },
         {**FINDINGS, "top": True},
         {**FINDINGS, "candidates": [candidate(files="src/ordering")]},
+        {**FINDINGS, "candidates": [candidate(strength="maybe")]},
         {**FINDINGS, "glossary": [{"term": "Order"}]},
     ],
     ids=[
@@ -91,23 +86,10 @@ def candidate(**changes):
         "priority-out-of-range",
         "bool-top",
         "files-not-a-list",
+        "unknown-strength",
         "glossary-without-definition",
     ],
 )
 def test_render_rejects_malformed_findings(findings):
     with pytest.raises(InvalidFindings):
         render(findings, date="2026-11-08")
-
-
-def test_render_accepts_null_optional_fields():
-    findings = {**FINDINGS, "candidates": [candidate(rules=None, adr_conflict=None)]}
-
-    render(findings, date="2026-11-08")
-
-
-def test_bead_plan_collapses_multiline_text_to_one_line():
-    findings = {**FINDINGS, "candidates": [candidate(solution="merge\nthem")]}
-
-    _, child = bead_plan(findings, date="2026-11-08")
-
-    assert child.description == "merge them"

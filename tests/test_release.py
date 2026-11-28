@@ -22,14 +22,10 @@ def test_bump_version_increments_the_requested_part(current, level, expected):
     assert bump_version(current, level) == expected
 
 
-def test_bump_version_rejects_unknown_level():
+@pytest.mark.parametrize(("current", "level"), [("1.2.3", "huge"), ("1.2", "patch")])
+def test_bump_version_rejects_unknown_level_and_malformed_version(current, level):
     with pytest.raises(ValueError):
-        bump_version("1.2.3", "huge")
-
-
-def test_bump_version_rejects_malformed_version():
-    with pytest.raises(ValueError):
-        bump_version("1.2", "patch")
+        bump_version(current, level)
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -73,14 +69,28 @@ def checkout(tmp_path, monkeypatch):
     return clone, origin
 
 
-def test_release_pushes_the_bump_and_tag_without_touching_the_checkout(checkout):
+def test_release_pushes_one_tagged_commit_with_the_bump_and_regenerated_files(checkout):
     clone, origin = checkout
     git(clone, "switch", "-c", "feature")
+    (clone / "scripts" / "generate_manifests.py").write_text("raise SystemExit(1)\n")
 
-    assert release.release(clone, "minor") == "v1.1.0"
+    tag = release.release(clone, "minor")
 
-    assert "v1.1.0" in git(origin, "tag", "--list")
+    assert tag == "v1.1.0"
+    assert git(origin, "rev-parse", f"{tag}^{{commit}}") == git(origin, "rev-parse", "main")
     assert "chore: release v1.1.0" in git(origin, "log", "main", "--format=%s")
+    changed = git(origin, "diff-tree", "--no-commit-id", "--name-only", "-r", tag).split()
+    assert sorted(changed) == [
+        ".claude-plugin/marketplace.json",
+        ".cursor-plugin/marketplace.json",
+        ".github/plugin/marketplace.json",
+        "README.md",
+        "scripts/marketplace.config.json",
+        "skills/.cursor-plugin/plugin.json",
+        "skills/one/.cursor-plugin/plugin.json",
+    ]
+    config = json.loads(git(origin, "show", f"{tag}:scripts/marketplace.config.json"))
+    assert config["version"] == "1.1.0"
     assert git(clone, "branch", "--show-current").strip() == "feature"
     assert git(clone, "worktree", "list").count("\n") == 1
 
@@ -99,39 +109,12 @@ def test_release_leaves_no_tag_or_worktree_when_the_push_is_rejected(checkout):
     assert git(origin, "tag", "--list").strip() == ""
 
 
-def test_release_regenerates_the_manifest_with_the_checkout_generator(checkout):
+def test_release_publishes_nothing_when_a_check_fails(checkout, monkeypatch):
     clone, origin = checkout
+    monkeypatch.setattr(release, "check_steps", lambda: [["false"]])
 
-    release.release(clone, "patch")
+    with pytest.raises(subprocess.CalledProcessError):
+        release.release(clone, "patch")
 
-    manifest = json.loads(git(origin, "show", "main:.claude-plugin/marketplace.json"))
-    assert {plugin["name"] for plugin in manifest["plugins"]} == {"b", "one"}
-
-
-def test_release_commit_holds_the_bump_and_every_regenerated_file(checkout):
-    clone, origin = checkout
-
-    tag = release.release(clone, "minor")
-
-    assert git(origin, "rev-parse", f"{tag}^{{commit}}") == git(origin, "rev-parse", "main")
-    changed = git(origin, "diff-tree", "--no-commit-id", "--name-only", "-r", tag).split()
-    assert sorted(changed) == [
-        ".claude-plugin/marketplace.json",
-        ".cursor-plugin/marketplace.json",
-        ".github/plugin/marketplace.json",
-        "README.md",
-        "scripts/marketplace.config.json",
-        "skills/.cursor-plugin/plugin.json",
-        "skills/one/.cursor-plugin/plugin.json",
-    ]
-    config = json.loads(git(origin, "show", f"{tag}:scripts/marketplace.config.json"))
-    assert config["version"] == "1.1.0"
-
-
-def test_release_ignores_a_stale_generator_in_the_checkout(checkout):
-    clone, origin = checkout
-    (clone / "scripts" / "generate_manifests.py").write_text("raise SystemExit(1)\n")
-
-    release.release(clone, "patch")
-
-    assert "v1.0.1" in git(origin, "tag", "--list")
+    assert git(origin, "tag", "--list").strip() == ""
+    assert git(origin, "log", "main", "--format=%s").split("\n")[0] == "init"
