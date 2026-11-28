@@ -1,0 +1,4 @@
+{
+  "name": "kustomize",
+  "description": "Kustomize conventions for writing or changing kustomization.yaml and the Kubernetes manifests in a kustomize layout, and the checks to run before applying them to a cluster. Use whenever a task touches kustomize or `kubectl apply -k`."
+}
