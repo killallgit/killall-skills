@@ -103,3 +103,6 @@ Agent definitions and project setup live in [killall-agents](https://github.com/
 For a git-janitor run in a separate context, mention
 `@agent-killall-agents:git-janitor` in Claude Code with the repository path.
 That needs the agents plugin.
+
+Add `audit-only` (`/git-janitor audit-only`) to inspect without removing anything.
+If a command name collides with another plugin's, use the plugin-qualified form, e.g. `/killall-skills:git-janitor`.

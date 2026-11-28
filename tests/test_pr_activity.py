@@ -207,6 +207,29 @@ def test_gh_is_read_only_noninteractive_and_deadline_bounded(monkeypatch):
         client.gh("api", "unused")
 
 
+def test_snapshot_fetches_paginated_sources_and_rechecks_head():
+    class Fake(activity.Client):
+        def __init__(self):
+            self.paths = []
+            self.reads = 0
+        def gh(self, *args):
+            self.reads += 1
+            return dict(number=7, headRefOid="abc", url="url", reviewRequests=[])
+        def pages(self, path):
+            self.paths.append(path)
+            if "check-runs" in path:
+                return [dict(check_runs=[check()]), dict(check_runs=[check(id=2, name="CI")])]
+            if "actions/runs" in path:
+                return [dict(workflow_runs=[])]
+            return [[]]
+    client = Fake()
+    result = client.snapshot(7)
+    assert len(result["checks"]) == 2
+    assert client.reads == 2
+    assert len(client.paths) == 5
+    assert all("per_page=100" in p for p in client.paths)
+
+
 @pytest.mark.parametrize("options", [[], ["--pr", "7", "--repo", "owner/repo"]])
 def test_monitor_cli_is_read_only(tmp_path, options):
     gh = tmp_path / "gh"
