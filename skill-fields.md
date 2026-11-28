@@ -1,6 +1,6 @@
 # SKILL.md fields by harness
 
-YAML frontmatter at the top of `SKILL.md`. The portable set is the [Agent Skills spec](https://agentskills.io/specification). Each harness below either requires a field, accepts it, or leaves it undocumented.
+YAML frontmatter at the top of `SKILL.md`. The portable set is the [Agent Skills spec](https://agentskills.io/specification).
 
 | Mark | Meaning |
 | --- | --- |
@@ -44,9 +44,7 @@ Codex does not take invocation policy from `SKILL.md`. That lives in `agents/ope
 | `interface.default_prompt` | no | Suggested prompt inserted when the skill is invoked |
 | `policy.allow_implicit_invocation` | no | `false` keeps the skill from running unless the user invokes it |
 
-The interface metadata is optional at runtime; a policy-only file is valid.
-Plugin-submission checks may impose additional requirements and should be checked
-separately from runtime parsing.
+The interface metadata is optional at runtime; a policy-only file is valid. Plugin-submission checks may require more.
 
 `metadata.short-description` in `SKILL.md` is the one metadata key the Codex parser reads. `allow_implicit_invocation: false` is the Codex counterpart of `disable-model-invocation: true`.
 
@@ -62,9 +60,9 @@ separately from runtime parsing.
 
 **`paths`.** Globs that limit automatic activation. Claude Code and Cursor both accept a comma-separated string or a YAML list. Cursor's older name for the same field is `globs`.
 
-**`disable-model-invocation`.** `true` loads the skill only when the user types `/name`. Default is automatic invocation. Cursor and Copilot use the same field. Codex uses `policy.allow_implicit_invocation` instead.
+**`disable-model-invocation`.** `true` loads the skill only when the user types `/name`. Default is automatic invocation. Cursor and Copilot use the same field. Codex uses `policy.allow_implicit_invocation`.
 
-**`user-invocable` and `argument-hint`.** Claude Code and Copilot both accept these. `user-invocable: false` hides the skill from the `/` menu (default `true`). `argument-hint` is the autocomplete hint, such as `[issue-number]`.
+**`user-invocable` and `argument-hint`.** Claude Code and Copilot accept both. `user-invocable: false` hides the skill from the `/` menu (default `true`). `argument-hint` is the autocomplete hint, such as `[issue-number]`.
 
 **Claude-only behavior fields.** `context: fork` runs the skill in a subagent; `agent` picks the subagent type and `background: false` waits for that subagent in the same turn. `model` and `effort` (`low`, `medium`, `high`, `xhigh`, `max`) apply for the rest of the turn, or to the forked subagent. `disallowed-tools` removes tools while the skill is active. `hooks` registers session hooks when the skill is invoked. `shell` is `bash` or `powershell` for `` !`command` `` injection. `arguments` names positional arguments for `$name` substitution. `when_to_use` is extra discovery text appended to `description`.
 
@@ -76,8 +74,7 @@ The spec defines six fields:
 
 `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`.
 
-When Codex's bundled `quick_validate.py` must also pass, use the five-field
-intersection: omit `compatibility`. The six-field set does not pass every checker.
+To also pass Codex's bundled `quick_validate.py`, omit `compatibility`.
 
 These checkers fail the file when any other key is present:
 
@@ -87,7 +84,7 @@ These checkers fail the file when any other key is present:
 
 Claude Code ignores a key it does not recognize. The Codex runtime parser reads `name`, `description`, and `metadata.short-description`, and tolerates other keys. Cursor documents the fields in the table above.
 
-In this repo, `scripts/generate_manifests.py` reads `name` and `description` when it builds the marketplace catalogs. Other frontmatter stays in `SKILL.md` for the host that understands it.
+In this repo, `scripts/generate_manifests.py` reads `name`, `description`, and `disable-model-invocation` when it builds the marketplace catalogs. It requires `name` to match the directory, be hyphen-case, and stay within 64 characters, requires `description` to stay within 1024, and fails when `agents/openai.yaml` disagrees with `disable-model-invocation`. Other frontmatter stays in `SKILL.md` for the host that understands it.
 
 ## Built-in tools
 
@@ -124,11 +121,7 @@ From the [tools reference](https://code.claude.com/docs/en/tools). Permission ru
 | MCP | `ListMcpResourcesTool`, `ReadMcpResourceTool`, `WaitForMcpServers` |
 | Account | `Artifact`, `RemoteTrigger`, `ShareOnboardingGuide` |
 
-Prompting depends on permission modes and configured rules, not only the tool.
-`Read`, `Grep`, and `Glob` normally do not prompt inside the working directory.
-Other tools may require approval, but some read-only `Bash` commands and
-preapproved `WebFetch` domains can run without a prompt. Do not rely on a
-confirmation always appearing for shell, editing, or web tools.
+Prompting depends on permission modes and rules, not only the tool. `Read`, `Grep`, and `Glob` normally do not prompt inside the working directory. Some read-only `Bash` commands and preapproved `WebFetch` domains also run without a prompt. Do not rely on a confirmation appearing for shell, editing, or web tools.
 
 ### Cursor
 
