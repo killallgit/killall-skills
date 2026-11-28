@@ -1,6 +1,6 @@
 ---
 name: lets-finish
-description: Land finished work. Open the PR if there is none, wait for CI, get it independently reviewed, merge, update the tickets and beads it relates to, then clean up the branch and worktree. Use when the user says "let's finish", "lets finish", "wrap up", "finish up", "ship it", or invokes `/lets-finish`. Words after the command skip or stop steps, such as "don't review" or "stop after CI", "and release" or "and deploy" adds the project's release after the merge. Not for a question about status.
+description: Land finished work. Open the PR if there is none, check its docs, changelog and tickets are current, wait for CI, get it independently reviewed, merge, update the tickets and beads it relates to, then clean up the branch and worktree. Use when the user says "let's finish", "lets finish", "wrap up", "finish up", "ship it", or invokes `/lets-finish`. Words after the command skip or stop steps, such as "don't review" or "stop after CI", "and release" or "and deploy" adds the project's release after the merge, "clean" cleans up without asking. Not for a question about status.
 model: haiku
 argument-hint: "[PR numbers] [what to skip or where to stop]"
 ---
@@ -19,13 +19,14 @@ has one. Without it, stop and tell the user what needs fixing.
 ## Arguments
 
 Read the words after the command as plain-language overrides. Skip the step the
-user names (`don't review` skips step 2, `no tickets` skips steps 4 and 5,
-`don't clean up` skips step 7) and stop after the step they name (`stop after
-CI`, `don't merge`). Run every other step, except release (step 6), which runs
-only when the user's words name it (`and release`, `and deploy`, `release
-minor`, `deploy to staging`). An override covers step 0 too: `don't review` skips
-the review step 0 would run, and `stop after CI` stops after step 0's CI wait.
-PR numbers pick the PRs. When an override is unclear, ask once.
+user names (`don't review` skips step 2, `no tickets` skips steps 4 and 5 and
+the gate's ticket check, `don't clean up` skips step 7, `clean` runs step 7
+without asking) and stop after the step they name (`stop after CI`, `don't
+merge`). Run every other step, except release (step 6), which runs only when the
+user's words name it (`and release`, `and deploy`, `release minor`, `deploy to
+staging`). An override covers step 0 too: `don't review` skips the review step 0
+would run, and `stop after CI` stops after step 0's CI wait. PR numbers pick the
+PRs. When an override is unclear, ask once.
 
 Run only when the user is asking to finish. A question such as "are we done?"
 gets a status answer from `gh pr view`, not a merge.
@@ -62,11 +63,13 @@ When the branch is the default branch, stop and say so. When the branch has no
 open PR, run step 0 for it first. Run steps 1 to 4 for each PR in turn; steps 5
 to 7 run once, over all of them.
 
-### Check the PR itself before step 1
+### Check the PR and what it touches, before any review or merge
 
 A green CI and a review say nothing about whether the PR describes the work it
-holds. For each PR, before step 1 (and again after any later push), read the
-title and body and compare them with the diff and the commits:
+holds, or whether the docs and tickets around it still match. For each PR,
+right after step 0 opens it, or before step 1 when it was already open (and
+again after any later push), read the title and body and compare them with the
+diff and the commits:
 
 - **Title.** It names what the PR now does, in the repository's convention, not
   what it did when it was opened.
@@ -83,15 +86,32 @@ title and body and compare them with the diff and the commits:
   `git push --force-with-lease`. Never merge the default branch in, and never
   rebase a branch that is not yours. A rebase is a new head, so CI and the
   review run on it.
+- **Docs.** From the diff, list the names it adds, renames or removes:
+  commands, flags, files, config fields, skill names. Search the repo's docs
+  (README, `AGENTS.md`/`CLAUDE.md`, `docs/`, other skills' text) for statements
+  the diff makes wrong, and for places the repo's convention says must list the
+  new thing. When the repo has a generator for such text (a Taskfile or
+  Makefile target, a `scripts/` generator), run it.
+- **Changelog.** When the repo keeps a hand-written `CHANGELOG` (or similar),
+  the change needs an entry, under Unreleased when that section exists. Skip
+  it when the release tooling generates the changelog, or there is none.
+- **Tickets.** Collect the related tickets now, with the lookup in step 4. For
+  each open one, compare its scope with the diff. A `closes`, `fixes` or
+  `resolves` reference to a ticket the PR only partly delivers becomes `refs`;
+  note it. Ticket text the work has made stale is noted for step 5 to update.
 
-Fix the title and body with `gh pr edit`. Print `[+] pr text and base current`,
-or `[x]` with what is wrong when the fix is not yours to make (a statement
-only a human can make, or a conflict you cannot resolve), and stop.
+Fix the title and body with `gh pr edit`, and make the mechanical text fixes
+(docs, changelog entry, regenerated files) yourself. Commit and push them
+before CI, so CI and the review see the final head. A fix that needs judgement
+or code goes to the `builder` agent, as above. Print
+`[+] pr, docs, changelog and tickets current` (naming any fixes made), or `[x]`
+with what is wrong when the fix is not yours to make (a statement only a human
+can make, or a conflict you cannot resolve), and stop.
 
 ## 0. opening PR... (only when the branch has no open PR)
 
 1. Push the branch with `-u` and `gh pr create` with a title and body in the
-   repository's convention. `[+] opened <PR title>`.
+   repository's convention. `[+] opened <PR title>`. Run the check above.
 2. Wait for CI as in step 1. A failure is `[x]` and stops here.
 3. Apply step 2's review-needed criteria first. When review is not needed,
    print `[-] no review needed`. Otherwise invoke `independent-review` and
@@ -206,8 +226,9 @@ Then `git fetch --prune`. `[+] merged <PR title>`.
 
 ## 4. finding tickets|beads...
 
-Collect candidate ids from the branch name, PR title and body, and the PR's
-commit messages. Look them up in each tracker that exists:
+Use the tickets the gate collected; do not search again. Re-check only that
+each is still open after the merge. The gate finds them from the branch name,
+PR title and body, and the PR's commit messages, in each tracker that exists:
 
 - **Beads**: only when `.beads/` exists and `bd` is installed. `bd search <id>`
   for each id found, and `bd search "<PR title>" --status open` for a match by
@@ -270,7 +291,7 @@ because the merged branch is finished either way.
 ## 7. Clean up
 
 Ask `Clean up branch(es) <names> and worktree(s)? [y/n]` and wait for the
-answer.
+answer, unless `clean` was given: then go straight to **y**.
 
 - **n**: leave both. Stop.
 - **y**: for each merged PR, from the main checkout (the first entry of
