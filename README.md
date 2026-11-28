@@ -57,6 +57,7 @@ Claude Code runs a skill as `/name`; Codex runs it as `$name`.
 | `/end-session` | user only | Bring this session's branch up to date, land or discard its work, and archive the session. |
 | `/git-janitor` | user only | Clean up local Git, only when the user runs /git-janitor. |
 | `/independent-review` | user or model | Get the current branch reviewed by someone who did not write it. |
+| `/kustomize` | user or model | Kustomize conventions for writing or changing kustomization.yaml and the Kubernetes manifests in a kustomize layout, and the checks to run before applying them to a cluster. |
 | `/lets-finish` | user or model | Land finished work. |
 | `/no-comment` | user only | Delete comments that only restate the code in the files changed in this checkout, or set up the repo's .commentrc first. |
 | `/restate` | user only | Restate the request and scope before acting, then wait for approval |

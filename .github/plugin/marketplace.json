@@ -69,6 +69,18 @@
       "version": "6.0.1"
     },
     {
+      "name": "kustomize",
+      "source": "./",
+      "description": "Kustomize conventions for writing or changing kustomization.yaml and the Kubernetes manifests in a kustomize layout, and the checks to run before applying them to a cluster. Use whenever a task touches kustomize or `kubectl apply -k`.",
+      "strict": false,
+      "skills": [
+        "./skills/kustomize"
+      ],
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.0.1"
+    },
+    {
       "name": "lets-finish",
       "source": "./",
       "description": "Land finished work. Open the PR if there is none, wait for CI, get it independently reviewed, merge, update the tickets and beads it relates to, then clean up the branch and worktree. Use when the user says \"let's finish\", \"lets finish\", \"wrap up\", \"finish up\", \"ship it\", or invokes `/lets-finish`. Words after the command skip or stop steps, such as \"don't review\" or \"stop after CI\", \"and release\" or \"and deploy\" adds the project's release after the merge. Not for a question about status.",
@@ -164,6 +176,7 @@
         "./skills/end-session",
         "./skills/git-janitor",
         "./skills/independent-review",
+        "./skills/kustomize",
         "./skills/lets-finish",
         "./skills/no-comment",
         "./skills/restate",
