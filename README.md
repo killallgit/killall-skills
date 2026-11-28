@@ -1,3 +1,54 @@
+# killall-skills
+
+Workflow skills for Claude Code and Codex.
+
+## Install
+
+Claude Code:
+
+```
+/plugin marketplace add killallgit/killall-skills
+/plugin install killall-skills@killallgit
+```
+
+Codex:
+
+```
+codex plugin marketplace add killallgit/killall-skills
+codex plugin add killall-skills@killallgit
+```
+
+GitHub Copilot CLI:
+
+```
+copilot plugin marketplace add killallgit/killall-skills
+copilot plugin install killall-skills@killallgit
+```
+
+Cursor, from the agent chat:
+
+```
+/plugin marketplace add killallgit/killall-skills
+```
+
+Then install `killall-skills` from the Marketplace tab. The Cursor CLI can add
+the marketplace with `cursor-agent plugin marketplace add`, and the install
+step stays in that tab.
+
+`killall-skills` installs every skill. To install one, use its name instead,
+for example `git-janitor@killallgit`. Pick either the bundle or individual
+skills, not both.
+
+Any host, skills only, through the skills CLI:
+
+```
+npx skills add killallgit/killall-skills
+```
+
+Claude Code runs a skill as `/name`; Codex runs it as `$name`.
+
+## Skills
+
 <!-- skills:start -->
 | Skill | Invoked by | What it does |
 | --- | --- | --- |

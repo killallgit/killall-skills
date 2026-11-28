@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import subprocess
@@ -9,7 +10,7 @@ import pytest
 import no_comment
 from no_comment import (
     DEFAULT_STYLES, Comment, edit_is_safe, edited_paths, find_comments, load_scope, review_repo, reviewer_model,
-    python_docstrings, python_shape, run_reviewer, survey, targets, touched_files,
+    python_docstrings, python_shape, read_hook_input, run_reviewer, survey, targets, touched_files,
 )
 
 PY = '''#!/usr/bin/env python3
@@ -437,3 +438,9 @@ def test_survey_reports_styles_directories_generated_files_path_characters_and_c
     (tmp_path / ".commentrc").write_text(json.dumps({"include": "src"}))
     with pytest.raises(ValueError):
         survey(str(tmp_path))
+
+
+@pytest.mark.parametrize("text, expected", [("\n", {}), ("nope", {}), ("[1]", {}), ('{"cwd": "/x"}', {"cwd": "/x"})])
+def test_hook_input_tolerates_blank_and_invalid_stdin(monkeypatch, text, expected):
+    monkeypatch.setattr("sys.stdin", io.StringIO(text))
+    assert read_hook_input() == expected

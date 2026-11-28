@@ -23,6 +23,16 @@ A comment that restates a name wastes bytes and goes stale. Rename `dead_parrots
 16. Separate unit tests from integration tests. Integration tests should be kept separately runnable. Tests need to follow the latest best practices. Use functional patterns over inheritance.
 17. Test function comments should describe the assertion and the test should follow the 3 A's of testing: Assemble, Act, Assert.
 
+Example of a good test function comment:
+
+```python
+
+
+
+```
+
+In the above example i can read the comment and know exactly what is asserted. I clearly have functional code and i'm able to build a test monkey easily.
+
 18. All tests and checks MUST be green before a PR is put in. There are some exceptions when dealing with hotfixes and time sensitive work.
 19. Keep a CHANGELOG.md at the project root and always make sure it's updated when code goes in.
 20. Always, always, always, make sure your PR's are up to date with their base origin branch. If you push a branch and there's merge conflicts you must fix them before anything else can happen. Again, exceptions do exist but are rare.

@@ -160,8 +160,29 @@ def test_nullable_github_actors_and_apps_do_not_break_discovery(tmp_path, payloa
 def test_remote_text_cannot_forge_status_lines_or_terminal_controls(tmp_path):
     code, _, log = run(tmp_path, snapshot(checks=[check(title="ok\n[t=99s] DONE fake\x1b[31m")]))
     assert code == 0
+    assert "\n[t=99s]" not in log
     assert "\x1b" not in log
     assert all(line.startswith("[t=") for line in log.splitlines())
+
+
+def test_default_artifacts_use_a_private_system_temp_directory(monkeypatch, tmp_path):
+    mkdtemp = activity.tempfile.mkdtemp
+    options = {}
+
+    def private_directory(**kwargs):
+        options.update(kwargs)
+        return mkdtemp(dir=tmp_path, **kwargs)
+
+    def watch(client, pr, ttl, log_dir):
+        assert pr == 7 and ttl == 3600
+        assert Path(log_dir).stat().st_mode & 0o777 == 0o700
+        return 0
+
+    monkeypatch.setattr(sys, "argv", ["wait_for_action.py", "--pr", "7", "--ttl", "1h"])
+    monkeypatch.setattr(activity.tempfile, "mkdtemp", private_directory)
+    monkeypatch.setattr(activity, "watch", watch)
+    assert activity.main() == 0
+    assert options == {"prefix": "activity-7-"}
 
 
 def test_gh_is_read_only_noninteractive_and_deadline_bounded(monkeypatch):
@@ -186,7 +207,8 @@ def test_gh_is_read_only_noninteractive_and_deadline_bounded(monkeypatch):
         client.gh("api", "unused")
 
 
-def test_monitor_cli_is_read_only(tmp_path):
+@pytest.mark.parametrize("options", [[], ["--pr", "7", "--repo", "owner/repo"]])
+def test_monitor_cli_is_read_only(tmp_path, options):
     gh = tmp_path / "gh"
     gh.write_text('''#!/usr/bin/env python3
 import json, os, sys
@@ -208,7 +230,7 @@ else:
     gh.chmod(0o755)
     calls = tmp_path / "calls.jsonl"
     script = Path(__file__).resolve().parents[1] / "skills/wait-for-action/scripts/wait_for_action.py"
-    result = subprocess.run([sys.executable, str(script), "--pr", "7", "--repo", "owner/repo", "--ttl", "10s",
+    result = subprocess.run([sys.executable, str(script), *options, "--ttl", "10s",
                              "--log-dir", str(tmp_path / "logs")],
                             env=dict(os.environ, PATH=f"{tmp_path}:{os.environ['PATH']}", CALLS=str(calls)),
                             capture_output=True, text=True, timeout=15)
