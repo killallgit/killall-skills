@@ -65,14 +65,6 @@
       "version": "6.0.2"
     },
     {
-      "name": "no-comment",
-      "source": "./skills/no-comment",
-      "description": "Delete comments that only restate the code in the files changed in this checkout, or set up the repo's .commentrc first. On Claude Code the plugin also runs it on every Stop.",
-      "category": "workflow",
-      "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "6.0.2"
-    },
-    {
       "name": "restate",
       "source": "./skills/restate",
       "description": "Restate the request and scope before acting, then wait for approval",
@@ -119,7 +111,6 @@
         "./independent-review",
         "./kustomize",
         "./lets-finish",
-        "./no-comment",
         "./restate",
         "./session-eject",
         "./setup-agents-md",
