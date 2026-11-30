@@ -6,12 +6,16 @@
     "./catch-up",
     "./end-session",
     "./git-janitor",
+    "./house-rules",
     "./independent-review",
     "./kustomize",
     "./lets-finish",
+    "./make-the-change-easy",
+    "./parse-dont-validate",
     "./restate",
     "./session-eject",
     "./setup-agents-md",
+    "./smell-to-refactoring",
     "./wait-for-action"
   ]
 }

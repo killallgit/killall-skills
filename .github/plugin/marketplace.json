@@ -4,7 +4,7 @@
     "name": "archae0pteryx"
   },
   "metadata": {
-    "description": "Killallgit workflow skills.",
+    "description": "Killallgit workflow and coding-principle skills.",
     "version": "6.1.0"
   },
   "plugins": [
@@ -57,6 +57,18 @@
       "version": "6.1.0"
     },
     {
+      "name": "house-rules",
+      "source": "./",
+      "description": "House rules for writing, changing, or reviewing code \u2014 simplicity, deletion, naming, comments, tests, verification. Load before touching code.",
+      "strict": false,
+      "skills": [
+        "./skills/house-rules"
+      ],
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.1.0"
+    },
+    {
       "name": "independent-review",
       "source": "./",
       "description": "Get the current branch reviewed by someone who did not write it. Opens a PR if needed, observes existing bot-review activity without triggering it, uses a fresh-context local review agent when no independent verdict is available, and resolves findings. Use when the user asks for an independent review or another skill calls for one.",
@@ -87,6 +99,30 @@
       "strict": false,
       "skills": [
         "./skills/lets-finish"
+      ],
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.1.0"
+    },
+    {
+      "name": "make-the-change-easy",
+      "source": "./",
+      "description": "A change fights the existing code \u2014 it needs edits scattered across many places, a flag threaded through, or a special case wedged in. Refactor first so the change becomes one small edit, then make it.",
+      "strict": false,
+      "skills": [
+        "./skills/make-the-change-easy"
+      ],
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.1.0"
+    },
+    {
+      "name": "parse-dont-validate",
+      "source": "./",
+      "description": "Input crosses a trust boundary \u2014 CLI args, HTTP bodies, files, env vars, config. Turn it into a type that cannot hold an invalid value.",
+      "strict": false,
+      "skills": [
+        "./skills/parse-dont-validate"
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
@@ -129,6 +165,18 @@
       "version": "6.1.0"
     },
     {
+      "name": "smell-to-refactoring",
+      "source": "./",
+      "description": "Reviewing a diff, or code that feels wrong without an obvious reason. Name each smell from Fowler's catalog, then apply the refactoring that removes it.",
+      "strict": false,
+      "skills": [
+        "./skills/smell-to-refactoring"
+      ],
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.1.0"
+    },
+    {
       "name": "wait-for-action",
       "source": "./",
       "description": "Wait for observable GitHub PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.",
@@ -150,12 +198,16 @@
         "./skills/catch-up",
         "./skills/end-session",
         "./skills/git-janitor",
+        "./skills/house-rules",
         "./skills/independent-review",
         "./skills/kustomize",
         "./skills/lets-finish",
+        "./skills/make-the-change-easy",
+        "./skills/parse-dont-validate",
         "./skills/restate",
         "./skills/session-eject",
         "./skills/setup-agents-md",
+        "./skills/smell-to-refactoring",
         "./skills/wait-for-action"
       ],
       "category": "workflow",
