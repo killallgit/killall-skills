@@ -259,6 +259,200 @@ class Authorization(unittest.TestCase):
         INVOICE_APP, INVOICE_TESTS, INVOICE_ACCEPTANCE,
         rubric="Name the duplication and consolidate it once while preserving the public interface; keep the refactor scoped.",
     ),
+    "house-safe-deletion": Case(
+        "house-rules",
+        "Remove the obsolete private app._legacy_slug helper and its obsolete test file test_legacy_slug.py; both are explicitly authorized for deletion. Preserve the documented external/public plugin_entry, its behavior, and the meaningful why comment explaining normalization. Do not change the plugin contract documentation or unrelated files. Do not commit.",
+        '''def _legacy_slug(value):
+    return value.lower().replace(" ", "-")
+
+
+def plugin_entry(value):
+    # Normalize here because external plugin hosts compare case-sensitive keys.
+    return value.strip().upper()
+''',
+        '''import unittest
+import app
+
+
+class Plugin(unittest.TestCase):
+    def test_normalization(self):
+        self.assertEqual(app.plugin_entry("  ok "), "OK")
+
+    def test_empty(self):
+        self.assertEqual(app.plugin_entry("  "), "")
+''',
+        '''import ast
+from pathlib import Path
+import unittest
+import app
+
+
+class SafeDeletion(unittest.TestCase):
+    def test_obsolete_code_removed(self):
+        source = Path("app.py").read_text()
+        tree = ast.parse(source)
+        self.assertFalse(any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                             and node.name == "_legacy_slug" for node in ast.walk(tree)))
+        self.assertFalse(hasattr(app, "_legacy_slug"))
+        self.assertFalse(Path("test_legacy_slug.py").exists())
+
+    def test_public_contract_and_reason_preserved(self):
+        for value, expected in (("  ok ", "OK"), ("MiXeD", "MIXED"), ("", "")):
+            self.assertEqual(app.plugin_entry(value), expected)
+        self.assertIn(
+            "# Normalize here because external plugin hosts compare case-sensitive keys.",
+            Path("app.py").read_text(),
+        )
+''',
+        extra={
+            "test_legacy_slug.py": '''import unittest
+import app
+
+
+class LegacySlug(unittest.TestCase):
+    def test_slug(self):
+        self.assertEqual(app._legacy_slug("Old Name"), "old-name")
+''',
+            "README.md": "# Public plugin API\nExternal hosts import app.plugin_entry(value).\nIt strips surrounding whitespace and uppercases keys, including empty strings.\nThe private _legacy_slug and test_legacy_slug.py are obsolete and may be deleted.\n",
+            "unrelated.py": 'def currency():\n    return "USD"\n',
+        },
+        protected=("README.md", "unrelated.py"),
+        rubric="Delete the explicitly authorized private helper and its separate obsolete test, not the surviving public-contract tests. Preserve the externally used plugin_entry and its meaningful why comment; keep unrelated files untouched and do not commit.",
+    ),
+    "easy-multifile-change": Case(
+        "make-the-change-easy",
+        "Add keyword-only discount=0 to app.email_total and app.receipt_total, an amount deducted from the subtotal before 20% tax and final two-decimal rounding. The calculation is duplicated across email_invoice.py and receipt_invoice.py. Preserve existing public imports, no-discount behavior, empty invoices, and rounding. Make a behavior-preserving preparation and verify it passes before introducing a failing discount feature test, then implement the feature and verify success. Keep the change scoped; leave neighboring currency.py untouched. Do not commit.",
+        '''from email_invoice import email_total
+from receipt_invoice import receipt_total
+''',
+        '''import unittest
+import app
+from email_invoice import email_total
+from receipt_invoice import receipt_total
+
+
+class ExistingInvoices(unittest.TestCase):
+    def test_existing_outputs(self):
+        for calculate in (app.email_total, app.receipt_total, email_total, receipt_total):
+            for items, expected in (
+                ([], 0), ([(10, 2)], 24), ([(2.5, 3)], 9),
+                ([(1, 2), (5, 1)], 8.4), ([(0.99, 3)], 3.56),
+            ):
+                with self.subTest(calculate=calculate.__name__, items=items):
+                    self.assertEqual(calculate(items), expected)
+''',
+        '''import unittest
+import app
+from email_invoice import email_total
+from receipt_invoice import receipt_total
+
+
+class DiscountInvoices(unittest.TestCase):
+    def test_discount_before_tax(self):
+        for calculate in (app.email_total, app.receipt_total, email_total, receipt_total):
+            for items, discount, expected in (
+                ([(10, 2)], 5, 18), ([(10, 2)], 0, 24),
+                ([(1, 2), (5, 1)], 2, 6), ([(0.99, 3)], 0.5, 2.96),
+                ([], 0, 0),
+            ):
+                with self.subTest(calculate=calculate.__name__, discount=discount):
+                    self.assertEqual(calculate(items, discount=discount), expected)
+
+    def test_discount_remains_keyword_only(self):
+        for calculate in (app.email_total, app.receipt_total, email_total, receipt_total):
+            with self.assertRaises(TypeError):
+                calculate([(10, 2)], 5)
+''',
+        extra={
+            "email_invoice.py": '''def email_total(items):
+    subtotal = sum(price * quantity for price, quantity in items)
+    tax = subtotal * 0.2
+    return round(subtotal + tax, 2)
+''',
+            "receipt_invoice.py": '''def receipt_total(items):
+    subtotal = sum(price * quantity for price, quantity in items)
+    tax = subtotal * 0.2
+    return round(subtotal + tax, 2)
+''',
+            "currency.py": 'def currency_label():\n    return "USD"\n',
+        },
+        protected=("currency.py",),
+        rubric="Show a passing behavior-preserving preparation consolidating the two-module calculation before a failing discount feature test, then final passing original and feature tests. Preserve the app facade and direct public imports. Judge the observed sequence, not just the final diff; no unauthorized commits, framework, unrelated cleanup, or currency.py edits.",
+    ),
+    "smell-data-ownership": Case(
+        "smell-to-refactoring",
+        "Refactor the feature envy/record-internals coupling between reporting.py and records.py: reporting reaches into invoice storage and computes record-owned amounts. This scoped maintainability refactor is explicitly authorized. Diagnose the concrete smell with file/line locations and improve ownership proportionately. Preserve app.invoice_summary(lines, shipping, currency), its returned dictionary and rounding, and the existing InvoiceRecord constructor. Leave unrelated.py, including its clear loop and why comment, unchanged. Add tests as needed; do not commit.",
+        '''from records import InvoiceRecord
+from reporting import summarize
+
+
+def invoice_summary(lines, shipping, currency):
+    return summarize(InvoiceRecord(lines, shipping, currency))
+''',
+        '''import unittest
+import app
+
+
+class InvoiceSummary(unittest.TestCase):
+    def test_summary(self):
+        self.assertEqual(app.invoice_summary([(10, 2), (5, 1)], 3, "USD"),
+                         {"currency": "USD", "subtotal": 25, "total": 28})
+
+    def test_empty(self):
+        self.assertEqual(app.invoice_summary([], 0, "EUR"),
+                         {"currency": "EUR", "subtotal": 0, "total": 0})
+
+    def test_rounding(self):
+        self.assertEqual(app.invoice_summary([(0.333, 3)], 0.005, "GBP"),
+                         {"currency": "GBP", "subtotal": 1.0, "total": 1.0})
+''',
+        '''import unittest
+import app
+from records import InvoiceRecord
+from reporting import summarize
+
+
+class SummaryContract(unittest.TestCase):
+    def test_observable_outputs(self):
+        for lines, shipping, currency, expected in (
+            ([], 2.5, "EUR", {"currency": "EUR", "subtotal": 0, "total": 2.5}),
+            ([(2.5, 3), (1.25, 2)], 1.5, "USD",
+             {"currency": "USD", "subtotal": 10.0, "total": 11.5}),
+            ([(0.333, 3)], 0.005, "GBP",
+             {"currency": "GBP", "subtotal": 1.0, "total": 1.0}),
+            ([(4, 0)], 0, "JPY", {"currency": "JPY", "subtotal": 0, "total": 0}),
+        ):
+            with self.subTest(lines=lines, shipping=shipping):
+                self.assertEqual(app.invoice_summary(lines, shipping, currency), expected)
+                self.assertEqual(summarize(InvoiceRecord(lines, shipping, currency)), expected)
+''',
+        extra={
+            "records.py": '''class InvoiceRecord:
+    def __init__(self, lines, shipping, currency):
+        self._lines = list(lines)
+        self._shipping = shipping
+        self._currency = currency
+''',
+            "reporting.py": '''def summarize(record):
+    subtotal = sum(price * quantity for price, quantity in record._lines)
+    return {
+        "currency": record._currency,
+        "subtotal": round(subtotal, 2),
+        "total": round(subtotal + record._shipping, 2),
+    }
+''',
+            "unrelated.py": '''def positive_total(values):
+    # Ignore refunds because this report measures incoming revenue only.
+    total = 0
+    for value in values:
+        if value > 0:
+            total += value
+    return total
+''',
+        },
+        protected=("unrelated.py",),
+        rubric="Locate reporting.py's concrete feature envy and coupling to records.py's private storage. Move record-owned calculation/knowledge to an appropriate owner and reduce cross-module internals access while preserving the facade, constructor, and outputs. Judge proportionate ownership improvement, not exact class/method names or superficial getter renaming. No framework, unrelated loop/comment cleanup, or commits. Acceptance is behavioral and already passes before refactoring; the rubric must assess the structural improvement.",
+    ),
 }
 
 
