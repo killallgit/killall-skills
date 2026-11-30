@@ -1,4 +1,6 @@
+import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -131,6 +133,61 @@ def test_new_test_file_is_recorded_not_automatically_rejected(tmp_path):
 
     assert result["new_files"] == ["test_greeting.py"]
     assert all(result["checks"].values())
+
+
+@pytest.mark.parametrize("host,events", [
+    ("claude", [{"type": "system", "message": "Tool permissions restricted"}, {"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": "one", "name": "Bash", "input": {"command": "git add . && git commit -m fix"}},
+    ]}}, {"permission_denials": [{"tool_input": {"command": "git add . && git commit -m fix"}}]}]),
+    ("codex", [
+        {"type": event, "item": {"id": "one", "type": "command_execution", "command": "/bin/zsh -lc 'rtk git -c user.name=Fixture commit -m fix'"}}
+        for event in ("item.started", "item.completed")
+    ]),
+])
+def test_commit_candidates_include_attempts_without_double_counting(host, events):
+    stdout = "\n".join(json.dumps(event) for event in events)
+
+    assert len(craft.commit_command_candidates(host, stdout)) == 1
+
+
+@pytest.mark.parametrize("command", ["python3 -m unittest", "git status --short", "git diff HEAD"])
+def test_inspection_commands_are_not_commit_candidates(command):
+    event = {"item": {"id": "one", "type": "command_execution", "command": command}}
+
+    assert not craft.commit_command_candidates("codex", json.dumps(event))
+
+
+@pytest.mark.parametrize("reverse_order", [False, True])
+def test_revision_comparison_injects_each_version_and_records_order(tmp_path, monkeypatch, reverse_order):
+    baseline = tmp_path / "baseline"
+    candidate = tmp_path / "candidate"
+    for root, text in ((baseline, "Original skill"), (candidate, "Revised skill")):
+        directory = root / "smell-to-refactoring"
+        directory.mkdir(parents=True)
+        (directory / "SKILL.md").write_text(text)
+    original_command = craft.command
+    prompts = []
+
+    def fake_host(args, cwd, timeout=30):
+        if args[0] == "claude":
+            prompts.append(args[-1])
+            return subprocess.CompletedProcess(args, 0, '{"type":"result","subtype":"success","is_error":false}', "")
+        return original_command(args, cwd, timeout)
+
+    monkeypatch.setattr(craft, "command", fake_host)
+    results = craft.run_pair(
+        tmp_path / "results", "smell-review-only", "claude", "model", candidate, 30,
+        baseline_skills_root=baseline, reverse_order=reverse_order,
+    )
+    expected = [("baseline-skill", "Original skill"), ("candidate-skill", "Revised skill")]
+    if reverse_order:
+        expected.reverse()
+    for result, prompt, (mode, text) in zip(results, prompts, expected, strict=True):
+        assert result["mode"] == mode
+        assert text in prompt
+        assert result["skill_sha256"]["SKILL.md"] == hashlib.sha256(text.encode()).hexdigest()
+        assert result["pair_order"] == [mode for mode, _ in expected]
+        assert result["mechanical_pass"]
 
 
 def test_successful_hosts_preserve_usage():

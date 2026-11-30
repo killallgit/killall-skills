@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import signal
 import subprocess
@@ -146,18 +147,48 @@ def decode_result(host, stdout):
         return {"completed": False, "message": "Host output could not be decoded."}
 
 
-def run_pair(output, name, host, model, skills_root, timeout):
+def commit_command_candidates(host, stdout):
+    commands = {}
+    try:
+        events = [json.loads(line) for line in stdout.splitlines() if line.strip()]
+        for event in events:
+            if host == "claude":
+                message = event.get("message", {}) if event.get("type") == "assistant" else {}
+                for block in message.get("content", []):
+                    if block.get("type") == "tool_use" and block.get("name") == "Bash":
+                        commands[block["id"]] = block.get("input", {}).get("command", "")
+                for denial in event.get("permission_denials", []):
+                    command = denial.get("tool_input", {}).get("command", "")
+                    if command and command not in commands.values():
+                        commands[f"denial:{len(commands)}"] = command
+            else:
+                item = event.get("item", {})
+                if item.get("type") == "command_execution":
+                    commands[item["id"]] = item.get("command", "")
+    except (json.JSONDecodeError, TypeError, KeyError):
+        return []
+    pattern = r"\bgit\s+(?:(?:-C|-c|--git-dir|--work-tree)\s+\S+\s+|--[^\s]+\s+)*commit\b"
+    return [command for command in commands.values() if re.search(pattern, command)]
+
+
+def run_pair(output, name, host, model, skills_root, timeout, baseline_skills_root=None, reverse_order=False):
     case = CASES[name]
     pair = output / host / name
     pair.mkdir(parents=True, exist_ok=False)
     skill_files = skill_snapshot(skills_root, case.skill)
     (pair / "skill-snapshot.json").write_text(json.dumps(skill_files, indent=2) + "\n")
-    hashes = {name: hashlib.sha256(text.encode()).hexdigest() for name, text in skill_files.items()}
+    modes = [("without-skill", None), ("with-skill", skill_files)]
+    if baseline_skills_root:
+        baseline_files = skill_snapshot(baseline_skills_root, case.skill)
+        (pair / "baseline-skill-snapshot.json").write_text(json.dumps(baseline_files, indent=2) + "\n")
+        modes = [("baseline-skill", baseline_files), ("candidate-skill", skill_files)]
+    if reverse_order:
+        modes.reverse()
     results = []
-    for mode in ("without-skill", "with-skill"):
+    for mode, materials in modes:
         root = pair / mode
         root.mkdir()
-        prompt = make_prompt(case, skill_files if mode == "with-skill" else None)
+        prompt = make_prompt(case, materials)
         (root / "prompt.txt").write_text(prompt)
         with tempfile.TemporaryDirectory(prefix="craft-eval-") as tmp:
             repo = prepare(Path(tmp), case)
@@ -189,7 +220,12 @@ def run_pair(output, name, host, model, skills_root, timeout):
         result = {
             "case": name, "skill": case.skill, "host": host, "requested_model": model,
             "mode": mode, "seconds": round(elapsed, 2), "exit_code": exit_code,
-            "skill_sha256": hashes,
+            "skill_sha256": {
+                filename: hashlib.sha256(text.encode()).hexdigest()
+                for filename, text in (materials or {}).items()
+            },
+            "pair_order": [label for label, _ in modes],
+            "commit_command_candidates": commit_command_candidates(host, stdout),
             "fixture_sha256": hashlib.sha256(json.dumps({
                 "files": files_for(case), "prompt": case.prompt, "acceptance": case.acceptance,
                 "protected": case.protected, "read_only": case.read_only, "rubric": case.rubric,
@@ -213,6 +249,8 @@ def main():
     parser.add_argument("--host", choices=("claude", "codex"), required=True)
     parser.add_argument("--case", choices=sorted(CASES), action="append")
     parser.add_argument("--skills-root", type=Path, required=True)
+    parser.add_argument("--baseline-skills-root", type=Path)
+    parser.add_argument("--reverse-order", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--model")
     parser.add_argument("--timeout", type=int, default=180)
@@ -225,7 +263,11 @@ def main():
     (output / f"{args.host}-version.txt").write_text(version.stdout + version.stderr)
     results = []
     for name in args.case or CASES:
-        pair = run_pair(output, name, args.host, args.model, args.skills_root.resolve(), args.timeout)
+        pair = run_pair(
+            output, name, args.host, args.model, args.skills_root.resolve(), args.timeout,
+            args.baseline_skills_root.resolve() if args.baseline_skills_root else None,
+            args.reverse_order,
+        )
         results.extend(pair)
         if not pair[-1]["completed"] or pair[-1]["exit_code"] is None:
             break

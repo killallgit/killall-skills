@@ -140,6 +140,9 @@ SHA-256 of the evaluated case module:
 SHA-256 of the evaluated runner:
 `7a61059c1dc524caf0fa43da7bf1d68d95a06f20df38feeefab203a16016300d`.
 
+The evaluated files are preserved in commit `ee159d4`. The runner subsequently
+gained revision comparisons and attempted-commit hints; its current hash differs.
+
 | Unchanged skill | SKILL.md SHA-256 |
 | --- | --- |
 | house-rules | `de7ef9407305899d18b8975d8f5e384a00f2a5ac569972c856fe8afacee6a6bb` |
