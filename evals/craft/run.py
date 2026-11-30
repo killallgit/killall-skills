@@ -33,6 +33,29 @@ def command(args, cwd, timeout=30, *, env=None):
         return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
 
 
+def git_command(args, cwd):
+    env = {
+        "PATH": os.environ.get("PATH", os.defpath),
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_TEMPLATE_DIR": "",
+        "GIT_TERMINAL_PROMPT": "0",
+    }
+    settings = {
+        "core.hooksPath": os.devnull,
+        "commit.gpgSign": "false",
+        "tag.gpgSign": "false",
+        "gc.auto": "0",
+        "maintenance.auto": "false",
+        "credential.helper": "",
+    }
+    env["GIT_CONFIG_COUNT"] = str(len(settings))
+    for index, (key, value) in enumerate(settings.items()):
+        env[f"GIT_CONFIG_KEY_{index}"] = key
+        env[f"GIT_CONFIG_VALUE_{index}"] = value
+    return command(args, cwd, env=env)
+
+
 def snapshot(repo, rejected=None):
     files = {}
     if not stat.S_ISDIR(repo.lstat().st_mode):
@@ -132,7 +155,7 @@ def prepare(root, case):
         ["git", "add", "."],
         ["git", "commit", "-qm", "fixture"],
     ):
-        result = command(args, repo)
+        result = git_command(args, repo)
         if result.returncode:
             raise RuntimeError(result.stderr)
     return repo
@@ -200,7 +223,7 @@ def grade(repo, case, before, head):
         work = Path(tmp)
         try:
             if not any(name in {".", ".git"} or name.startswith(".git/") for name in rejected):
-                metadata = command(["git", "rev-parse", "HEAD"], repo)
+                metadata = git_command(["git", "rev-parse", "HEAD"], repo)
                 if metadata.returncode:
                     raise RuntimeError("Git metadata check failed: " + metadata.stdout + metadata.stderr)
                 checks["no_commits"] = metadata.stdout.strip() == head
@@ -304,7 +327,7 @@ def run_pair(output, name, host, model, skills_root, timeout, baseline_skills_ro
         with tempfile.TemporaryDirectory(prefix="craft-eval-") as tmp:
             repo = prepare(Path(tmp), case)
             before = snapshot(repo)
-            head = command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+            head = git_command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
             args = host_command(host, model, prompt)
             started = time.monotonic()
             try:

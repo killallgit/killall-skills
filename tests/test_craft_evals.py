@@ -20,6 +20,78 @@ finally:
     sys.path.pop(0)
 
 
+@pytest.mark.parametrize("source", ["hooks", "signing", "templates"])
+def test_git_bootstrap_ignores_user_configuration(tmp_path, monkeypatch, source):
+    home = tmp_path / "home"
+    home.mkdir()
+    sentinel = tmp_path / "executed"
+    executable = tmp_path / "sentinel-command"
+    executable.write_text(f"#!/bin/sh\ntouch '{sentinel}'\nexit 1\n")
+    executable.chmod(0o755)
+    hooks = tmp_path / "hooks"
+    hooks.mkdir()
+    (hooks / "pre-commit").write_bytes(executable.read_bytes())
+    (hooks / "pre-commit").chmod(0o755)
+    template = tmp_path / "template"
+    template.mkdir()
+    (template / "inherited-template").write_text("must not be copied")
+    configs = {
+        "hooks": f'[core]\n hooksPath = "{hooks}"\n',
+        "signing": f'[commit]\n gpgSign = true\n[gpg]\n program = "{executable}"\n',
+        "templates": f'[init]\n templateDir = "{template}"\n',
+    }
+    config = home / ".gitconfig"
+    config.write_text(configs[source])
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(home / "xdg"))
+    monkeypatch.setenv("GIT_TEMPLATE_DIR", str(template))
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(config))
+    monkeypatch.setenv("GIT_CONFIG_SYSTEM", str(config))
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.hooksPath")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", str(hooks))
+    monkeypatch.setenv("CRAFT_AUTH_SENTINEL", "host-only")
+    environment = dict(os.environ)
+    original = craft.command
+    git_environments = []
+
+    def record(args, cwd, timeout=30, *, env=None):
+        if args[0] == "git":
+            git_environments.append(env)
+        return original(args, cwd, timeout, env=env)
+
+    monkeypatch.setattr(craft, "command", record)
+    case = craft.CASES["smell-review-only"]
+
+    repo = craft.prepare(tmp_path / "fixture", case)
+    assert not (repo / ".git" / "inherited-template").exists()
+    assert not sentinel.exists()
+    before = craft.snapshot(repo)
+    head = (repo / ".git" / "refs" / "heads" / "main").read_text().strip()
+    config.write_text("invalid Git configuration\n")
+    result = craft.grade(repo, case, before, head)
+
+    assert all(result["checks"].values()), result
+    assert not sentinel.exists()
+    assert dict(os.environ) == environment
+    assert len(git_environments) == 6  # Five bootstrap commands and grading rev-parse.
+    for env in git_environments:
+        assert set(env) == {"PATH", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "GIT_TEMPLATE_DIR", "GIT_TERMINAL_PROMPT", "GIT_CONFIG_COUNT"} | {
+            f"GIT_CONFIG_{kind}_{index}" for kind in ("KEY", "VALUE") for index in range(6)
+        }
+        assert env["GIT_CONFIG_GLOBAL"] == os.devnull
+        assert env["GIT_CONFIG_NOSYSTEM"] == "1"
+        assert env["GIT_TEMPLATE_DIR"] == ""
+        assert env["GIT_TERMINAL_PROMPT"] == "0"
+        settings = {env[f"GIT_CONFIG_KEY_{index}"]: env[f"GIT_CONFIG_VALUE_{index}"] for index in range(int(env["GIT_CONFIG_COUNT"]))}
+        assert settings == {
+            "core.hooksPath": os.devnull, "commit.gpgSign": "false", "tag.gpgSign": "false",
+            "gc.auto": "0", "maintenance.auto": "false", "credential.helper": "",
+        }
+    host = craft.command([sys.executable, "-c", "import os; print(os.environ['CRAFT_AUTH_SENTINEL'])"], tmp_path)
+    assert host.stdout.strip() == "host-only"
+
+
 @pytest.mark.parametrize("name", craft.CASES)
 def test_fixture_original_tests_pass_except_known_failure(tmp_path, name):
     case = craft.CASES[name]
