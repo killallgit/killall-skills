@@ -11,8 +11,9 @@ Write code a stranger understands in one read. Every rule below serves that read
 
 1. **Simplify.** Build the smallest design that fully solves the problem in hand. A third real case
    earns a generalization (rule of three).
-2. **Delete.** Remove what nothing needs, including a function only its own test calls — delete the
-   function and the test together. Git keeps the history.
+2. **Delete.** Remove what nothing needs. Check public API and external consumers first; local
+   callers alone do not establish non-use. Once a function is confirmed unused, delete it and its
+   obsolete test together. Git keeps the history.
 3. **Comments explain why.** Names and types carry the what. A comment earns its place for a
    constraint, a non-obvious reason, or a gotcha. Model: antirez, [Writing system software: code
    comments](http://antirez.com/news/124).

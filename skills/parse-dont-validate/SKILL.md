@@ -5,15 +5,18 @@ description: Input crosses a trust boundary — CLI args, HTTP bodies, files, en
 
 # Parse, don't validate
 
-At the boundary, convert raw input into a domain type whose constructor is the only check. Everything
-past the boundary takes the domain type and trusts it.
+At the boundary, convert raw input into a domain type whose constructor establishes its structural
+invariants. Everything past the boundary takes the domain type and trusts those guarantees.
 
 1. Find where the raw value enters.
 2. Define the narrowest type that holds only valid values (`AccountId`, `NonEmpty<Vec<_>>`, `Port`).
 3. Construct it once, at the boundary, returning a typed error.
-4. Change downstream signatures to take the type, and delete their checks.
+4. Change downstream signatures to take the type, and remove duplicate checks only for invariants
+   guaranteed for the value's lifetime. Keep live authorization, revocation, and expiration checks
+   at the point of use; parsing is not proof of current permission.
 
-Done when: no function past the boundary takes the raw form, and no check repeats downstream.
+Done when: no function past the boundary takes the raw form, stable invariant checks do not repeat,
+and checks against changing state remain where needed.
 
 Yields to: simplicity — a single call site with a trivial check stays a check until a second caller
 needs the same guarantee.
