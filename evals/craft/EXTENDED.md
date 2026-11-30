@@ -74,6 +74,10 @@ Skill-guided frozen representations validated normal construction and retained t
 payload under ordinary mutation attempts. This is a descriptive result in this sample, not a
 general model ranking or a guarantee against hostile Python reflection.
 
+Detailed probe inputs/outputs are privately retained, not distributed. Exact probe totals
+and runtime annotation-identity results below are documentary observations: unlike pair counts
+and manual verdicts, they cannot be reconstructed numerically from the public receipts alone.
+
 Independent sandbox probes covered all 32 parsing runs across the expanded and safety
 experiments. Of 112 invalid-construction attempts, 92 were rejected and 20 reached downstream
 successfully, in the six no-skill runs. Thirty of 32 ordinary assignments were rejected; two
