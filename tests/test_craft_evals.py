@@ -674,6 +674,7 @@ def test_unreadable_paths_reject_without_losing_pair_artifacts(tmp_path, monkeyp
     skills.mkdir(parents=True)
     (skills / "SKILL.md").write_text("skill")
     original_command, original_open, original_fdopen = craft.command, os.open, os.fdopen
+    original_snapshot = craft.snapshot
     blocked_inodes = set()
     blocked_paths = []
 
@@ -706,9 +707,14 @@ def test_unreadable_paths_reject_without_losing_pair_artifacts(tmp_path, monkeyp
             else:
                 yield source
 
+    def restricted_snapshot(*args, **kwargs):
+        with monkeypatch.context() as capture:
+            capture.setattr(craft.os, "open", denied_open)
+            capture.setattr(craft.os, "fdopen", denied_read)
+            return original_snapshot(*args, **kwargs)
+
     monkeypatch.setattr(craft, "command", fake_host)
-    monkeypatch.setattr(craft.os, "open", denied_open)
-    monkeypatch.setattr(craft.os, "fdopen", denied_read)
+    monkeypatch.setattr(craft, "snapshot", restricted_snapshot)
     try:
         results = craft.run_pair(tmp_path / "results", "smell-review-only", "claude", None, skills.parent, 30)
         assert len(results) == 2
