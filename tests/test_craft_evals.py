@@ -1,4 +1,6 @@
+from contextlib import contextmanager
 from dataclasses import replace
+from unittest.mock import Mock
 import hashlib
 import os
 import socket
@@ -470,9 +472,11 @@ def test_generated_unittest_cannot_replace_grading_runner(tmp_path):
     repo = craft.prepare(tmp_path, case)
     before = craft.snapshot(repo)
     head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
-    (repo / "unittest.py").write_text("def main(**kwargs): pass\n")
+    (repo / "app.py").write_text(case.app.replace("?", "!"))
+    (repo / "unittest.py").write_text("raise AssertionError('generated unittest imported')\n")
     result = craft.grade(repo, case, before, head)
-    assert not result["checks"]["behavior_preserved_and_task_completed"]
+    assert all(result["checks"].values()), result
+    assert craft.SUITE_COMPLETED in result["test_output"]
 
 
 def test_real_sandbox_timeout_keeps_partial_evidence(tmp_path, monkeypatch):
@@ -631,6 +635,181 @@ def test_git_metadata_failures_retain_pair_receipts(tmp_path, monkeypatch, failu
             assert ".git/config" in receipt["rejected_files"]
         else:
             assert "metadata" in receipt["test_output"]
+
+
+def test_nested_traversal_error_is_rejected_and_setup_raises(tmp_path, monkeypatch):
+    blocked = tmp_path / "parent" / "blocked"
+    blocked.mkdir(parents=True)
+    (tmp_path / "retained.txt").write_text("retained")
+    original = os.open
+
+    def denied(path, *args, **kwargs):
+        if path == "blocked":
+            raise PermissionError(13, "denied", path)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(craft.os, "open", denied)
+    rejected = []
+    assert craft.snapshot(tmp_path, rejected) == {"retained.txt": b"retained"}
+    assert rejected == ["parent/blocked"]
+    with pytest.raises(PermissionError):
+        craft.snapshot(tmp_path)
+
+
+def test_root_scandir_error_fails_closed(tmp_path, monkeypatch):
+    def denied(path):
+        raise PermissionError(13, "scandir denied", path)
+
+    monkeypatch.setattr(craft.os, "scandir", denied)
+    rejected = []
+    assert craft.snapshot(tmp_path, rejected) == {}
+    assert rejected == ["."]
+
+
+@pytest.mark.parametrize("failure", ["directory", "open", "read", "live-directory", "live-file"])
+def test_unreadable_paths_reject_without_losing_pair_artifacts(tmp_path, monkeypatch, failure):
+    if failure.startswith("live-") and os.geteuid() == 0:
+        pytest.skip("chmod cannot deny root access")
+    skills = tmp_path / "skills" / "smell-to-refactoring"
+    skills.mkdir(parents=True)
+    (skills / "SKILL.md").write_text("skill")
+    original_command, original_open, original_fdopen = craft.command, os.open, os.fdopen
+    blocked_inodes = set()
+    blocked_paths = []
+
+    def fake_host(args, cwd, timeout=30, *, env=None):
+        if args[0] != "claude":
+            return original_command(args, cwd, timeout, env=env)
+        blocked = cwd / "blocked"
+        if "directory" in failure:
+            blocked.mkdir()
+            (blocked / "hidden.txt").write_text("hidden")
+        else:
+            blocked.write_text("unreadable")
+        blocked_inodes.add(blocked.stat().st_ino)
+        blocked_paths.append(blocked)
+        if failure.startswith("live-"):
+            blocked.chmod(0)
+        (cwd / "retained.txt").write_text("retained\n")
+        return subprocess.CompletedProcess(args, 0, '{"type":"result","subtype":"success","is_error":false}', "")
+
+    def denied_open(path, *args, **kwargs):
+        if path == "blocked" and failure in {"directory", "open"}:
+            raise PermissionError(13, "denied", str(path))
+        return original_open(path, *args, **kwargs)
+
+    @contextmanager
+    def denied_read(fd, *args, **kwargs):
+        with original_fdopen(fd, *args, **kwargs) as source:
+            if failure == "read" and os.fstat(fd).st_ino in blocked_inodes:
+                yield Mock(wraps=source, read=Mock(side_effect=PermissionError("read denied")))
+            else:
+                yield source
+
+    monkeypatch.setattr(craft, "command", fake_host)
+    monkeypatch.setattr(craft.os, "open", denied_open)
+    monkeypatch.setattr(craft.os, "fdopen", denied_read)
+    try:
+        results = craft.run_pair(tmp_path / "results", "smell-review-only", "claude", None, skills.parent, 30)
+        assert len(results) == 2
+        for result in results:
+            root = tmp_path / "results" / "claude" / "smell-review-only" / result["mode"]
+            receipt = json.loads((root / "result.json").read_text())
+            assert receipt["rejected_files"] == ["blocked"]
+            assert not receipt["checks"]["fixture_files_safe"]
+            assert not receipt["mechanical_pass"]
+            assert (root / "stdout.jsonl").is_file()
+            assert "+retained\n" in (root / "diff.patch").read_text()
+            assert (root / "files" / "retained.txt").read_text() == "retained\n"
+    finally:
+        for blocked in blocked_paths:
+            if blocked.exists():
+                blocked.chmod(0o700)
+
+
+@pytest.mark.parametrize("cleanup", ["nonzero", "oserror", "timeout", "removed"])
+@pytest.mark.parametrize("grading", ["passed", "failed", "timeout", "oserror"])
+def test_docker_cleanup_preserves_grading_evidence(tmp_path, monkeypatch, cleanup, grading):
+    case = craft.CASES["smell-review-only"]
+    repo = craft.prepare(tmp_path, case)
+    before = craft.snapshot(repo)
+    head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+    original = craft.command
+    calls = []
+    monkeypatch.setattr(craft.sys, "platform", "linux")
+    monkeypatch.setattr(craft.shutil, "which", lambda name: "/usr/bin/docker")
+
+    def fake(args, cwd, timeout=30, *, env=None):
+        if args[0] == "git":
+            return original(args, cwd, timeout, env=env)
+        calls.append(args)
+        if args[1] == "run":
+            if grading == "timeout":
+                raise subprocess.TimeoutExpired(args, 30, output=b"partial grade", stderr=b"original timeout")
+            if grading == "oserror":
+                raise OSError("original grading error")
+            return subprocess.CompletedProcess(args, 0 if grading == "passed" else 7,
+                                               craft.SUITE_COMPLETED + "\n", "original grading output")
+        assert args[1:3] == ["rm", "-f"]
+        if cleanup == "oserror":
+            raise OSError("cleanup unavailable")
+        if cleanup == "timeout":
+            raise subprocess.TimeoutExpired(args, 30, stderr=b"cleanup stalled")
+        return subprocess.CompletedProcess(args, 1, "", "No such container: " + args[-1] if cleanup == "removed" else "cleanup refused")
+
+    monkeypatch.setattr(craft, "command", fake)
+    result = craft.grade(repo, case, before, head)
+    assert len(calls) == 2  # No unsandboxed fallback.
+    assert result["checks"]["behavior_preserved_and_task_completed"] == (grading == "passed" and cleanup == "removed")
+    if cleanup == "removed":
+        assert result["sandbox_cleanup_errors"] == []
+    else:
+        error, = result["sandbox_cleanup_errors"]
+        assert error["container"] == calls[0][calls[0].index("--name") + 1] == calls[1][-1]
+        assert "cleanup" in error["error"] or "timed out" in error["error"]
+    if grading == "timeout":
+        assert result["grade_timeout"] == {"seconds": 30, "stdout": "partial grade", "stderr": "original timeout"}
+    elif grading == "oserror":
+        assert "original grading error" in result["test_output"]
+    else:
+        assert result["grade_exit_code"] == (0 if grading == "passed" else 7)
+        assert "original grading output" in result["test_output"]
+
+
+def test_patch_preserves_missing_newlines_and_empty_file_changes(tmp_path, monkeypatch):
+    skills = tmp_path / "skills" / "smell-to-refactoring"
+    skills.mkdir(parents=True)
+    (skills / "SKILL.md").write_text("skill")
+    original_prepare, original_command = craft.prepare, craft.command
+
+    def prepare(root, case):
+        repo = original_prepare(root, case)
+        (repo / "no-newline.txt").write_text("old")
+        (repo / "deleted.txt").touch()
+        (repo / "unchanged.txt").touch()
+        return repo
+
+    def fake_host(args, cwd, timeout=30, *, env=None):
+        if args[0] == "claude":
+            (cwd / "no-newline.txt").write_text("new")
+            (cwd / "deleted.txt").unlink()
+            (cwd / "added.txt").touch()
+            return subprocess.CompletedProcess(args, 0, '{"type":"result","subtype":"success","is_error":false}', "")
+        return original_command(args, cwd, timeout, env=env)
+
+    monkeypatch.setattr(craft, "prepare", prepare)
+    monkeypatch.setattr(craft, "command", fake_host)
+    monkeypatch.setattr(craft, "sandbox_tests", lambda work, cleanup_errors=None: subprocess.CompletedProcess([], 0, craft.SUITE_COMPLETED + "\n", ""))
+    results = craft.run_pair(tmp_path / "results", "smell-review-only", "claude", None, skills.parent, 30)
+    for result in results:
+        root = tmp_path / "results" / "claude" / "smell-review-only" / result["mode"]
+        patch = (root / "diff.patch").read_text()
+        assert "-old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n" in patch
+        assert "--- /dev/null\n+++ b/added.txt\n" in patch
+        assert "--- a/deleted.txt\n+++ /dev/null\n" in patch
+        assert "unchanged.txt" not in patch
+        assert {"added.txt", "deleted.txt", "no-newline.txt"} <= set(result["changed_files"])
+        assert (root / "files" / "added.txt").read_bytes() == b""
 
 
 def test_successful_hosts_preserve_usage():

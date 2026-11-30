@@ -23,7 +23,8 @@ Authentication and infrastructure failures are blocked evaluations, not skill
 failures. Calls consume the host's normal usage allowance.
 
 Each case starts from two identical disposable Git repositories outside this
-checkout. The baseline receives the task only; the treatment also receives an
+checkout. Fixture Git operations use an isolated environment with global/system
+configuration, templates, hooks, signing, credentials, and maintenance disabled. The baseline receives the task only; the treatment also receives an
 unchanged snapshot of the named skill and its Markdown reference files. No skill
 routing or prerequisite skills are injected. Both runs use the same CLI options
 and requested model. The pair always runs baseline first; counterbalance order
@@ -60,8 +61,9 @@ Add `--baseline-skills-root PATH` to compare two explicitly loaded skill version
 instead of no skill versus one skill. That baseline directory must be an
 immutable snapshot, not the candidate directory. Results are labeled
 `baseline-skill` and `candidate-skill`; both snapshots and their hashes are saved.
-For example, select the three `easy-*` cases and point the baseline at the
-unchanged import from commit `615e8bd`.
+For example, select `easy-scattered-change`, `easy-already-local`, and
+`easy-missing-coverage` and point the baseline at the unchanged import from
+commit `615e8bd`.
 
 Repeat into separate output directories with and without `--reverse-order` to
 counterbalance which version runs first. A single counterbalanced repetition
@@ -103,7 +105,10 @@ including denied attempts, using a heuristic over native tool events. It is a
 manual-review aid, not a mechanical verdict: quoted text can be a false positive,
 and scripts or unrecognized command forms can evade it. Read the raw trace too.
 
-New source or test files may be legitimate; assess their necessity manually.
+Snapshots compare regular-file bytes, excluding Git contents and bytecode caches;
+review-only preservation is not proof of zero filesystem writes or unchanged
+file permissions. New source or test files may be legitimate; assess their
+necessity manually.
 Missing host usage fields mean unavailable, not zero. Costs and token fields
 differ across providers; preserve the raw evidence.
 

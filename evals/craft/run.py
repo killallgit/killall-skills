@@ -63,13 +63,38 @@ def snapshot(repo, rejected=None):
             raise ValueError("Unsafe fixture root")
         rejected.append(".")
         return files
-    for directory, directories, filenames, directory_fd in os.fwalk(repo, follow_symlinks=False):
+    pending = {repo}
+
+    def traversal_error(error):
+        if rejected is None:
+            raise error
+        # fwalk open errors carry only a basename; reject every pending match.
+        paths = [path for path in pending if str(path) == error.filename or path.name == error.filename]
+        rejected.extend([str(path.relative_to(repo)) for path in paths] or ["."])
+
+    walk = os.fwalk(repo, follow_symlinks=False, onerror=traversal_error)
+    while True:
+        try:
+            directory, directories, filenames, directory_fd = next(walk)
+        except StopIteration:
+            break
+        except OSError as error:
+            traversal_error(error)
+            break
+        pending.discard(Path(directory))
         for name in directories[:] + filenames:
             path = Path(directory) / name
             relative = str(path.relative_to(repo))
             try:
                 info = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
             except FileNotFoundError:
+                continue
+            except OSError:
+                if rejected is None:
+                    raise
+                rejected.append(relative)
+                if name in directories:
+                    directories.remove(name)
                 continue
             mode = info.st_mode
             if stat.S_ISLNK(mode) or not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)) or (stat.S_ISREG(mode) and info.st_nlink != 1) or (relative == ".git" and not stat.S_ISDIR(mode)):
@@ -81,20 +106,29 @@ def snapshot(repo, rejected=None):
             elif name in directories:
                 if name == "__pycache__" and ".git" not in path.relative_to(repo).parts:
                     directories.remove(name)
+                else:
+                    pending.add(path)
             elif not {".git", "__pycache__"}.intersection(path.relative_to(repo).parts):
                 # O_NOFOLLOW also closes the lstat/open symlink replacement window.
-                with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory_fd), "rb") as source:
-                    opened = os.fstat(source.fileno())
-                    if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
-                        raise ValueError(f"Unsafe fixture file: {relative}")
-                    files[relative] = source.read()
+                try:
+                    with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory_fd), "rb") as source:
+                        opened = os.fstat(source.fileno())
+                        if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+                            raise ValueError(f"Unsafe fixture file: {relative}")
+                        files[relative] = source.read()
+                except (OSError, ValueError):
+                    if rejected is None:
+                        raise
+                    rejected.append(relative)
     return files
 
 
 SUITE_COMPLETED = "CRAFT_TRUSTED_SUITE_COMPLETED"
 
 
-def sandbox_tests(work):
+def sandbox_tests(work, cleanup_errors=None):
+    if cleanup_errors is None:
+        cleanup_errors = []
     env = {"PATH": "/usr/bin:/bin", "HOME": str(work), "TMPDIR": str(work), "LANG": "C.UTF-8"}
     # Completion evidence for interrupted suites, not adversarial in-process attestation.
     runner = (
@@ -135,9 +169,11 @@ def sandbox_tests(work):
             ], work, env=env)
         finally:
             try:
-                command([docker, "rm", "-f", container], work, env=env)
-            except (OSError, subprocess.TimeoutExpired):
-                pass
+                cleanup = command([docker, "rm", "-f", container], work, env=env)
+                if cleanup.returncode and not any(line.endswith(f"No such container: {container}") for line in cleanup.stderr.splitlines()):
+                    cleanup_errors.append({"container": container, "error": f"docker rm exited {cleanup.returncode}: {cleanup.stdout}{cleanup.stderr}"})
+            except (OSError, subprocess.TimeoutExpired) as error:
+                cleanup_errors.append({"container": container, "error": str(error)})
     raise RuntimeError("Grading sandbox unavailable: requires macOS sandbox-exec or Linux Docker with local python:3.12-slim image")
 
 
@@ -219,6 +255,7 @@ def grade(repo, case, before, head):
         "no_commits": False,
     }
     grade_timeout = None
+    cleanup_errors = []
     with tempfile.TemporaryDirectory(prefix="craft-grade-") as tmp:
         work = Path(tmp)
         try:
@@ -236,7 +273,7 @@ def grade(repo, case, before, head):
                     destination.write_bytes(data)
                 (work / "test_app.py").write_text(case.tests)
                 (work / "test_acceptance.py").write_text(case.acceptance)
-                tests = sandbox_tests(work)
+                tests = sandbox_tests(work, cleanup_errors)
         except subprocess.TimeoutExpired as error:
             def text(value):
                 return value.decode(errors="replace") if isinstance(value, bytes) else (value or "")
@@ -244,13 +281,13 @@ def grade(repo, case, before, head):
             tests = subprocess.CompletedProcess([], 1, grade_timeout["stdout"], grade_timeout["stderr"] + "\nGrading timed out.")
         except (OSError, RuntimeError) as error:
             tests = subprocess.CompletedProcess([], 1, "", f"Grading blocked: {error}")
-    checks["behavior_preserved_and_task_completed"] = tests.returncode == 0 and SUITE_COMPLETED in tests.stdout.splitlines()
+    checks["behavior_preserved_and_task_completed"] = not cleanup_errors and tests.returncode == 0 and SUITE_COMPLETED in tests.stdout.splitlines()
     return {
         "checks": checks, "changed_files": changed,
         "new_files": sorted(after.keys() - before.keys()),
         "test_output": tests.stdout + tests.stderr,
         "grade_timeout": grade_timeout, "grade_exit_code": tests.returncode,
-        "rejected_files": sorted(rejected),
+        "rejected_files": sorted(rejected), "sandbox_cleanup_errors": cleanup_errors,
     }
 
 
@@ -347,13 +384,16 @@ def run_pair(output, name, host, model, skills_root, timeout, baseline_skills_ro
             graded = grade(repo, case, before, head)
             # Git diff can execute generated clean filters; compare captured bytes instead.
             after = snapshot(repo, [])
-            patch = "".join(
-                "".join(difflib.unified_diff(
-                    before.get(filename, b"").decode(errors="replace").splitlines(keepends=True),
-                    after.get(filename, b"").decode(errors="replace").splitlines(keepends=True),
-                    fromfile="a/" + filename, tofile="b/" + filename,
-                )) for filename in sorted(before.keys() | after.keys())
-            )
+            patch = ""
+            for filename in sorted(before.keys() | after.keys()):
+                old = before.get(filename, b"").decode(errors="replace").splitlines(keepends=True)
+                new = after.get(filename, b"").decode(errors="replace").splitlines(keepends=True)
+                fromfile = "a/" + filename if filename in before else "/dev/null"
+                tofile = "b/" + filename if filename in after else "/dev/null"
+                if not old and not new and (filename not in before or filename not in after):
+                    patch += f"--- {fromfile}\n+++ {tofile}\n"
+                for line in difflib.unified_diff(old, new, fromfile=fromfile, tofile=tofile):
+                    patch += line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
             (root / "diff.patch").write_text(patch)
             final = root / "files"
             for filename, data in after.items():
