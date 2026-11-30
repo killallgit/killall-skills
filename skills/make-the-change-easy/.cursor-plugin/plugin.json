@@ -1,0 +1,4 @@
+{
+  "name": "make-the-change-easy",
+  "description": "A change fights the existing code \u2014 it needs edits scattered across many places, a flag threaded through, or a special case wedged in. Refactor first so the change becomes one small edit, then make it."
+}

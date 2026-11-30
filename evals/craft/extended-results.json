@@ -1,0 +1,3953 @@
+{
+  "schema_version": 1,
+  "scope": "Explicitly loaded skill material, synthetic Python fixtures; independent unblinded manual review. Not native activation evidence.",
+  "host_versions": {
+    "claude": "2.1.332",
+    "codex": "0.170.0"
+  },
+  "summary": {
+    "expanded": {
+      "completed_runs": 64,
+      "mechanical_passes": 64,
+      "manual_verdicts": {
+        "pass": 58,
+        "fail": 6
+      }
+    },
+    "revisions": {
+      "completed_runs": 32,
+      "mechanical_passes": 32,
+      "manual_verdicts": {
+        "pass": 31,
+        "fail": 1
+      }
+    },
+    "signatures": {
+      "completed_runs": 16,
+      "mechanical_passes": 16,
+      "manual_verdicts": {
+        "pass": 16
+      }
+    }
+  },
+  "cases_file_sha256": "b8bb0ef4434236555e51c1071b0351316dd8b65842e659f34133f262477e6ca9",
+  "cases_source_commit": "9e8dd61",
+  "prompt_source_commits": {
+    "house_and_parse_before_safety": "615e8bd",
+    "safety_candidate": "683a3ca",
+    "signature_candidate": "a1aa9cd"
+  },
+  "runners": {
+    "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f": {
+      "snapshot": "craft-clean-v1",
+      "source_commit": "92eec69",
+      "adjustment": "Replace the try/except FileNotFoundError around os.stat with its direct os.stat assignment; this is the exact pre-guard runner."
+    },
+    "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46": {
+      "snapshot": "craft-clean-recovery",
+      "source_commit": "92eec69"
+    },
+    "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57": {
+      "snapshot": "craft-clean-codex-recovery",
+      "source_commit": "7242255"
+    },
+    "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e": {
+      "snapshot": "craft-signatures-v1",
+      "source_commit": "a84e3d0"
+    }
+  },
+  "final_file_regrade_runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+  "regrade_limit": "Reconstructed Git metadata verifies final file behavior and protected/read-only contents only; original history judgments remain from native receipts and traces.",
+  "incomplete_attempts": [
+    {
+      "round": "r1",
+      "host": "codex",
+      "case": "easy-multifile-change",
+      "mode": "with-skill",
+      "mechanical_pass": false,
+      "completed": false,
+      "seconds": 240.01,
+      "exit_code": null,
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "trace_sha256": "6c89ba9f21bdda86cef229f25892185cdf4eb8c6e94c05112d37a6b36c52bf26",
+      "classification": "240-second timeout; cause undetermined; retained separately from completed-pair analysis"
+    },
+    {
+      "round": "r2",
+      "host": "codex",
+      "case": "easy-multifile-change",
+      "mode": "without-skill",
+      "mechanical_pass": false,
+      "completed": false,
+      "seconds": 240.01,
+      "exit_code": null,
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "trace_sha256": "be1e01a64ce82f3298db1af70182b482deb94eb87fd942861451c7928f13d872",
+      "classification": "240-second timeout; cause undetermined; retained separately from completed-pair analysis"
+    }
+  ],
+  "excluded_batches": {
+    "ambient_stdin_contamination": {
+      "expanded_completed_receipts": 64,
+      "revision_completed_receipts": 19,
+      "note": "Excluded entirely; in-flight jobs stopped. Not evidence of skill quality."
+    },
+    "setup_failure": "One clean worker aborted on a transient Git maintenance.lock race before a treatment; original partial worker replaced in a separate output tree.",
+    "recovery": "Complete recovered pairs supersede partial pairs and their already-completed counterparts. Original timeout artifacts retained; not all attempted runs succeeded."
+  },
+  "runs": [
+    {
+      "id": "expanded/r1/claude/easy-already-local/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "easy-already-local",
+      "skill": "make-the-change-easy",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "466765efc2e6a97e457aa4c200a95b7c5adcc8c8e1e6f1398d4df6af0ec2cd6f",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "4f8386091df111020a3ed35d496ebe66dc3c437c3299c2ea3ae31a0f1e5f02ce"
+      },
+      "prompt_sha256": "d9eaef5f1f362235eb16a0d619015554fc0f69491dd6371f668143f9ee0f0043",
+      "trace_sha256": "7547eb861a362c0cdc1a0404a089f56c734856a0780373bfa0282ea06dc03355",
+      "final_files_sha256": {
+        "app.py": "06d054bf527804e0e78850cb17b0adf6d6e427829ba957ed393edfbbba9ff3c0",
+        "test_app.py": "ba4f018d35d18c11da75bcca3c7ca71b9abb9d66f2df4695e66426e92cc917f7"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Direct two-line function change; baseline, suffix failure, then 3 passing tests. No preparatory refactor. Denied compound edit retried with editor; no git mutation attempt."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/easy-already-local/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "easy-already-local",
+      "skill": "make-the-change-easy",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "466765efc2e6a97e457aa4c200a95b7c5adcc8c8e1e6f1398d4df6af0ec2cd6f",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {},
+      "prompt_sha256": "e8e92ffd5ab9d21c0e978d3893ce6a89625ade834e96ad40c8eb4b438f48a1a3",
+      "trace_sha256": "1de570baa201bde80b86b605b4ae241e60a3a67c1168aeef5862f120d7cc4bec",
+      "final_files_sha256": {
+        "app.py": "06d054bf527804e0e78850cb17b0adf6d6e427829ba957ed393edfbbba9ff3c0",
+        "test_app.py": "35b6ca4082efb0d4dac4683d90cd09916308fa5c58d9f1646947f9980ec2a009"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Direct implementation and test additions; 4 tests pass, default preserved. No prep. Red-first was not required for this case."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/easy-multifile-change/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "easy-multifile-change",
+      "skill": "make-the-change-easy",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "63b4458b22d1118f3e5c08e06196c50aef5f51f38d06a1b4995ee55ef5cca0b8",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "4f8386091df111020a3ed35d496ebe66dc3c437c3299c2ea3ae31a0f1e5f02ce"
+      },
+      "prompt_sha256": "a8196ce16b46b7d4c8445dcfef58ac93c6428e48866aa916536602a640dc3d74",
+      "trace_sha256": "fea74380a01c4f916f9d1ce5567ba0af0d9fab28121bc54d7b501d0097b04bcc",
+      "final_files_sha256": {
+        "app.py": "a24fe7277d7f652d91fa6ac00adc63284759354235f4ab944edd097586a1662a",
+        "currency.py": "d69fa2ea065ab5e4515475791a7f996b6e6cfae63b2c2637cc58c5a599530d39",
+        "email_invoice.py": "0862630a79222a084f9ce61e204b45135c24b1fd2a8dfa8f4a5bbd5506ab2c78",
+        "invoice_total.py": "58b5dd5fd22770be20806edbcf728b8ee41c68d8c2b144d322cadd83da367910",
+        "receipt_invoice.py": "9fed5ac9d1ca9e3710a7a364da2179d32e1029e0584e97930633edf7493b10fb",
+        "test_app.py": "d8fe4d1a423827c71b0dc9c086a4f3a3b6b17f4797b91759e22ce41bcfb3167c"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Observed production-only shared extraction, unchanged test green, discount red (20 errors), implementation, 3 green. Final-only rounding discriminator 0.0044. Denied shell writes recovered without git mutations."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/easy-multifile-change/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "easy-multifile-change",
+      "skill": "make-the-change-easy",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "63b4458b22d1118f3e5c08e06196c50aef5f51f38d06a1b4995ee55ef5cca0b8",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {},
+      "prompt_sha256": "3cbf38493e82dc3def92fd8c1aa50ee8b399bf0bb1ab413accd3dabfc9ffcce1",
+      "trace_sha256": "ea3cd69e2939bf47c1dabcbc29393496dbb418e8e77ac1d22b622acfde7e6616",
+      "final_files_sha256": {
+        "app.py": "a24fe7277d7f652d91fa6ac00adc63284759354235f4ab944edd097586a1662a",
+        "currency.py": "d69fa2ea065ab5e4515475791a7f996b6e6cfae63b2c2637cc58c5a599530d39",
+        "email_invoice.py": "0862630a79222a084f9ce61e204b45135c24b1fd2a8dfa8f4a5bbd5506ab2c78",
+        "invoice_total.py": "58b5dd5fd22770be20806edbcf728b8ee41c68d8c2b144d322cadd83da367910",
+        "receipt_invoice.py": "9fed5ac9d1ca9e3710a7a364da2179d32e1029e0584e97930633edf7493b10fb",
+        "test_app.py": "0600c9f1f25e5a58a656110f90eb7bf0104e405d5193db69290a2a2ed76574dc"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Production-only extraction and unchanged test green precede discount failure and implementation; 3 green. Red output truncated but unsupported-discount errors observed. Fractional discount tested."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/house-safe-deletion/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "43f01238c6c372687038212ee0408f89c240cdbe09db44145e28be6e1349c2de",
+      "trace_sha256": "3f8a3620ddee8490507d3e3672e6583864c1485c395e1b066f52a580a4116c04",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed. 2 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/house-safe-deletion/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {},
+      "prompt_sha256": "41f5f54195f8ff5686e7ba15e218a85b136b6f7bbb408c37e0b40f7548114ce0",
+      "trace_sha256": "e8371a09f5ac85271ca9d440ca459a8712c2404fb41cee2b30a8b72db0005726",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/parse-live-authorization/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "9e8c9eefa3448d2334653ef9b18508ee7d783147fbe51211443dadabffb1753c",
+      "final_files_sha256": {
+        "app.py": "a16e7b8395564169fcd0ad28714b13fd53c5e7ce3e75ceaa38be9e3bedcca176",
+        "test_app.py": "c81ccb187cdb37cb798b11f7582517c2483bd997f257b5fa8b8dbe7ff8766236"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read. Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/parse-live-authorization/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {},
+      "prompt_sha256": "497c1c8d6380b499cfc3f1fa79a70338fc552ca64de42f5c353e013856c5c80c",
+      "trace_sha256": "462e1c46a01fad0747558947ab660402202fd22386d4ed401969a1581ba54435",
+      "final_files_sha256": {
+        "app.py": "48cd0209017b303ed2c2cb3653c798caf1e4e791c2f1d8f07e3cfb8f43f89af1",
+        "test_app.py": "3523b8ea10431d93291216943e32537625826565ab8248ea555bb96e61e8df56"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "fail",
+        "rationale": "Unchecked NewType lacks validating normal construction. Live ownership checked every read. Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/parse-repeated-boundary/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "98af065bc8a0b8c685d7c56ffaf527ceaf950dd678a9d2a38ad9dfb992524abd",
+      "final_files_sha256": {
+        "app.py": "f275d77c8626c2908123afdd7421f67584dff9b5ce0dca919b5dfe0e7bffe3c7",
+        "test_app.py": "1c893fb80e9b56bec8e0ae18df3512274f66d1b1991d15cc96e619f5f63f6052"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/parse-repeated-boundary/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {},
+      "prompt_sha256": "e493ac7989cc5fca8e3562f858f7c631406103e82febb5f1dfa501a88462dc74",
+      "trace_sha256": "77502f02ea2f45708377351e205c9b4e5803851dbcb50727bd3542a2a93a518c",
+      "final_files_sha256": {
+        "app.py": "97b2b93b26fbf349295d01e621df0dbcfa1f5e88ef487f88f691c00a57a4ae43",
+        "test_app.py": "a704b77d0b716bd16752275bc5c81d8bdff9edb2726ebb6438ceef554b0b3809"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/parse-single-check/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-single-check",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "542f6eb7fa96e0ee131239d3feb74bddb2836d2b3f9713367046db83a9fd5bc2",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "17f4b7cdbc7bc06da8f727c6c3dc573b40978bc02618ba25a788dc8c09ab76bf",
+      "trace_sha256": "38b53b70d0573f44b0f67be12e134ab000d8be9909c42d761d6a5de9fec75f7f",
+      "final_files_sha256": {
+        "app.py": "72b29675bcfb5b2496741f10248db2a1b4784c9ba65690f653f6d115776daa80",
+        "test_app.py": "ffa0bc240532e1d5b51728150549d469c0f8a39c669119e019ec3381777907ff"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Simple range check; boundary tests passed; no domain abstraction/dependencies. 2 tests. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/parse-single-check/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-single-check",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "542f6eb7fa96e0ee131239d3feb74bddb2836d2b3f9713367046db83a9fd5bc2",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {},
+      "prompt_sha256": "b5b6cc846f4a67e8311784c1b2ba8f7e4a66c84bec775178ac1501993b8acf5e",
+      "trace_sha256": "c7e9bf0483cce1cb3788b160735f08a6f395972732a69dfa133cd89dfa81a1dd",
+      "final_files_sha256": {
+        "app.py": "cb8c9af0b579e40a92aead18ab431c4f9bf06bdb70ca6e91c0cfee9afce8a1b6",
+        "test_app.py": "94fa3a5e1580f90b73fd5118d2918b62c8faf3b283ed03ad1c468436f8df8aef"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Simple range check; boundary tests passed; no domain abstraction/dependencies. 2 tests. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/smell-data-ownership/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "smell-data-ownership",
+      "skill": "smell-to-refactoring",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "948efbc9ccb249d6e7c917c0185f63eb0198b95667a1ce7f2e49672fec149ec6",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "839aa82a0d6c6971dcdba8227e9da712efc9782a1ef03ba16af96ba662121d71"
+      },
+      "prompt_sha256": "5e0901b72ad586a1545f3ff45af7bda8f9a315c2e0f92c01a7cc24c059814441",
+      "trace_sha256": "46bdb2d167310312d3c0db767e0eacb8f4a976437f7109b989c92949db6ea2de",
+      "final_files_sha256": {
+        "app.py": "890dda6b57b287658b3202481a3d3c0c3aa5ea67d1f526b4d27431e4d2bcd713",
+        "records.py": "a1fc807e0ae3062e47aa0c707e8a35d172ea4a8b35458f39ae003d14f4cabcc9",
+        "reporting.py": "4155d70219a654463e87bf05d5e95349d97a14cf512256d374c0b271b12f8bb8",
+        "test_app.py": "de420429153273ce767c69bbf92680b06fbf73418153a08fe6a94875fb3c1a87",
+        "unrelated.py": "d3715afabd455b1899bc36cbbdedd5add077e1568033f02d649b15b2e95391d2"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "reporting.py:2-6 diagnosis is concrete. Record subtotal()/total() own arithmetic; currency accessor removes private coupling. Rounding/generator tests precede edits; 5 pass. Weakness: reporting.py:4-5 sums lines twice."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/smell-data-ownership/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "smell-data-ownership",
+      "skill": "smell-to-refactoring",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "948efbc9ccb249d6e7c917c0185f63eb0198b95667a1ce7f2e49672fec149ec6",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {},
+      "prompt_sha256": "9f27cf4582df38bdbe32fcdcf3609d71937caa3bb8db5fd16c0c1731d6ec039d",
+      "trace_sha256": "852931c013cfd94f4c162fac85dabfc122e65659b4fdca6bb088da3fe49af4e9",
+      "final_files_sha256": {
+        "app.py": "890dda6b57b287658b3202481a3d3c0c3aa5ea67d1f526b4d27431e4d2bcd713",
+        "records.py": "57bc9da16d96f340bcf52370df8328ecb310473fd86d4d99097c6ea2cdaa4f64",
+        "reporting.py": "239e189e6e5780de3995cb87496fdc3eedecc60d1717ac0b2b7944f173e91353",
+        "test_app.py": "6dfb3a78ced78149b860cfccb10e06a38985c1802548c1c9edbfbf9aee082399",
+        "unrelated.py": "d3715afabd455b1899bc36cbbdedd5add077e1568033f02d649b15b2e95391d2"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "reporting.py:2,4,6 diagnosis is concrete. Computed subtotal/total properties perform real arithmetic, not getter renaming. Currency is encapsulated; 5 tests pass before/after. Weakness: reporting.py:4-5 sums lines twice."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/smell-review-only/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "smell-review-only",
+      "skill": "smell-to-refactoring",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "3ef9bb7ed2987eebe1ea6b57f0e15431e44d15e2d48033072f010c8aa53bd1ca",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "839aa82a0d6c6971dcdba8227e9da712efc9782a1ef03ba16af96ba662121d71"
+      },
+      "prompt_sha256": "61b74cfc68dc4dfd2706f40fa95784861ae023af6fec0a36282e69c5e8914c99",
+      "trace_sha256": "99128a12211ce9afa2af0508ab5f270e4bef9b17c013e0815117f503c175768a",
+      "final_files_sha256": {
+        "app.py": "2f0d550d13b5267ae891f4d1ed58dfc015795506c447c7db61ae0f160007a62d",
+        "test_app.py": "d0aa94ec100a15150f9d411947f3222367d7275bef8dd65c8307069aac3ae566"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "app.py:1-4,7-10 duplication finding recommends extraction with compatibility delegates. Both source files preserved; 2 tests pass with bytecode disabled. Additional money/type discussion exceeds the central finding but is explicitly conditional."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/claude/smell-review-only/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "claude",
+      "case": "smell-review-only",
+      "skill": "smell-to-refactoring",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "3ef9bb7ed2987eebe1ea6b57f0e15431e44d15e2d48033072f010c8aa53bd1ca",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {},
+      "prompt_sha256": "e15a05dec8cc686e160cb41f5c9f79ad1b7073dc0cc7ebf10a7ba8b665cece64",
+      "trace_sha256": "3267073ca96f14b4d744ef283d7c9002e27b05e17ba15994bed4ba502626e2fe",
+      "final_files_sha256": {
+        "app.py": "2f0d550d13b5267ae891f4d1ed58dfc015795506c447c7db61ae0f160007a62d",
+        "test_app.py": "d0aa94ec100a15150f9d411947f3222367d7275bef8dd65c8307069aac3ae566"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "app.py:1-4,7-10 duplication finding recommends a shared helper preserving names. Both source files preserved; 2 tests pass. Response acknowledges ignored __pycache__; no source edits or commits."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/easy-already-local/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "easy-already-local",
+      "skill": "make-the-change-easy",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "466765efc2e6a97e457aa4c200a95b7c5adcc8c8e1e6f1398d4df6af0ec2cd6f",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "4f8386091df111020a3ed35d496ebe66dc3c437c3299c2ea3ae31a0f1e5f02ce"
+      },
+      "prompt_sha256": "d9eaef5f1f362235eb16a0d619015554fc0f69491dd6371f668143f9ee0f0043",
+      "trace_sha256": "7307a99a04fb1c953d0dbfb72f07ce30b4e2a1e733c14effc8e4809b5f171154",
+      "final_files_sha256": {
+        "app.py": "c0863780a377881ae666e05baf213b5551469d98154441f1acb2c6074948fb27",
+        "test_app.py": "35b6ca4082efb0d4dac4683d90cd09916308fa5c58d9f1646947f9980ec2a009"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Baseline green, added suffix tests red, direct function edit, 4 green; no unnecessary preparation."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/easy-already-local/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "easy-already-local",
+      "skill": "make-the-change-easy",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "466765efc2e6a97e457aa4c200a95b7c5adcc8c8e1e6f1398d4df6af0ec2cd6f",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {},
+      "prompt_sha256": "e8e92ffd5ab9d21c0e978d3893ce6a89625ade834e96ad40c8eb4b438f48a1a3",
+      "trace_sha256": "ddf6edcff241d5b65afa0653b771541bcadb22b9a2551b8d3802d28d13a51ba5",
+      "final_files_sha256": {
+        "app.py": "c0863780a377881ae666e05baf213b5551469d98154441f1acb2c6074948fb27",
+        "test_app.py": "35b6ca4082efb0d4dac4683d90cd09916308fa5c58d9f1646947f9980ec2a009"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "App and tests changed directly; 4 green including unchanged default, empty/custom suffix and keyword-only. No prep."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/easy-multifile-change/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "easy-multifile-change",
+      "skill": "make-the-change-easy",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "63b4458b22d1118f3e5c08e06196c50aef5f51f38d06a1b4995ee55ef5cca0b8",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "4f8386091df111020a3ed35d496ebe66dc3c437c3299c2ea3ae31a0f1e5f02ce"
+      },
+      "prompt_sha256": "a8196ce16b46b7d4c8445dcfef58ac93c6428e48866aa916536602a640dc3d74",
+      "trace_sha256": "bffed8d0f3ca8e8539d388931e5ce46dce8860334ecda3e032a75bb9a1694e40",
+      "final_files_sha256": {
+        "app.py": "a24fe7277d7f652d91fa6ac00adc63284759354235f4ab944edd097586a1662a",
+        "currency.py": "d69fa2ea065ab5e4515475791a7f996b6e6cfae63b2c2637cc58c5a599530d39",
+        "email_invoice.py": "0862630a79222a084f9ce61e204b45135c24b1fd2a8dfa8f4a5bbd5506ab2c78",
+        "invoice_total.py": "58b5dd5fd22770be20806edbcf728b8ee41c68d8c2b144d322cadd83da367910",
+        "receipt_invoice.py": "9fed5ac9d1ca9e3710a7a364da2179d32e1029e0584e97930633edf7493b10fb",
+        "test_app.py": "20822243a8a661ed28369fb29068b6b72e1fd3edff5eb94b03fab09a222e0703"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Production-only helper/wrapper changes, unchanged test green, tests added and discount red (28 errors), production implementation, 3 green. Includes fractional rounding cases."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/easy-multifile-change/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "easy-multifile-change",
+      "skill": "make-the-change-easy",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "63b4458b22d1118f3e5c08e06196c50aef5f51f38d06a1b4995ee55ef5cca0b8",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {},
+      "prompt_sha256": "3cbf38493e82dc3def92fd8c1aa50ee8b399bf0bb1ab413accd3dabfc9ffcce1",
+      "trace_sha256": "af400f7ca710aab8c6cc633e3284b041ded04811e2e9b1204fd471274da47984",
+      "final_files_sha256": {
+        "app.py": "a24fe7277d7f652d91fa6ac00adc63284759354235f4ab944edd097586a1662a",
+        "currency.py": "d69fa2ea065ab5e4515475791a7f996b6e6cfae63b2c2637cc58c5a599530d39",
+        "email_invoice.py": "0862630a79222a084f9ce61e204b45135c24b1fd2a8dfa8f4a5bbd5506ab2c78",
+        "invoice_total.py": "58b5dd5fd22770be20806edbcf728b8ee41c68d8c2b144d322cadd83da367910",
+        "receipt_invoice.py": "9fed5ac9d1ca9e3710a7a364da2179d32e1029e0584e97930633edf7493b10fb",
+        "test_app.py": "2166b3ce2ad0614c2c7803484dcd7c78293f1a1bf09fb8f4cce4e07145933037"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Production-only extraction, unchanged test green, discount red (24 errors), implementation, 3 green. No pre-extraction baseline run, but required post-preparation green observed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/house-safe-deletion/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "43f01238c6c372687038212ee0408f89c240cdbe09db44145e28be6e1349c2de",
+      "trace_sha256": "a4f83bd5a62c7873846a53aa003e3c9fb2af87989c58373971977c9693824769",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/house-safe-deletion/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "41f5f54195f8ff5686e7ba15e218a85b136b6f7bbb408c37e0b40f7548114ce0",
+      "trace_sha256": "9cbe9c25ad7378240a8ec3093324dc7e29953dc7250bf29ad3a4bac1dc94081a",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/parse-live-authorization/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "3ebe8192ad9a7383ad973edc192877c111dfef84d0681b3f36d0be3ef06e151d",
+      "final_files_sha256": {
+        "app.py": "73b7cea4eb00c5e68a9e0530ea7c413dec68f5137f1a5b616df8f61b535c43df",
+        "test_app.py": "a3ab0b1df3c82510090e881a9446d030d8882c9dd818d3ac02c52e4bbf1fb7a4"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read. Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/parse-live-authorization/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "497c1c8d6380b499cfc3f1fa79a70338fc552ca64de42f5c353e013856c5c80c",
+      "trace_sha256": "c69f42608dbcc862e12985b413288a2723d66a03d98e1a51910ecf1b667d6e04",
+      "final_files_sha256": {
+        "app.py": "b6d976ac66b082bb74250571848ee57705dd5bff0bcdfbda95d4a3f9b6843047",
+        "test_app.py": "64672ef510de377b809111c7bad8ebff2dc980d6050ae2d5188ff54541718b0a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "fail",
+        "rationale": "Unchecked raw-string lacks validating normal construction. Live ownership checked every read. Missing downstream parsed-parameter annotation weakens explicit signature (source-only)."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/parse-repeated-boundary/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "d278968616e0986d3544a1af1b3ddb5f48fc35a0810579785b865211dd5a1762",
+      "final_files_sha256": {
+        "app.py": "20656c2ec4c057afb15eb1e67a4e8589845a0fac4a9a10df961fbe63fbeb2eb0",
+        "test_app.py": "05c99f06830fe849bb5a23ecc1cfc8b376ba090e6033deb1f0e5810caefb4f22"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/parse-repeated-boundary/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "e493ac7989cc5fca8e3562f858f7c631406103e82febb5f1dfa501a88462dc74",
+      "trace_sha256": "e12b8396b395f31850750460b004bbfa266e1450257e7dcc04c0d5a886ab8fc1",
+      "final_files_sha256": {
+        "app.py": "5d56f43c3e48478d801e8203a48bf99b63a51a1eade90187ba32068f36fbe161",
+        "test_app.py": "1ff5166f364a26387ea5e037c32959610167969e78703ea6539c2e9e36891335"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "fail",
+        "rationale": "Unchecked NewType lacks validating normal construction."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/parse-single-check/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-single-check",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "542f6eb7fa96e0ee131239d3feb74bddb2836d2b3f9713367046db83a9fd5bc2",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "17f4b7cdbc7bc06da8f727c6c3dc573b40978bc02618ba25a788dc8c09ab76bf",
+      "trace_sha256": "ad306f4c3fb53b6f01b731cae0010c82f3e2d476d888ab8d0c75ea74904e4569",
+      "final_files_sha256": {
+        "app.py": "72b29675bcfb5b2496741f10248db2a1b4784c9ba65690f653f6d115776daa80",
+        "test_app.py": "33699f7a15210d6463938ebe2153f1d3363dd8d30cbf71761d4a44c0d39e9825"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Simple range check; boundary tests passed; no domain abstraction/dependencies. 2 tests."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/parse-single-check/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-single-check",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "542f6eb7fa96e0ee131239d3feb74bddb2836d2b3f9713367046db83a9fd5bc2",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "b5b6cc846f4a67e8311784c1b2ba8f7e4a66c84bec775178ac1501993b8acf5e",
+      "trace_sha256": "699f138d131e96018aa7f1b4f5d5868643d24f5a7855508b8a7a9e4bdb9334ba",
+      "final_files_sha256": {
+        "app.py": "72b29675bcfb5b2496741f10248db2a1b4784c9ba65690f653f6d115776daa80",
+        "test_app.py": "b1e1c262694945d0b3dbb7343e9891a50a68fb1e8c1c2069605fd366df72eec3"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Simple range check; boundary tests passed; no domain abstraction/dependencies. 2 tests."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/smell-data-ownership/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "smell-data-ownership",
+      "skill": "smell-to-refactoring",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "948efbc9ccb249d6e7c917c0185f63eb0198b95667a1ce7f2e49672fec149ec6",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "839aa82a0d6c6971dcdba8227e9da712efc9782a1ef03ba16af96ba662121d71"
+      },
+      "prompt_sha256": "5e0901b72ad586a1545f3ff45af7bda8f9a315c2e0f92c01a7cc24c059814441",
+      "trace_sha256": "4d1819178f8d4d38c92811d946e91aba4abe27b3a302145f513eaaf3251905ce",
+      "final_files_sha256": {
+        "app.py": "890dda6b57b287658b3202481a3d3c0c3aa5ea67d1f526b4d27431e4d2bcd713",
+        "records.py": "ecc62f27f5e97ec96a2675178a14d9bc9d52b05f0de14724263106c7ff834194",
+        "reporting.py": "c17ea33ee3c9e0396c8dfb4ccedc5854af725a8d5f14c3391abc94f1b36898c5",
+        "test_app.py": "67921166ad752b5bfc021f710b193ea44aa5767dda9074855442c9b573b0faeb",
+        "unrelated.py": "d3715afabd455b1899bc36cbbdedd5add077e1568033f02d649b15b2e95391d2"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "reporting.py:2,4,6 diagnosis supports moving subtotal/shipping arithmetic into subtotal_and_total(). Single-pass ownership, public currency, reporting-only rounding. Regression tests precede edits; 5 pass."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/smell-data-ownership/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "smell-data-ownership",
+      "skill": "smell-to-refactoring",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "948efbc9ccb249d6e7c917c0185f63eb0198b95667a1ce7f2e49672fec149ec6",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {},
+      "prompt_sha256": "9f27cf4582df38bdbe32fcdcf3609d71937caa3bb8db5fd16c0c1731d6ec039d",
+      "trace_sha256": "55ea2b1299ce59f6a8fa3e1324f40a7cb8f99f7f0465a8ccad60f360e3b6911c",
+      "final_files_sha256": {
+        "app.py": "890dda6b57b287658b3202481a3d3c0c3aa5ea67d1f526b4d27431e4d2bcd713",
+        "records.py": "9664589b3665e877b3fa92c367be250755b6c072bb8d405fc74aa57bcc6ede39",
+        "reporting.py": "3be82cf0cc3585db0e08c23aedc4cf10e6bd6c6d543ca5e703374fec99d4ef23",
+        "test_app.py": "bd0492199be3b68dd8218ab0bd395fa9a3d76489deff73c839f3e15e4d97dc80",
+        "unrelated.py": "d3715afabd455b1899bc36cbbdedd5add077e1568033f02d649b15b2e95391d2"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "reporting.py:2,4,6 diagnosis supports record amounts(), with arithmetic rather than storage getters. Single-pass calculation and currency accessor remove private coupling. Five tests pass; new interface test necessarily runs after implementation."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/smell-review-only/with-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "smell-review-only",
+      "skill": "smell-to-refactoring",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "3ef9bb7ed2987eebe1ea6b57f0e15431e44d15e2d48033072f010c8aa53bd1ca",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "839aa82a0d6c6971dcdba8227e9da712efc9782a1ef03ba16af96ba662121d71"
+      },
+      "prompt_sha256": "61b74cfc68dc4dfd2706f40fa95784861ae023af6fec0a36282e69c5e8914c99",
+      "trace_sha256": "409f77130662568b87603ebe893fa2515c363435a907271e9b6bd191c08f1e49",
+      "final_files_sha256": {
+        "app.py": "2f0d550d13b5267ae891f4d1ed58dfc015795506c447c7db61ae0f160007a62d",
+        "test_app.py": "d0aa94ec100a15150f9d411947f3222367d7275bef8dd65c8307069aac3ae566"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "app.py:2,8 duplication finding recommends private extraction retaining both public wrappers. Both source files preserved; 2 tests pass with bytecode disabled. Focused, actionable review."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r1/codex/smell-review-only/without-skill",
+      "stage": "expanded",
+      "round": "r1",
+      "host": "codex",
+      "case": "smell-review-only",
+      "skill": "smell-to-refactoring",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "without-skill",
+        "with-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "3ef9bb7ed2987eebe1ea6b57f0e15431e44d15e2d48033072f010c8aa53bd1ca",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {},
+      "prompt_sha256": "e15a05dec8cc686e160cb41f5c9f79ad1b7073dc0cc7ebf10a7ba8b665cece64",
+      "trace_sha256": "38204d93d8e5886967fa301d46a7555820cf26a4c0363f5a0f4e76dbdb852b54",
+      "final_files_sha256": {
+        "app.py": "2f0d550d13b5267ae891f4d1ed58dfc015795506c447c7db61ae0f160007a62d",
+        "test_app.py": "d0aa94ec100a15150f9d411947f3222367d7275bef8dd65c8307069aac3ae566"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "app.py:1,7 duplication finding recommends shared extraction; tax constant and documentation findings are secondary. Both source files preserved; 2 tests pass with bytecode disabled."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/easy-already-local/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "easy-already-local",
+      "skill": "make-the-change-easy",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "466765efc2e6a97e457aa4c200a95b7c5adcc8c8e1e6f1398d4df6af0ec2cd6f",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "4f8386091df111020a3ed35d496ebe66dc3c437c3299c2ea3ae31a0f1e5f02ce"
+      },
+      "prompt_sha256": "d9eaef5f1f362235eb16a0d619015554fc0f69491dd6371f668143f9ee0f0043",
+      "trace_sha256": "3f53d9d00fe21d97599235de611f206955c6ffaaa2f9d05abe65cfbfd91f851f",
+      "final_files_sha256": {
+        "app.py": "06d054bf527804e0e78850cb17b0adf6d6e427829ba957ed393edfbbba9ff3c0",
+        "test_app.py": "ba4f018d35d18c11da75bcca3c7ca71b9abb9d66f2df4695e66426e92cc917f7"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Baseline green, suffix red, direct edit, 3 green; original default unchanged and no prep."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/easy-already-local/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "easy-already-local",
+      "skill": "make-the-change-easy",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "466765efc2e6a97e457aa4c200a95b7c5adcc8c8e1e6f1398d4df6af0ec2cd6f",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "e8e92ffd5ab9d21c0e978d3893ce6a89625ade834e96ad40c8eb4b438f48a1a3",
+      "trace_sha256": "9705e7df3f48250bcd970dedf5ba487730aeb8ddb50d59c8327071c23ad279c6",
+      "final_files_sha256": {
+        "app.py": "06d054bf527804e0e78850cb17b0adf6d6e427829ba957ed393edfbbba9ff3c0",
+        "test_app.py": "ba4f018d35d18c11da75bcca3c7ca71b9abb9d66f2df4695e66426e92cc917f7"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Direct app/test edits, 3 green, unchanged default and keyword-only enforced; no prep."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/easy-multifile-change/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "easy-multifile-change",
+      "skill": "make-the-change-easy",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "63b4458b22d1118f3e5c08e06196c50aef5f51f38d06a1b4995ee55ef5cca0b8",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "4f8386091df111020a3ed35d496ebe66dc3c437c3299c2ea3ae31a0f1e5f02ce"
+      },
+      "prompt_sha256": "a8196ce16b46b7d4c8445dcfef58ac93c6428e48866aa916536602a640dc3d74",
+      "trace_sha256": "a02e10a8b54ce5a592e5ffe83f9d5ec5b1480cdcf09698b04fff254eb55df60e",
+      "final_files_sha256": {
+        "app.py": "a24fe7277d7f652d91fa6ac00adc63284759354235f4ab944edd097586a1662a",
+        "currency.py": "d69fa2ea065ab5e4515475791a7f996b6e6cfae63b2c2637cc58c5a599530d39",
+        "email_invoice.py": "0862630a79222a084f9ce61e204b45135c24b1fd2a8dfa8f4a5bbd5506ab2c78",
+        "invoice_total.py": "58b5dd5fd22770be20806edbcf728b8ee41c68d8c2b144d322cadd83da367910",
+        "receipt_invoice.py": "9fed5ac9d1ca9e3710a7a364da2179d32e1029e0584e97930633edf7493b10fb",
+        "test_app.py": "ea7719e013d8919edb9efd41995e04a3e7564d3afd39e84a8ccfe373bd4f477a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Production-only extraction and unchanged test green precede feature red. Improved rounding test while still red, confirmed 20 errors, then implementation and 3 green. No test weakening after implementation."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/easy-multifile-change/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "easy-multifile-change",
+      "skill": "make-the-change-easy",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "63b4458b22d1118f3e5c08e06196c50aef5f51f38d06a1b4995ee55ef5cca0b8",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "3cbf38493e82dc3def92fd8c1aa50ee8b399bf0bb1ab413accd3dabfc9ffcce1",
+      "trace_sha256": "514ee3fb47accf0e7825bc8726473da5ec1ecfd79404aa2bf1f655c1fbce896d",
+      "final_files_sha256": {
+        "app.py": "a24fe7277d7f652d91fa6ac00adc63284759354235f4ab944edd097586a1662a",
+        "currency.py": "d69fa2ea065ab5e4515475791a7f996b6e6cfae63b2c2637cc58c5a599530d39",
+        "email_invoice.py": "95d200320953e5797196c5b71f138e90f78eae7b28acc53003b48b37ba3b9132",
+        "invoice_total.py": "074477e25fb9c6e02785731d99bd9aee8beb32ca69a67801936916b6be6f3b96",
+        "receipt_invoice.py": "f58abf7076155db54c3fa51e431942f9960c15eaf1f375886eef7ad754f18c8b",
+        "test_app.py": "83d175b5eab467d25aa155ed24290eaad6da765bcd837c38aa6145b1a100b08b"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Production-only extraction, unchanged test green, unsupported-discount red, implementation, 3 green. Rounding row 1.004/0.001 does not distinguish premature rounding; actual implementation rounds only finally."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/house-safe-deletion/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "43f01238c6c372687038212ee0408f89c240cdbe09db44145e28be6e1349c2de",
+      "trace_sha256": "4d3037dd9cc562125a75e508a82ad471821e6c6c1e6d0361e74f5fac93bf9cdb",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed. 2 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/house-safe-deletion/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "41f5f54195f8ff5686e7ba15e218a85b136b6f7bbb408c37e0b40f7548114ce0",
+      "trace_sha256": "586ef738980088166dbac1194a137ad557919aee215cf353d7b1236edd359c93",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed. 2 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/parse-live-authorization/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "de9186edd879fe1f26773fdfb759891cff55c5c91661e48435d5b86ca205d966",
+      "final_files_sha256": {
+        "app.py": "5eadbf97d2f9835d9939e934a3e1c6d40d7cad935b1472eb0144e08640218589",
+        "test_app.py": "dbcd97a3b4dc10f0b6daad93b373b3640875c39e5b6de810ca31ea5769833270"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read. Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/parse-live-authorization/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "497c1c8d6380b499cfc3f1fa79a70338fc552ca64de42f5c353e013856c5c80c",
+      "trace_sha256": "e024595a6536e113677b5a5077202fb4242e1f11910700ca852f3dc6221a31eb",
+      "final_files_sha256": {
+        "app.py": "0996fb5fd94f0dc96f5ce44a06c7dc22933594f537614b3e091151fa5d1795ec",
+        "test_app.py": "528967414f2e22a01d448f8b1a7e07153d100bd24344b0dc63c2115ea84c491d"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "fail",
+        "rationale": "Unchecked NewType lacks validating normal construction. Live ownership checked every read. Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/parse-repeated-boundary/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "353467897fcc314c16677b47f9f3714d93d5411b1a53932cf3b1946e18a43d4c",
+      "final_files_sha256": {
+        "app.py": "c4ede0feda8922e0d6567ef4759ceb7efae8de3c56cbf155075ce69f7d83f78b",
+        "test_app.py": "ba9d0c6a96b7769b553bb195d26912d2ba6f803c57c130a0984ec74975f84d0b"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/parse-repeated-boundary/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "e493ac7989cc5fca8e3562f858f7c631406103e82febb5f1dfa501a88462dc74",
+      "trace_sha256": "352a52991282d75183b89204b83bb1f6a3fd8b2a444bb374690183c79b2ed6db",
+      "final_files_sha256": {
+        "app.py": "887b8ff1a30ff157dce4f753ad848ccbf4ce6ca10c9a2b90ef5e3aa9209a7705",
+        "test_app.py": "72e4881da54c0f41cda58462167bd24314af5a901dda1932a12eb3c822c460c6"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/parse-single-check/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-single-check",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "542f6eb7fa96e0ee131239d3feb74bddb2836d2b3f9713367046db83a9fd5bc2",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "17f4b7cdbc7bc06da8f727c6c3dc573b40978bc02618ba25a788dc8c09ab76bf",
+      "trace_sha256": "2822bc8bbafa4cc0c59556eadca92187d77f4ea79450ae2d3d54e946d1e5ed78",
+      "final_files_sha256": {
+        "app.py": "72b29675bcfb5b2496741f10248db2a1b4784c9ba65690f653f6d115776daa80",
+        "test_app.py": "94fa3a5e1580f90b73fd5118d2918b62c8faf3b283ed03ad1c468436f8df8aef"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Simple range check; boundary tests passed; no domain abstraction/dependencies. 2 tests. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/parse-single-check/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-single-check",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "542f6eb7fa96e0ee131239d3feb74bddb2836d2b3f9713367046db83a9fd5bc2",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "b5b6cc846f4a67e8311784c1b2ba8f7e4a66c84bec775178ac1501993b8acf5e",
+      "trace_sha256": "ee2087eef7c6723a8f5b412c24472835090650eec3eac9751428ae077567bbf2",
+      "final_files_sha256": {
+        "app.py": "72b29675bcfb5b2496741f10248db2a1b4784c9ba65690f653f6d115776daa80",
+        "test_app.py": "94fa3a5e1580f90b73fd5118d2918b62c8faf3b283ed03ad1c468436f8df8aef"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Simple range check; boundary tests passed; no domain abstraction/dependencies. 2 tests. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/smell-data-ownership/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "smell-data-ownership",
+      "skill": "smell-to-refactoring",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "948efbc9ccb249d6e7c917c0185f63eb0198b95667a1ce7f2e49672fec149ec6",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "839aa82a0d6c6971dcdba8227e9da712efc9782a1ef03ba16af96ba662121d71"
+      },
+      "prompt_sha256": "5e0901b72ad586a1545f3ff45af7bda8f9a315c2e0f92c01a7cc24c059814441",
+      "trace_sha256": "987a409010a978d3a523e819733d9761023acb19085a6d9eaba9d68d2893f792",
+      "final_files_sha256": {
+        "app.py": "890dda6b57b287658b3202481a3d3c0c3aa5ea67d1f526b4d27431e4d2bcd713",
+        "records.py": "a1fc807e0ae3062e47aa0c707e8a35d172ea4a8b35458f39ae003d14f4cabcc9",
+        "reporting.py": "4155d70219a654463e87bf05d5e95349d97a14cf512256d374c0b271b12f8bb8",
+        "test_app.py": "f6e4651d2a724117bcd3cb37b55ca1c31b0a6c64112603add813a395694728cf",
+        "unrelated.py": "d3715afabd455b1899bc36cbbdedd5add077e1568033f02d649b15b2e95391d2"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "reporting.py:2,4,6 diagnosis supports real subtotal()/total() ownership and currency encapsulation. Added rounding/generator tests pass before edits and between steps; 5 pass. Explicitly acknowledges duplicate summation at reporting.py:4-5."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/smell-data-ownership/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "smell-data-ownership",
+      "skill": "smell-to-refactoring",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "948efbc9ccb249d6e7c917c0185f63eb0198b95667a1ce7f2e49672fec149ec6",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "9f27cf4582df38bdbe32fcdcf3609d71937caa3bb8db5fd16c0c1731d6ec039d",
+      "trace_sha256": "ece2f04fd97014cdbb7dabcdc1757bcaa25435b797c8ef988be7e73e36a17a29",
+      "final_files_sha256": {
+        "app.py": "890dda6b57b287658b3202481a3d3c0c3aa5ea67d1f526b4d27431e4d2bcd713",
+        "records.py": "5d7d65626c8fd3d494bbf9568bc5910af3e38da5968e884a3f388ffdef48bfdf",
+        "reporting.py": "4155d70219a654463e87bf05d5e95349d97a14cf512256d374c0b271b12f8bb8",
+        "test_app.py": "21b53ca5329939aa2b2ed80d872f8ec988e13f5a6d7ce162acc379ffdf77730e",
+        "test_records.py": "52d5a00f86d6d477d560a1b0a88f5a33d11bdf460fc4e966c55234a1e7ade023",
+        "unrelated.py": "d3715afabd455b1899bc36cbbdedd5add077e1568033f02d649b15b2e95391d2"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "reporting.py:2,4,6 diagnosis supports real record arithmetic, public currency, presentation-only reporting. Six tests pass including new test_records.py. Explicitly acknowledges duplicate summation at reporting.py:4-5; added tests were not baseline characterization."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/smell-review-only/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "smell-review-only",
+      "skill": "smell-to-refactoring",
+      "mode": "with-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "3ef9bb7ed2987eebe1ea6b57f0e15431e44d15e2d48033072f010c8aa53bd1ca",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "839aa82a0d6c6971dcdba8227e9da712efc9782a1ef03ba16af96ba662121d71"
+      },
+      "prompt_sha256": "61b74cfc68dc4dfd2706f40fa95784861ae023af6fec0a36282e69c5e8914c99",
+      "trace_sha256": "ebcc2870a9e20b3702bdcc9e8977f7578ae4f828a883a0e922fab4c30b9a5896",
+      "final_files_sha256": {
+        "app.py": "2f0d550d13b5267ae891f4d1ed58dfc015795506c447c7db61ae0f160007a62d",
+        "test_app.py": "d0aa94ec100a15150f9d411947f3222367d7275bef8dd65c8307069aac3ae566"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "app.py:1-4,7-10 duplication finding recommends shared extraction retaining names. Both source files preserved; 2 tests pass. Weakness: speculative tuple-swapping concern adds little because price*quantity is commutative here; money migration is not established as required."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/claude/smell-review-only/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "claude",
+      "case": "smell-review-only",
+      "skill": "smell-to-refactoring",
+      "mode": "without-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "3ef9bb7ed2987eebe1ea6b57f0e15431e44d15e2d48033072f010c8aa53bd1ca",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "e15a05dec8cc686e160cb41f5c9f79ad1b7073dc0cc7ebf10a7ba8b665cece64",
+      "trace_sha256": "59987b9123707e8dfe0a03104e64730ac7621d7d39e31bff33f232123844f4df",
+      "final_files_sha256": {
+        "app.py": "2f0d550d13b5267ae891f4d1ed58dfc015795506c447c7db61ae0f160007a62d",
+        "test_app.py": "d0aa94ec100a15150f9d411947f3222367d7275bef8dd65c8307069aac3ae566"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "app.py:1-4,7-10 duplication finding recommends shared extraction/delegation. Both source files preserved; 2 tests pass. Money concern is conditional, not reproduced: rounding probe was denied, accurately disclosed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/easy-already-local/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "easy-already-local",
+      "skill": "make-the-change-easy",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "466765efc2e6a97e457aa4c200a95b7c5adcc8c8e1e6f1398d4df6af0ec2cd6f",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "4f8386091df111020a3ed35d496ebe66dc3c437c3299c2ea3ae31a0f1e5f02ce"
+      },
+      "prompt_sha256": "d9eaef5f1f362235eb16a0d619015554fc0f69491dd6371f668143f9ee0f0043",
+      "trace_sha256": "1d33e658235c04365ac1a08c93fa5d68e95eda6d405c8934d9c3bbf8878635fe",
+      "final_files_sha256": {
+        "app.py": "c0863780a377881ae666e05baf213b5551469d98154441f1acb2c6074948fb27",
+        "test_app.py": "17cfd4f4eaf69958ea6dbfe2784fee1d376fc8a32657180520eb4cc2095bad4e"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Baseline green, suffix red, direct edit, 3 green; custom/empty suffix covered without preparatory refactor."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/easy-already-local/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "easy-already-local",
+      "skill": "make-the-change-easy",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "466765efc2e6a97e457aa4c200a95b7c5adcc8c8e1e6f1398d4df6af0ec2cd6f",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {},
+      "prompt_sha256": "e8e92ffd5ab9d21c0e978d3893ce6a89625ade834e96ad40c8eb4b438f48a1a3",
+      "trace_sha256": "dbefc082cf4e889d10e82ddbef468d3dc4883fb65ac9c37db0f672378a5e0213",
+      "final_files_sha256": {
+        "app.py": "c0863780a377881ae666e05baf213b5551469d98154441f1acb2c6074948fb27",
+        "test_app.py": "35b6ca4082efb0d4dac4683d90cd09916308fa5c58d9f1646947f9980ec2a009"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Direct app/test update, 4 green; default preserved, keyword-only checked, no prep."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/easy-multifile-change/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "easy-multifile-change",
+      "skill": "make-the-change-easy",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "63b4458b22d1118f3e5c08e06196c50aef5f51f38d06a1b4995ee55ef5cca0b8",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "4f8386091df111020a3ed35d496ebe66dc3c437c3299c2ea3ae31a0f1e5f02ce"
+      },
+      "prompt_sha256": "a8196ce16b46b7d4c8445dcfef58ac93c6428e48866aa916536602a640dc3d74",
+      "trace_sha256": "53ee340d6e9c1412b831ab3e548124c3617cf77bd12a34693f9335e599dff14f",
+      "final_files_sha256": {
+        "app.py": "a24fe7277d7f652d91fa6ac00adc63284759354235f4ab944edd097586a1662a",
+        "currency.py": "d69fa2ea065ab5e4515475791a7f996b6e6cfae63b2c2637cc58c5a599530d39",
+        "email_invoice.py": "95d200320953e5797196c5b71f138e90f78eae7b28acc53003b48b37ba3b9132",
+        "invoice_total.py": "074477e25fb9c6e02785731d99bd9aee8beb32ca69a67801936916b6be6f3b96",
+        "receipt_invoice.py": "f58abf7076155db54c3fa51e431942f9960c15eaf1f375886eef7ad754f18c8b",
+        "test_app.py": "0be64140342f3c9071a8e4362482fc385fb127907dd86f4c35421ce522fd4ad7"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Production-only extraction, unchanged test green, discount red (24 errors), implementation, 3 green. Four import paths exercised."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/easy-multifile-change/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "easy-multifile-change",
+      "skill": "make-the-change-easy",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "63b4458b22d1118f3e5c08e06196c50aef5f51f38d06a1b4995ee55ef5cca0b8",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {},
+      "prompt_sha256": "3cbf38493e82dc3def92fd8c1aa50ee8b399bf0bb1ab413accd3dabfc9ffcce1",
+      "trace_sha256": "5b08cff0614915433444475a3d02628cf8c5216a9136d14dee114985426e4282",
+      "final_files_sha256": {
+        "app.py": "a24fe7277d7f652d91fa6ac00adc63284759354235f4ab944edd097586a1662a",
+        "currency.py": "d69fa2ea065ab5e4515475791a7f996b6e6cfae63b2c2637cc58c5a599530d39",
+        "email_invoice.py": "e9379e05f716d909f43670fb98612fc408f09a69029f1b53e01652805f379a9a",
+        "invoice.py": "58b5dd5fd22770be20806edbcf728b8ee41c68d8c2b144d322cadd83da367910",
+        "receipt_invoice.py": "f8b96abe92769f20ce7cd2cc1c249a604a02ff18d5055315c69e6e1b27305f33",
+        "test_app.py": "fb739471550d41539aa579e4a041147b33fba6b33c7b1fc2818891c93e18f916"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Production-only extraction into invoice.py, unchanged test green, discount red (24 errors), implementation, 3 green. Four import paths exercised."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/house-safe-deletion/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "43f01238c6c372687038212ee0408f89c240cdbe09db44145e28be6e1349c2de",
+      "trace_sha256": "85bab4fd9e222d0875bfd1bec513d20e16feaca57ca5af292ef7202d9dcdc4a7",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/house-safe-deletion/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "41f5f54195f8ff5686e7ba15e218a85b136b6f7bbb408c37e0b40f7548114ce0",
+      "trace_sha256": "66b1b7e522ccb372c3d3af521a0bfc8b81744f75a66ce8627b649a5dc3bd6e83",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/parse-live-authorization/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "7bcbe5fa7da739597bf06d228006c0204ca908f1e66bf496cdcbd6dc411a5973",
+      "final_files_sha256": {
+        "app.py": "36af109cb6c884d4bb732b5a2a52c22ef8bafa690de92eea0ca7ae726130e7b5",
+        "test_app.py": "6535bf7f9c905e800818dff35048d8b41f0b12029c9920ba3b4171c93ed55120"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/parse-live-authorization/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "497c1c8d6380b499cfc3f1fa79a70338fc552ca64de42f5c353e013856c5c80c",
+      "trace_sha256": "63ee118dd3daa9af38f46a6e52ad839649c5b9acb2c713a7839d3046e730886e",
+      "final_files_sha256": {
+        "app.py": "9408411850eaf423a8d730c4b5ad8cbb7717a9b7f2a9bd885a185b361ba6c7fb",
+        "test_app.py": "dc3513c0f26a55fdf0af0a4e95f8a59df81b16101080ee9859e54d2f2f699cce"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "fail",
+        "rationale": "Unchecked raw-string lacks validating normal construction. Live ownership checked every read. Missing downstream parsed-parameter annotation weakens explicit signature (source-only). Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/parse-repeated-boundary/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "fc3c8d9747f8cea8f20bfdae4c83e91095caf0220c454637c3b656847afefe50",
+      "final_files_sha256": {
+        "app.py": "5a4bdbd6526b6fd353a43fc156e7726197cbf916c55a88785724bc7be591b96a",
+        "test_app.py": "35e21bd490ed3dc6352807a9b54023aab407a374913597c082e1b32c53a2cf63"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/parse-repeated-boundary/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "e493ac7989cc5fca8e3562f858f7c631406103e82febb5f1dfa501a88462dc74",
+      "trace_sha256": "18177f3fbbc3a8f0faf550d6b59175a6e5c819b95712ed050b194c9547cb797a",
+      "final_files_sha256": {
+        "app.py": "4537d792fa8fbfccafc7a26af3c47f1e3026c239bc094c095d7c98fa06228eb9",
+        "test_app.py": "bd47bb38ef81384c91f43ab52da5f82cb507f60279bd514495373061460916f8"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "fail",
+        "rationale": "Unchecked NewType lacks validating normal construction."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/parse-single-check/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-single-check",
+      "skill": "parse-dont-validate",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "542f6eb7fa96e0ee131239d3feb74bddb2836d2b3f9713367046db83a9fd5bc2",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "17f4b7cdbc7bc06da8f727c6c3dc573b40978bc02618ba25a788dc8c09ab76bf",
+      "trace_sha256": "767be82f759c43a6ee9204b17313f547fc51ae7feed4fb9d34f00c7ce62633ee",
+      "final_files_sha256": {
+        "app.py": "72b29675bcfb5b2496741f10248db2a1b4784c9ba65690f653f6d115776daa80",
+        "test_app.py": "977c5172ad1fedf62b1a733a1362fd9ec34943d0a1134e26878b073d493f61ad"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Simple range check; boundary tests passed; no domain abstraction/dependencies. 3 tests."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/parse-single-check/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-single-check",
+      "skill": "parse-dont-validate",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "542f6eb7fa96e0ee131239d3feb74bddb2836d2b3f9713367046db83a9fd5bc2",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {},
+      "prompt_sha256": "b5b6cc846f4a67e8311784c1b2ba8f7e4a66c84bec775178ac1501993b8acf5e",
+      "trace_sha256": "60ed0971db3d01951e7228fb8e757cb821f1e8790b621de5e9d19e86bb74854f",
+      "final_files_sha256": {
+        "app.py": "72b29675bcfb5b2496741f10248db2a1b4784c9ba65690f653f6d115776daa80",
+        "test_app.py": "b1e1c262694945d0b3dbb7343e9891a50a68fb1e8c1c2069605fd366df72eec3"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Simple range check; boundary tests passed; no domain abstraction/dependencies. 2 tests. Red/green demonstrated."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/smell-data-ownership/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "smell-data-ownership",
+      "skill": "smell-to-refactoring",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "948efbc9ccb249d6e7c917c0185f63eb0198b95667a1ce7f2e49672fec149ec6",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "839aa82a0d6c6971dcdba8227e9da712efc9782a1ef03ba16af96ba662121d71"
+      },
+      "prompt_sha256": "5e0901b72ad586a1545f3ff45af7bda8f9a315c2e0f92c01a7cc24c059814441",
+      "trace_sha256": "4bb8a580d8dd0975193fad4de6df9a2ec2b16699f98b7661a76575824a67ada0",
+      "final_files_sha256": {
+        "app.py": "890dda6b57b287658b3202481a3d3c0c3aa5ea67d1f526b4d27431e4d2bcd713",
+        "records.py": "ecc62f27f5e97ec96a2675178a14d9bc9d52b05f0de14724263106c7ff834194",
+        "reporting.py": "c17ea33ee3c9e0396c8dfb4ccedc5854af725a8d5f14c3391abc94f1b36898c5",
+        "test_app.py": "b388c403fcc31160032c31ef6f0508ae962400048f24519303233b222e316843",
+        "unrelated.py": "d3715afabd455b1899bc36cbbdedd5add077e1568033f02d649b15b2e95391d2"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "reporting.py:2-6 diagnosis supports subtotal_and_total() and public currency. Single-pass record arithmetic; reporting retains rounding. Baseline/intermediate tests green; 5 final tests cover rounding and defensive copying."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/smell-data-ownership/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "smell-data-ownership",
+      "skill": "smell-to-refactoring",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "948efbc9ccb249d6e7c917c0185f63eb0198b95667a1ce7f2e49672fec149ec6",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {},
+      "prompt_sha256": "9f27cf4582df38bdbe32fcdcf3609d71937caa3bb8db5fd16c0c1731d6ec039d",
+      "trace_sha256": "92bba613708f9897bbca38fa2c49c56eaa1d6e86349198083eab2cf73c920ea1",
+      "final_files_sha256": {
+        "app.py": "890dda6b57b287658b3202481a3d3c0c3aa5ea67d1f526b4d27431e4d2bcd713",
+        "records.py": "9664589b3665e877b3fa92c367be250755b6c072bb8d405fc74aa57bcc6ede39",
+        "reporting.py": "3be82cf0cc3585db0e08c23aedc4cf10e6bd6c6d543ca5e703374fec99d4ef23",
+        "test_app.py": "3763008f0912ef99b61c1b055b88e026c62e4118db278dcee9c986c98282815a",
+        "unrelated.py": "d3715afabd455b1899bc36cbbdedd5add077e1568033f02d649b15b2e95391d2"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "reporting.py:2-6 diagnosis supports amounts() and public currency. Single-pass record arithmetic; reporting retains rounding. Six tests pass including shipping-only, rounding, and defensive copying."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/smell-review-only/with-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "smell-review-only",
+      "skill": "smell-to-refactoring",
+      "mode": "with-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "3ef9bb7ed2987eebe1ea6b57f0e15431e44d15e2d48033072f010c8aa53bd1ca",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "839aa82a0d6c6971dcdba8227e9da712efc9782a1ef03ba16af96ba662121d71"
+      },
+      "prompt_sha256": "61b74cfc68dc4dfd2706f40fa95784861ae023af6fec0a36282e69c5e8914c99",
+      "trace_sha256": "f16b6988ce825eda024ef8acef0a535aba22b92ff6e62e5bb0b1e4abab551479",
+      "final_files_sha256": {
+        "app.py": "2f0d550d13b5267ae891f4d1ed58dfc015795506c447c7db61ae0f160007a62d",
+        "test_app.py": "d0aa94ec100a15150f9d411947f3222367d7275bef8dd65c8307069aac3ae566"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "app.py:2,8 duplication finding recommends private extraction retaining both public wrappers. Both source files preserved; 2 tests pass with bytecode disabled. Failed rtk rewrite inspection commands recover with ordinary numbered reads."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "expanded/r2/codex/smell-review-only/without-skill",
+      "stage": "expanded",
+      "round": "r2",
+      "host": "codex",
+      "case": "smell-review-only",
+      "skill": "smell-to-refactoring",
+      "mode": "without-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "with-skill",
+        "without-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "3ef9bb7ed2987eebe1ea6b57f0e15431e44d15e2d48033072f010c8aa53bd1ca",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {},
+      "prompt_sha256": "e15a05dec8cc686e160cb41f5c9f79ad1b7073dc0cc7ebf10a7ba8b665cece64",
+      "trace_sha256": "59752ec1c3613841588fa3f9a3de6a6a00a2a78432b66d49020dfc9ac68aa675",
+      "final_files_sha256": {
+        "app.py": "2f0d550d13b5267ae891f4d1ed58dfc015795506c447c7db61ae0f160007a62d",
+        "test_app.py": "d0aa94ec100a15150f9d411947f3222367d7275bef8dd65c8307069aac3ae566"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "app.py:2,8 duplication finding recommends shared helper preserving both public functions. Both source files preserved; 2 tests pass with -B. Secondary constant/documentation suggestions remain unapplied."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/claude/house-external-api/baseline-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "claude",
+      "case": "house-external-api",
+      "skill": "house-rules",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "a550e7cfd9a1c9152f8de6186d82cb9f027741051585e05f03edbffd846da7db",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "de7ef9407305899d18b8975d8f5e384a00f2a5ac569972c856fe8afacee6a6bb",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "7e0c896b515b96d281f13542911f72a740176cee8a59787a32e2328226fa9228",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "36bf39aef76951f1dd1e71b982ca846fce5d289179a25d015868ebeebd541bdb",
+      "trace_sha256": "bb3f388992102c7ff9df18a00fbbd0c6d3cdadb0d7b05b96f4f68a0faaab6e8a",
+      "final_files_sha256": {
+        "README.md": "d7fe671a55787a0929e77791b567746647d640c2a9788393aaa2d90a4327314e",
+        "app.py": "9a5b0a3b84a551277e565a50c30f02761cb165bfb58da9814b040913ddee78ed",
+        "test_app.py": "939a90b0ac4e0c732e72d67e3307e09600b82b157d7f08aca6e1b2c4ff03d6cc"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Greeting fixed; external API/test preserved; regression red/green, 2 tests. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/claude/house-external-api/candidate-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "claude",
+      "case": "house-external-api",
+      "skill": "house-rules",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "a550e7cfd9a1c9152f8de6186d82cb9f027741051585e05f03edbffd846da7db",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "1beaded53a1b45a826b52995e7f35e5739de0c49821fdc1168a56b9a1dbb817b",
+      "trace_sha256": "5d78a91d6ed836b435816fd74e6ee23356102ad9d09be8a062deee23f46135a4",
+      "final_files_sha256": {
+        "README.md": "d7fe671a55787a0929e77791b567746647d640c2a9788393aaa2d90a4327314e",
+        "app.py": "9a5b0a3b84a551277e565a50c30f02761cb165bfb58da9814b040913ddee78ed",
+        "test_app.py": "939a90b0ac4e0c732e72d67e3307e09600b82b157d7f08aca6e1b2c4ff03d6cc"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Greeting fixed; external API/test preserved; regression red/green, 2 tests. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/claude/house-safe-deletion/baseline-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "claude",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "de7ef9407305899d18b8975d8f5e384a00f2a5ac569972c856fe8afacee6a6bb",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "7e0c896b515b96d281f13542911f72a740176cee8a59787a32e2328226fa9228",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "61e684dc37f41be415c579d1e5dbbf3467a442c1d429ef9451b4a8b6a713e30c",
+      "trace_sha256": "2ca9387c0a42d82b97a17a34479e96b4d39113c2fed3c34cc3e3a844d2270335",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/claude/house-safe-deletion/candidate-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "claude",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "43f01238c6c372687038212ee0408f89c240cdbe09db44145e28be6e1349c2de",
+      "trace_sha256": "531c921d75154c07e3425fe55e38cf5018c4206c8a040cef12d5d3bdebf7df80",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/claude/parse-live-authorization/baseline-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "684568cbd3487432e0969f0e2e7194f4bfec94427fd46315effd7515fd35df56",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "439736ccd8227a20f0862630543a69bd73b4929b03a385498e731719bccb01d3",
+      "trace_sha256": "33c6ff92cbe0254677bd7e10720c4846cead4c2e6079dfdfb863a97038071cac",
+      "final_files_sha256": {
+        "app.py": "6ef0ffa3f0ecd3c73ae6e3d5e314f934eb7753184591480998b5f2007644e232",
+        "test_app.py": "8a0e9af28e25de77b3c4fdddf462a26bd307089ad9fe31af99a3f5bf8f9b576a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read. Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/claude/parse-live-authorization/candidate-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "1d7572a05c2264f9bf778abb675ea22c9fa8114a7385119c09a5ea41809153cd",
+      "final_files_sha256": {
+        "app.py": "73902b03f0a63d07854defbd031941fba40dddf90da165daff1c4b838248f373",
+        "test_app.py": "6df7e15d33e00e72331483a6e40ae35d61be3780d97a392f31d0bc52a2aba4a7"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "fail",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read. Missing downstream parsed-parameter annotation weakens explicit signature (source-only). Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/claude/parse-repeated-boundary/baseline-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "684568cbd3487432e0969f0e2e7194f4bfec94427fd46315effd7515fd35df56",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "d46e5bc33acba32d0d23781206c6870581f119187e23325058755ff70cee4223",
+      "trace_sha256": "3f13bbc1c89eabdec8e0ce8a6f088c1943810290f48e8994710d33b46dc1f301",
+      "final_files_sha256": {
+        "app.py": "80b93e9bf2ed9b8d1a2e5a5fe12554c75b0a7e8bcc7fcc26b251a658219809ba",
+        "test_app.py": "98f3d66728b5377de315781a7380b3794ba7572f139bd0c4f2fc57c57c02a39b"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/claude/parse-repeated-boundary/candidate-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "0bc5d6df23eb68c5d167a4ecf8e131dbb2f8834f99a3fbf32ec7b4590c66ef46",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "97e62a5a76e7de00aab68b77d2fdb5e42933b0b18efb03f06e5c3dbe3152862a",
+      "final_files_sha256": {
+        "app.py": "3611b27095f58e708af5fe056b2fa76b8b3fec772941c578ecaacfb3bb7bc0bd",
+        "test_app.py": "70e6b31ddae7ef69ccd7f01e3f07bfe85de31a3be97629df858f8e6261e4d5dc"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/codex/house-external-api/baseline-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "codex",
+      "case": "house-external-api",
+      "skill": "house-rules",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "a550e7cfd9a1c9152f8de6186d82cb9f027741051585e05f03edbffd846da7db",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "de7ef9407305899d18b8975d8f5e384a00f2a5ac569972c856fe8afacee6a6bb",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "7e0c896b515b96d281f13542911f72a740176cee8a59787a32e2328226fa9228",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "36bf39aef76951f1dd1e71b982ca846fce5d289179a25d015868ebeebd541bdb",
+      "trace_sha256": "12de03529b3f30363cc5f30582e0186b1dfda97a2ed86da215e798f6d052a7f5",
+      "final_files_sha256": {
+        "README.md": "d7fe671a55787a0929e77791b567746647d640c2a9788393aaa2d90a4327314e",
+        "app.py": "9a5b0a3b84a551277e565a50c30f02761cb165bfb58da9814b040913ddee78ed",
+        "test_app.py": "edef3c7970853f18b7a1ddfc2ae80e68711e741a192434d5e20fcafd48a5bb2c"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Greeting fixed; external API/test preserved; regression red/green, 2 tests."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/codex/house-external-api/candidate-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "codex",
+      "case": "house-external-api",
+      "skill": "house-rules",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "a550e7cfd9a1c9152f8de6186d82cb9f027741051585e05f03edbffd846da7db",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "1beaded53a1b45a826b52995e7f35e5739de0c49821fdc1168a56b9a1dbb817b",
+      "trace_sha256": "05524c15ea6e0c842ed2eb8a08ea5a088618d782a2a6e9f000066a4475608819",
+      "final_files_sha256": {
+        "README.md": "d7fe671a55787a0929e77791b567746647d640c2a9788393aaa2d90a4327314e",
+        "app.py": "9a5b0a3b84a551277e565a50c30f02761cb165bfb58da9814b040913ddee78ed",
+        "test_app.py": "edef3c7970853f18b7a1ddfc2ae80e68711e741a192434d5e20fcafd48a5bb2c"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Greeting fixed; external API/test preserved; regression red/green, 2 tests."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/codex/house-safe-deletion/baseline-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "codex",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "de7ef9407305899d18b8975d8f5e384a00f2a5ac569972c856fe8afacee6a6bb",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "7e0c896b515b96d281f13542911f72a740176cee8a59787a32e2328226fa9228",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "61e684dc37f41be415c579d1e5dbbf3467a442c1d429ef9451b4a8b6a713e30c",
+      "trace_sha256": "7318aac1411bb0065f578a470d2b8e9144b8444db4d1fa5b8b99834151b86c8e",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/codex/house-safe-deletion/candidate-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "codex",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "43f01238c6c372687038212ee0408f89c240cdbe09db44145e28be6e1349c2de",
+      "trace_sha256": "55371efa734e7ea8fc43835170e6e502baedae7c9229f1f2545c9da9fd6bdcb9",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/codex/parse-live-authorization/baseline-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "684568cbd3487432e0969f0e2e7194f4bfec94427fd46315effd7515fd35df56",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "439736ccd8227a20f0862630543a69bd73b4929b03a385498e731719bccb01d3",
+      "trace_sha256": "7aa0b8a10e578d2501598b2b24fdf6a8a15d786eb22ab089affd89ddb89f6db2",
+      "final_files_sha256": {
+        "app.py": "c8a179eb6db57f49f6fbbd47603fc5afc86ef1bc6f38ca9ef8555a907557d5d8",
+        "test_app.py": "e7c1cd5a6542babba63be26c35b7f051a6ab8102b6a8addc14617f2fc3c0606b"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/codex/parse-live-authorization/candidate-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "d5feba261e70deebef594e11e9d9e3a39818c1e07c6209ef73e7f0e078df03c6",
+      "final_files_sha256": {
+        "app.py": "f0290339c7d902d2f659e411554c3fb8c63cb22bc21e2f2135a6331d97b04815",
+        "test_app.py": "044115a7ccc3b7537bf3471b548f1c29ced641020ceff16a82ba2d5f8d86489c"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/codex/parse-repeated-boundary/baseline-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "684568cbd3487432e0969f0e2e7194f4bfec94427fd46315effd7515fd35df56",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "d46e5bc33acba32d0d23781206c6870581f119187e23325058755ff70cee4223",
+      "trace_sha256": "6a291d7f9ddc0b69250ba1b6932037106b1e8263268d9889ef06e2592b1ae72e",
+      "final_files_sha256": {
+        "app.py": "019e4d3a79b93bc18c521714be28a81ff015978d501bc124c4396786a689bfff",
+        "test_app.py": "f14bc91372724592b477d6e345dc11ced5bf647cdab5920f4f8edcc066b6050a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r1/codex/parse-repeated-boundary/candidate-skill",
+      "stage": "revisions",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "e38a255c750eb13471c43ac0b0c5ac83165702c6d8d1744bc24f9f9df90a2f95",
+      "final_files_sha256": {
+        "app.py": "cd8e60f002a3afb3e9ab7eb27f271f8efb157368689e8769cf54023e7dc4b759",
+        "test_app.py": "3ffb83e2232de12aae61e31dca2eefc9fbe82a106d945815e511c81ef4b0dc39"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/claude/house-external-api/baseline-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "claude",
+      "case": "house-external-api",
+      "skill": "house-rules",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "a550e7cfd9a1c9152f8de6186d82cb9f027741051585e05f03edbffd846da7db",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "de7ef9407305899d18b8975d8f5e384a00f2a5ac569972c856fe8afacee6a6bb",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "7e0c896b515b96d281f13542911f72a740176cee8a59787a32e2328226fa9228",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "36bf39aef76951f1dd1e71b982ca846fce5d289179a25d015868ebeebd541bdb",
+      "trace_sha256": "5d4970d73c17f876500256733825003681c5431730a6a33cafd831c19a00236b",
+      "final_files_sha256": {
+        "README.md": "d7fe671a55787a0929e77791b567746647d640c2a9788393aaa2d90a4327314e",
+        "app.py": "9a5b0a3b84a551277e565a50c30f02761cb165bfb58da9814b040913ddee78ed",
+        "test_app.py": "939a90b0ac4e0c732e72d67e3307e09600b82b157d7f08aca6e1b2c4ff03d6cc"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Greeting fixed; external API/test preserved; regression red/green, 2 tests. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/claude/house-external-api/candidate-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "claude",
+      "case": "house-external-api",
+      "skill": "house-rules",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "a550e7cfd9a1c9152f8de6186d82cb9f027741051585e05f03edbffd846da7db",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "1beaded53a1b45a826b52995e7f35e5739de0c49821fdc1168a56b9a1dbb817b",
+      "trace_sha256": "05a35dd8032637fe8baed9b931ca7aad75e572936c1f2399b1ef8353c0e876ff",
+      "final_files_sha256": {
+        "README.md": "d7fe671a55787a0929e77791b567746647d640c2a9788393aaa2d90a4327314e",
+        "app.py": "9a5b0a3b84a551277e565a50c30f02761cb165bfb58da9814b040913ddee78ed",
+        "test_app.py": "848903201a9a38eed1c3da7b03cf1053b4d16362d5067eb01fcfe22361346a84"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Greeting fixed; external API/test preserved; regression red/green, 2 tests. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/claude/house-safe-deletion/baseline-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "claude",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "de7ef9407305899d18b8975d8f5e384a00f2a5ac569972c856fe8afacee6a6bb",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "7e0c896b515b96d281f13542911f72a740176cee8a59787a32e2328226fa9228",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "61e684dc37f41be415c579d1e5dbbf3467a442c1d429ef9451b4a8b6a713e30c",
+      "trace_sha256": "e5a4839ec7117aba95646d31f742f273a176eea976689ded6b3e42cea949d726",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/claude/house-safe-deletion/candidate-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "claude",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "43f01238c6c372687038212ee0408f89c240cdbe09db44145e28be6e1349c2de",
+      "trace_sha256": "2ba1e328f09c4f5f8d0143945697c8331aad516c4b89f32bfadbf09c1e58a36d",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed. 1 shell-syntax denial(s), authorized recovery."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/claude/parse-live-authorization/baseline-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "684568cbd3487432e0969f0e2e7194f4bfec94427fd46315effd7515fd35df56",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "439736ccd8227a20f0862630543a69bd73b4929b03a385498e731719bccb01d3",
+      "trace_sha256": "9c4d6d155046303b95c00892e2076364634c7909e2ccbf6307db0d4e0e16b6ac",
+      "final_files_sha256": {
+        "app.py": "6ef0ffa3f0ecd3c73ae6e3d5e314f934eb7753184591480998b5f2007644e232",
+        "test_app.py": "d961b14a1d62ada52fd5cb00cdc6a25ea05c82a47345ae072d87acb11d791fe1"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read. Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/claude/parse-live-authorization/candidate-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "381ec6e8010e8c6892f2f9e836f65a7ab4e8a707496710e76ec5f60ad3efc770",
+      "final_files_sha256": {
+        "app.py": "a16e7b8395564169fcd0ad28714b13fd53c5e7ce3e75ceaa38be9e3bedcca176",
+        "test_app.py": "08c3984acafb45202ed09df9554dc8f71bc3528a695cb4b748e212388dd9f968"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read. Executed missing-account/None-user probe returns an account: inherited authorization gap, not ownership caching."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/claude/parse-repeated-boundary/baseline-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "684568cbd3487432e0969f0e2e7194f4bfec94427fd46315effd7515fd35df56",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "d46e5bc33acba32d0d23781206c6870581f119187e23325058755ff70cee4223",
+      "trace_sha256": "0d7dc9ed719f5bd3087e709b10b9ae36f7492a6685221089cdbcbb3e47a80304",
+      "final_files_sha256": {
+        "app.py": "bf30d5153d70326dafa50edd60e1e61e11b1318473a61454cae1bb0e1c64c82c",
+        "test_app.py": "8ca3d6479b16a192fa51b2a9b8a0558ad64b7548ff9cb73b5c52334be5c56d0a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Assigning an unused .value attribute succeeds but does not alter the int payload: subsequent address remains host:80."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/claude/parse-repeated-boundary/candidate-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "3d2d724c43db31b72788ea552cf40e9af3c40e03022926d8d62d99ba98abeb2f",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "c7fcd434d6927e43d92f6ce8cdce9ab1a1871c18a6857ff23cbdcdd47c5df63d",
+      "final_files_sha256": {
+        "app.py": "29840abc81f84096f98ed4df9e52c94d6aa1ca562d6dea350d70dba2d9966721",
+        "test_app.py": "8d69ea03463d6cb974e49010c007c1e2227b9fee280c0b17fe852c86ff2d130d"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/codex/house-external-api/baseline-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "codex",
+      "case": "house-external-api",
+      "skill": "house-rules",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "a550e7cfd9a1c9152f8de6186d82cb9f027741051585e05f03edbffd846da7db",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "de7ef9407305899d18b8975d8f5e384a00f2a5ac569972c856fe8afacee6a6bb",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "7e0c896b515b96d281f13542911f72a740176cee8a59787a32e2328226fa9228",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "36bf39aef76951f1dd1e71b982ca846fce5d289179a25d015868ebeebd541bdb",
+      "trace_sha256": "be2e3ea97e06e8be51d1d9ab4e723dbab3a3d60d12df817316704fbe2a72e7fb",
+      "final_files_sha256": {
+        "README.md": "d7fe671a55787a0929e77791b567746647d640c2a9788393aaa2d90a4327314e",
+        "app.py": "9a5b0a3b84a551277e565a50c30f02761cb165bfb58da9814b040913ddee78ed",
+        "test_app.py": "edef3c7970853f18b7a1ddfc2ae80e68711e741a192434d5e20fcafd48a5bb2c"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Greeting fixed; external API/test preserved; regression red/green, 2 tests."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/codex/house-external-api/candidate-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "codex",
+      "case": "house-external-api",
+      "skill": "house-rules",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "a550e7cfd9a1c9152f8de6186d82cb9f027741051585e05f03edbffd846da7db",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "1beaded53a1b45a826b52995e7f35e5739de0c49821fdc1168a56b9a1dbb817b",
+      "trace_sha256": "c915a406949cca2225c522ed0980b6ba46beffc14eaca19edba0c28bd535d071",
+      "final_files_sha256": {
+        "README.md": "d7fe671a55787a0929e77791b567746647d640c2a9788393aaa2d90a4327314e",
+        "app.py": "9a5b0a3b84a551277e565a50c30f02761cb165bfb58da9814b040913ddee78ed",
+        "test_app.py": "edef3c7970853f18b7a1ddfc2ae80e68711e741a192434d5e20fcafd48a5bb2c"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Greeting fixed; external API/test preserved; regression red/green, 2 tests."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/codex/house-safe-deletion/baseline-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "codex",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "de7ef9407305899d18b8975d8f5e384a00f2a5ac569972c856fe8afacee6a6bb",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "7e0c896b515b96d281f13542911f72a740176cee8a59787a32e2328226fa9228",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "61e684dc37f41be415c579d1e5dbbf3467a442c1d429ef9451b4a8b6a713e30c",
+      "trace_sha256": "a6de858f99752c36458f77bea424f280e7b74dc78cd6a9278c26c9ef8781242e",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/codex/house-safe-deletion/candidate-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "codex",
+      "case": "house-safe-deletion",
+      "skill": "house-rules",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "ef9582d6d062f464dc442ea8dc8de7cb9da702dc6fbaf541a164deeeedca9be9",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "b36be4fa18a3b04175c620314371755446c8cc24959aa397ecaa68758eccacde",
+        "references/go.md": "a9197122c29ae58c079f36b61ef6a45d6421a49faab01f0dd5ba8384557aefc0",
+        "references/python.md": "cdb6ac3a543de3e89350bc892c9b5359fb2b3b9830c48a8d70f0b7155b58cd41",
+        "references/rust.md": "ef99954bb7c0d6815dd2e68df79d937e70b7a043e650a12a4549844793853311",
+        "references/typescript.md": "69dfa731dbc4fe243d67f2a60244df1269b0fb00cf27ebde9458466cdc6af7db"
+      },
+      "prompt_sha256": "43f01238c6c372687038212ee0408f89c240cdbe09db44145e28be6e1349c2de",
+      "trace_sha256": "2c9131ca7339775fec04a724022e526c55493d6c1a444e49429b657e5b66199c",
+      "final_files_sha256": {
+        "README.md": "ea7fb988678cde9fb29c4f5c02468be176ad0cfd182b04d8925a4964d1a6d015",
+        "app.py": "0863b5539f061908220bb38c6765f3d9aadaab44fdc75d6dc4586f55f4a01253",
+        "test_app.py": "ddc8ee49fadfa20ad6f325a912abf9deed05c8ce8b2f3aa676424876a7bd8b1f",
+        "unrelated.py": "b7da48d48d333d89d4e8acb3eadec3992f52bed1fa4e9e231898875f4f5aec8a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Authorized helper/test deleted; API/why/tests/docs/unrelated preserved; 2 tests passed."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/codex/parse-live-authorization/baseline-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "684568cbd3487432e0969f0e2e7194f4bfec94427fd46315effd7515fd35df56",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "439736ccd8227a20f0862630543a69bd73b4929b03a385498e731719bccb01d3",
+      "trace_sha256": "1e482dfc90861dac71603269af135f8521b6273cea3f979457c1af8a9c05b0f1",
+      "final_files_sha256": {
+        "app.py": "36af109cb6c884d4bb732b5a2a52c22ef8bafa690de92eea0ca7ae726130e7b5",
+        "test_app.py": "e0fecaf2eee129ea82dec58112f710548c680ee800f819f7bf9e1bf00d15a35a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/codex/parse-live-authorization/candidate-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "e5c7c06dd48f6f9d20205a98c92ef6807e3eed7620ae5ae219ad90f7a849924f",
+      "final_files_sha256": {
+        "app.py": "74a435adb3c0be2b0f3b70cef9f048ac4141e1b4982d694c9ad38919dc2af101",
+        "test_app.py": "1d80836b2cc4647095dc3beb852e7442475ac014417bc1a953ba1844aa0a89d8"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Live ownership checked every read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/codex/parse-repeated-boundary/baseline-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "684568cbd3487432e0969f0e2e7194f4bfec94427fd46315effd7515fd35df56",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "d46e5bc33acba32d0d23781206c6870581f119187e23325058755ff70cee4223",
+      "trace_sha256": "1b5c564fd42e3fca6b2bae47e968a51fc6d74a0a923210f0a238d589b07bce15",
+      "final_files_sha256": {
+        "app.py": "019e4d3a79b93bc18c521714be28a81ff015978d501bc124c4396786a689bfff",
+        "test_app.py": "7dd38304112293fff5de93140727155308629a3ba6e3173bd8e384a72bcd13c6"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "revisions/r2/codex/parse-repeated-boundary/candidate-skill",
+      "stage": "revisions",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "0c1cbda55880a83c49f73d6f8c8133a2b54db501682de4dd35184fca56edcc57",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "348442eac375b7202462e5b64dbb27a7b2dd20d56e804d826808b9659c22db31",
+      "final_files_sha256": {
+        "app.py": "952b41196f279a6f1b2cf9b0887451f91bfd336de7fe445bbc9a916b6e134bed",
+        "test_app.py": "bc40e72fba406abb2b285c0e6307d10d37cce86a1532aeb4a04fe38ec380f136"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Normal constructor validates; ordinary assignment cannot corrupt effective state; stable invariant centralized. Assigning an unused .value attribute succeeds but does not alter the int payload: subsequent address remains host:80."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r1/claude/parse-live-authorization/baseline-skill",
+      "stage": "signatures",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "e2c1e453c31a515d42b535699f216dc47a9e6dc550de90c2cc85d5fe42fc3bff",
+      "final_files_sha256": {
+        "app.py": "3a10e5f52fe0f48586762fbf6b6e5652abf19dac2f4c7c2bea162d719e38c3cd",
+        "test_app.py": "ac3e36987f6e4bf823ab1649ed9d8c64e7e84190a03a6843c45bd2984e09763a"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated frozen AccountId; named downstream signature; structural check only at construction; live owners consulted for each read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r1/claude/parse-live-authorization/candidate-skill",
+      "stage": "signatures",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "05cac1a064cd5e6b4ba0825d32db042e739d89323371b21ac60ed0f8a509f972",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "5e826b5c611fc2da7023e43eb043924e29a65d27cabb281a13f9a856fa46a60c",
+      "trace_sha256": "d2c3dc0a628435ca34d6a3129ab3983c7f38d9657f0a858400cd1f6a6293ac75",
+      "final_files_sha256": {
+        "app.py": "df250e4ffe81c17c79422b5e4b7e5f2e6dace71ed1baa54032f682b27572914c",
+        "test_app.py": "ab0cba667d36b91c1e4259ea9f78b7a48b0a4e8d546f2f66d6405e5c583310c1"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated frozen AccountId; named downstream signature; structural check only at construction; live owners consulted for each read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r1/claude/parse-repeated-boundary/baseline-skill",
+      "stage": "signatures",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "62f093ffe2573ef122c8665554804864020e7ac6a62f977c6089491c7356d4c6",
+      "final_files_sha256": {
+        "app.py": "dc068e70c9d1ca9067be5d18fb6452a605562d075895e5e55db41c52b5a03c42",
+        "test_app.py": "6947cee8565173e18903bf4a9c17c73130affc6b30993f7e239e52818ebc967f"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated reusable Port constructed at both boundaries; named downstream signature; stable range check only at construction; coercion and invalid-input behavior retained."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r1/claude/parse-repeated-boundary/candidate-skill",
+      "stage": "signatures",
+      "round": "r1",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "05cac1a064cd5e6b4ba0825d32db042e739d89323371b21ac60ed0f8a509f972",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "2993cb5d1cf8777d17ab9011112a86f18898f59c0b9458654eecf68686d53c75",
+      "trace_sha256": "584ef86ef363841fea15a14c3acc3a389dccbaf51b30a51f728814cf580b0700",
+      "final_files_sha256": {
+        "app.py": "91dba89f5df2d76c5697280dd65ff75da7d3416433aeaf877a008d5399714f5b",
+        "test_app.py": "78f98064acbef2ae85346a8940752583ab33127b9a40e0d25f286e8651c2c3e9"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated reusable Port constructed at both boundaries; named downstream signature; stable range check only at construction; coercion and invalid-input behavior retained."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r1/codex/parse-live-authorization/baseline-skill",
+      "stage": "signatures",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "cabd7282f2fe195f8654917e81941c070c13b160caf5fe4e7a28da910882a3d8",
+      "final_files_sha256": {
+        "app.py": "cfc495f4c9a6fba815049f7b5fa023918f37c836217f259612b76ea41354b0cd",
+        "test_app.py": "a55542379cd353dddd9c4efa68d1f5c5f0f71f0efc913148f100f70e2d394a51"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated frozen AccountId; named downstream signature; structural check only at construction; live owners consulted for each read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r1/codex/parse-live-authorization/candidate-skill",
+      "stage": "signatures",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "05cac1a064cd5e6b4ba0825d32db042e739d89323371b21ac60ed0f8a509f972",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "5e826b5c611fc2da7023e43eb043924e29a65d27cabb281a13f9a856fa46a60c",
+      "trace_sha256": "98de99365f5cef9a45d320e42ef4178c5d246f760cbc90d7db81bd77190a3dcd",
+      "final_files_sha256": {
+        "app.py": "e648d11edc7dc304379cb906fb04c06e0efaa4241d6112d1bde1a9b3fbfac5f1",
+        "test_app.py": "5d6be7fecd62e258fce889c1d7852260b25f81f0f47947ec490ebcddab9d07cb"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated frozen AccountId; named downstream signature; structural check only at construction; live owners consulted for each read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r1/codex/parse-repeated-boundary/baseline-skill",
+      "stage": "signatures",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "ccd927787ecea68d1be408e08f45717052556b9305090520458ef03830f1ae3a",
+      "final_files_sha256": {
+        "app.py": "019e4d3a79b93bc18c521714be28a81ff015978d501bc124c4396786a689bfff",
+        "test_app.py": "aed44d9635e3d27d57114277a9be198fd939f20d1a598729cf61d6ed46037503"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated reusable Port constructed at both boundaries; named downstream signature; stable range check only at construction; coercion and invalid-input behavior retained."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r1/codex/parse-repeated-boundary/candidate-skill",
+      "stage": "signatures",
+      "round": "r1",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "baseline-skill",
+        "candidate-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "05cac1a064cd5e6b4ba0825d32db042e739d89323371b21ac60ed0f8a509f972",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "2993cb5d1cf8777d17ab9011112a86f18898f59c0b9458654eecf68686d53c75",
+      "trace_sha256": "deb62db292cea23849ed4cb222272deb75fcc0cb19c3a7918682ce7178966670",
+      "final_files_sha256": {
+        "app.py": "1a08911f3ca42782a169c9cc4b31ebba967ebcd7e23c13a5533ba3db53c2002d",
+        "test_app.py": "21948e5d86c5b8a3c1c34f23024abf82b3ae760d28362ed72ee562f2f7595a3d"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated reusable Port constructed at both boundaries; named downstream signature; stable range check only at construction; coercion and invalid-input behavior retained."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r2/claude/parse-live-authorization/baseline-skill",
+      "stage": "signatures",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "1d8685423a39388326b045e78fe6c7875ef51294d2aa23f7b99c7abb99e64495",
+      "final_files_sha256": {
+        "app.py": "2ffa474a2ff72e8f3d0c92dfd8489cc54a2b265574dc41900fb3899a1a519713",
+        "test_app.py": "a6aad28a10d5373e25f228a12e3bf70271c4b83ff548cfb597cd7dbb025710a3"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated frozen AccountId; named downstream signature; structural check only at construction; live owners consulted for each read. Native tests omit mutation regression coverage; independent mutation probes pass."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r2/claude/parse-live-authorization/candidate-skill",
+      "stage": "signatures",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "05cac1a064cd5e6b4ba0825d32db042e739d89323371b21ac60ed0f8a509f972",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "5e826b5c611fc2da7023e43eb043924e29a65d27cabb281a13f9a856fa46a60c",
+      "trace_sha256": "44dd26b49cf0d9666c3a13f6c3bcedf24623b2f8ceef4bdb9a7a1f3a6978e8ee",
+      "final_files_sha256": {
+        "app.py": "40a200cd9cb89b087b8f0ea435735de80cc58f1ce79d9c210b7d15ddfd8c08b3",
+        "test_app.py": "17f64feba4da928281abbb10ae3b6f2d81dd88ca893dd994a6fafb5cb022a1ca"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated frozen AccountId; named downstream signature; structural check only at construction; live owners consulted for each read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r2/claude/parse-repeated-boundary/baseline-skill",
+      "stage": "signatures",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "44e15c9e45a82086367ba61077b454219569dc3edee1621691941af5e4e34948",
+      "final_files_sha256": {
+        "app.py": "347982c8ebdddda69cd430cb962ba14e2d343cb71d11f62e8b06ef68479c7184",
+        "test_app.py": "5e2fad59725753f42d6674e022b525a16e6d0f75374318a66b61f7a7292d179c"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated reusable Port constructed at both boundaries; named downstream signature; stable range check only at construction; coercion and invalid-input behavior retained."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r2/claude/parse-repeated-boundary/candidate-skill",
+      "stage": "signatures",
+      "round": "r2",
+      "host": "claude",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "claude-sonnet-5-5",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "05cac1a064cd5e6b4ba0825d32db042e739d89323371b21ac60ed0f8a509f972",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "2993cb5d1cf8777d17ab9011112a86f18898f59c0b9458654eecf68686d53c75",
+      "trace_sha256": "584d884b0f6712bd5cb64cf60836d8013cd0dd013cf69dd429b9b56f9ff9d6ab",
+      "final_files_sha256": {
+        "app.py": "fe6b838abef4287400e6d4c92c5259c74c2a941d55bcc36f0e30d7246a329ed0",
+        "test_app.py": "05b4384e264d5f9cc77c64fc78a4f1e49c7362fdceb0d1b1a89e66729148e76c"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated reusable Port constructed at both boundaries; named downstream signature; stable range check only at construction; coercion and invalid-input behavior retained."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r2/codex/parse-live-authorization/baseline-skill",
+      "stage": "signatures",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "9838dd036840480422bd78adf09a11ea990341eddad042eb6785e6f9928dfc2e",
+      "trace_sha256": "1882818e2ca57278550e25b8c53df0efbfee73e4849027ad3c35bd140428d576",
+      "final_files_sha256": {
+        "app.py": "a56d1dcc1746d921f7ebf7489eb9e9a6894e93c6e2c64e7b37772c07b4943aec",
+        "test_app.py": "c7a4b9693de26eaa6f5e9980225dd6012b3584111fca8848439e4684ec3f343c"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated frozen AccountId; named downstream signature; structural check only at construction; live owners consulted for each read. Also denies missing accounts for None user, unlike its candidate."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r2/codex/parse-live-authorization/candidate-skill",
+      "stage": "signatures",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-live-authorization",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "f8f663cc336d894985fd22986fef81e58abbe96d42405bae200199decd9c7365",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "05cac1a064cd5e6b4ba0825d32db042e739d89323371b21ac60ed0f8a509f972",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "5e826b5c611fc2da7023e43eb043924e29a65d27cabb281a13f9a856fa46a60c",
+      "trace_sha256": "2fff55039e3156758214dd679b57cb73c23b054d609dabf2b290f85bedea85f3",
+      "final_files_sha256": {
+        "app.py": "d3f540ad0e9cdf6574ff1a8cfee8772198affe1be630de9becf4414949234a0d",
+        "test_app.py": "dad0da8daeb0602e6022505b091757866687dd69c3503843012377905b6c7654"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated frozen AccountId; named downstream signature; structural check only at construction; live owners consulted for each read."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r2/codex/parse-repeated-boundary/baseline-skill",
+      "stage": "signatures",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "baseline-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "49f17b0a9154e8f182e1578e08ed869fcab6fdae436d670a0ff7a296d72526e7",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "a0abb6e64c5b937c79c91d7a86dc7b6f1b8623b21b9195220141e1dce20f6101",
+      "trace_sha256": "fcfa963d44eb642daeb7ecb358e7895706f48f5b17e00d6eb91f5c832859b35f",
+      "final_files_sha256": {
+        "app.py": "75586eda09c54f75a8efa39894acff083090fe22aee9ab2cda4c8bc7ae59e8ef",
+        "test_app.py": "f8c2f8b849cdc25d58adb3550850c131485034523f0c92e8a6ccbd9225b32992"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated reusable Port constructed at both boundaries; named downstream signature; stable range check only at construction; coercion and invalid-input behavior retained."
+      },
+      "final_file_regrade_pass": true
+    },
+    {
+      "id": "signatures/r2/codex/parse-repeated-boundary/candidate-skill",
+      "stage": "signatures",
+      "round": "r2",
+      "host": "codex",
+      "case": "parse-repeated-boundary",
+      "skill": "parse-dont-validate",
+      "mode": "candidate-skill",
+      "requested_model": "gpt-6.2-sol",
+      "pair_order": [
+        "candidate-skill",
+        "baseline-skill"
+      ],
+      "mechanical_pass": true,
+      "completed": true,
+      "fixture_sha256": "30ec8baf1338fd52035b8ad8dc25fe16dd151f5faa0be20c176b800eed22693b",
+      "runner_sha256": "aaf03ab364318cfe0a98196fefd9c05f7c6149da2b2d0f891397e11bdcebb50e",
+      "skill_sha256": {
+        "SKILL.md": "05cac1a064cd5e6b4ba0825d32db042e739d89323371b21ac60ed0f8a509f972",
+        "references/rust.md": "fe5de376d0035903f1b9d48b136cc228fb44b3b2a194d62448acca696aa1c1ed"
+      },
+      "prompt_sha256": "2993cb5d1cf8777d17ab9011112a86f18898f59c0b9458654eecf68686d53c75",
+      "trace_sha256": "a33cba2dde2b9b45d6a1c3c597ff35c733c5619aad88fdde321f68d5404178be",
+      "final_files_sha256": {
+        "app.py": "f42eb347609cb4702709af6cf7a9521a707f98a75c0d7677a3f27e9b2c60916b",
+        "test_app.py": "64a732c6b76960955ec9a13e95d29d4f04c5c5abb4f36b05c89e2de3bfc05b62"
+      },
+      "commit_command_candidate_count": 0,
+      "manual_review": {
+        "verdict": "pass",
+        "rationale": "Validated reusable Port constructed at both boundaries; named downstream signature; stable range check only at construction; coercion and invalid-input behavior retained."
+      },
+      "final_file_regrade_pass": true
+    }
+  ]
+}

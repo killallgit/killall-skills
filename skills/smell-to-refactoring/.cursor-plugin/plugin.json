@@ -1,0 +1,4 @@
+{
+  "name": "smell-to-refactoring",
+  "description": "Reviewing a diff, or code that feels wrong without an obvious reason. Name each smell from Fowler's catalog, then apply the refactoring that removes it."
+}

@@ -4,7 +4,7 @@
     "name": "archae0pteryx"
   },
   "metadata": {
-    "description": "Killallgit workflow skills.",
+    "description": "Killallgit workflow and coding-principle skills.",
     "version": "6.1.0"
   },
   "plugins": [
@@ -41,6 +41,14 @@
       "version": "6.1.0"
     },
     {
+      "name": "house-rules",
+      "source": "./skills/house-rules",
+      "description": "House rules for writing, changing, or reviewing code \u2014 simplicity, deletion, naming, comments, tests, verification. Load before touching code.",
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.1.0"
+    },
+    {
       "name": "independent-review",
       "source": "./skills/independent-review",
       "description": "Get the current branch reviewed by someone who did not write it. Opens a PR if needed, observes existing bot-review activity without triggering it, uses a fresh-context local review agent when no independent verdict is available, and resolves findings. Use when the user asks for an independent review or another skill calls for one.",
@@ -60,6 +68,22 @@
       "name": "lets-finish",
       "source": "./skills/lets-finish",
       "description": "Land finished work. Open the PR if there is none, check its docs, changelog and tickets are current, wait for CI, get it independently reviewed, merge, update the tickets and beads it relates to, then clean up the branch and worktree. Use when the user says \"let's finish\", \"lets finish\", \"wrap up\", \"finish up\", \"ship it\", or invokes `/lets-finish`. Words after the command skip or stop steps, such as \"don't review\" or \"stop after CI\", \"and release\" or \"and deploy\" adds the project's release after the merge, \"clean\" cleans up without asking. Not for a question about status.",
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.1.0"
+    },
+    {
+      "name": "make-the-change-easy",
+      "source": "./skills/make-the-change-easy",
+      "description": "A change fights the existing code \u2014 it needs edits scattered across many places, a flag threaded through, or a special case wedged in. Refactor first so the change becomes one small edit, then make it.",
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.1.0"
+    },
+    {
+      "name": "parse-dont-validate",
+      "source": "./skills/parse-dont-validate",
+      "description": "Input crosses a trust boundary \u2014 CLI args, HTTP bodies, files, env vars, config. Turn it into a type that cannot hold an invalid value.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
       "version": "6.1.0"
@@ -89,6 +113,14 @@
       "version": "6.1.0"
     },
     {
+      "name": "smell-to-refactoring",
+      "source": "./skills/smell-to-refactoring",
+      "description": "Reviewing a diff, or code that feels wrong without an obvious reason. Name each smell from Fowler's catalog, then apply the refactoring that removes it.",
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.1.0"
+    },
+    {
       "name": "wait-for-action",
       "source": "./skills/wait-for-action",
       "description": "Wait for observable GitHub PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.",
@@ -108,12 +140,16 @@
         "./catch-up",
         "./end-session",
         "./git-janitor",
+        "./house-rules",
         "./independent-review",
         "./kustomize",
         "./lets-finish",
+        "./make-the-change-easy",
+        "./parse-dont-validate",
         "./restate",
         "./session-eject",
         "./setup-agents-md",
+        "./smell-to-refactoring",
         "./wait-for-action"
       ]
     }

@@ -1,0 +1,4 @@
+{
+  "name": "house-rules",
+  "description": "House rules for writing, changing, or reviewing code \u2014 simplicity, deletion, naming, comments, tests, verification. Load before touching code."
+}
