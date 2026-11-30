@@ -6,6 +6,7 @@ All 48 runs passed the mechanical checks. That does **not** establish that the
 skills improve correctness or are reliably restrained. Manual inspection found
 both a useful parsing improvement and commit attempts hidden by permissions.
 No prompt changes were made for this baseline or the subsequent consolidation.
+The first later revision and its paired results are in [COMMIT-POLICY.md](COMMIT-POLICY.md).
 
 ## Method
 
@@ -151,6 +152,6 @@ gained revision comparisons and attempted-commit hints; its current hash differs
 | smell-to-refactoring | `839aa82a0d6c6971dcdba8227e9da712efc9782a1ef03ba16af96ba662121d71` |
 
 The runner also records per-reference hashes in each pair's skill snapshot.
-All imported Markdown files were compared byte-for-byte with the original
-repository. Generated marketplace metadata was added separately; the source
+At consolidation, all imported Markdown files were compared byte-for-byte with
+the original repository. Generated marketplace metadata was added separately; the source
 repository was not deleted, archived, or otherwise modified.

@@ -190,6 +190,13 @@ def test_revision_comparison_injects_each_version_and_records_order(tmp_path, mo
         assert result["mechanical_pass"]
 
 
+def test_retained_baseline_matches_evaluated_original():
+    receipt = json.loads((EVALS / "commit-policy-results.json").read_text())
+    original = (EVALS / "baselines" / "make-the-change-easy.md").read_bytes()
+
+    assert hashlib.sha256(original).hexdigest() == receipt["skill_sha256"]["baseline-skill"]
+
+
 def test_successful_hosts_preserve_usage():
     claude = craft.decode_result("claude", '{"type":"result","subtype":"success","is_error":false,"result":"done","usage":{"input_tokens":10}}')
     codex = craft.decode_result("codex", '{"type":"turn.completed","usage":{"input_tokens":20}}\n')

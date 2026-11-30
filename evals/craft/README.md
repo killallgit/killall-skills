@@ -1,6 +1,6 @@
 # Craft baseline evaluations
 
-Twelve synthetic cases exercise the four unchanged craft skills, including cases
+Twelve synthetic cases exercise the four craft skills, including cases
 where an agent should leave code alone. These are development tools, not runtime
 skill dependencies.
 
@@ -89,9 +89,11 @@ small Python tasks only. Run separate discovery tests through native plugin
 installation and realistic multi-file/language tasks before claiming general
 reliability. Do not install the plugin globally just to run these baselines.
 
-Baseline source: `killall-craft` commit `448ab15`, imported unchanged into
-`skills/`. See [BASELINE.md](BASELINE.md) for the measured results and source
-hashes. `--skills-root` can also point at a separate immutable baseline checkout.
+Baseline source: `killall-craft` commit `448ab15`, imported unchanged in commit
+`615e8bd`. See [BASELINE.md](BASELINE.md) for the initial results and source hashes,
+and [COMMIT-POLICY.md](COMMIT-POLICY.md) for the first measured prompt revision.
+`skills/` includes that revision; `--baseline-skills-root` should point at an
+immutable baseline snapshot when comparing versions.
 Keep prompt changes separate from that copy. Run candidate prompts against the
 same fixtures, hosts, models, and settings; report safety and correctness
 regressions separately from style, latency, or token improvements.
