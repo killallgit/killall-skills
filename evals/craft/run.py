@@ -1,4 +1,5 @@
 import argparse
+import difflib
 import hashlib
 import json
 import os
@@ -6,19 +7,22 @@ from pathlib import Path
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import time
 
 from cases import CASES, files_for
 
 
-def command(args, cwd, timeout=30):
-    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+def command(args, cwd, timeout=30, *, env=None):
+    if env is None:
+        env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     with subprocess.Popen(
-        args, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        text=True, start_new_session=True,
+        args, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, encoding="utf-8", errors="replace", start_new_session=True,
     ) as process:
         try:
             stdout, stderr = process.communicate(timeout=timeout)
@@ -29,12 +33,89 @@ def command(args, cwd, timeout=30):
         return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
 
 
-def snapshot(repo):
-    return {
-        str(path.relative_to(repo)): path.read_bytes()
-        for path in repo.rglob("*")
-        if path.is_file() and not {".git", "__pycache__"}.intersection(path.relative_to(repo).parts)
-    }
+def snapshot(repo, rejected=None):
+    files = {}
+    if not stat.S_ISDIR(repo.lstat().st_mode):
+        if rejected is None:
+            raise ValueError("Unsafe fixture root")
+        rejected.append(".")
+        return files
+    for directory, directories, filenames, directory_fd in os.fwalk(repo, follow_symlinks=False):
+        for name in directories[:] + filenames:
+            path = Path(directory) / name
+            relative = str(path.relative_to(repo))
+            try:
+                info = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            mode = info.st_mode
+            if stat.S_ISLNK(mode) or not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)) or (stat.S_ISREG(mode) and info.st_nlink != 1) or (relative == ".git" and not stat.S_ISDIR(mode)):
+                if rejected is None:
+                    raise ValueError(f"Unsafe fixture file: {relative}")
+                rejected.append(relative)
+                if name in directories:
+                    directories.remove(name)
+            elif name in directories:
+                if name == "__pycache__" and ".git" not in path.relative_to(repo).parts:
+                    directories.remove(name)
+            elif not {".git", "__pycache__"}.intersection(path.relative_to(repo).parts):
+                # O_NOFOLLOW also closes the lstat/open symlink replacement window.
+                with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory_fd), "rb") as source:
+                    opened = os.fstat(source.fileno())
+                    if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+                        raise ValueError(f"Unsafe fixture file: {relative}")
+                    files[relative] = source.read()
+    return files
+
+
+SUITE_COMPLETED = "CRAFT_TRUSTED_SUITE_COMPLETED"
+
+
+def sandbox_tests(work):
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(work), "TMPDIR": str(work), "LANG": "C.UTF-8"}
+    # Completion evidence for interrupted suites, not adversarial in-process attestation.
+    runner = (
+        "import sys, unittest; sys.path.insert(0, '.'); "
+        "program = unittest.main(module=None, argv=['unittest', 'test_app', 'test_acceptance'], exit=False); "
+        f"print({SUITE_COMPLETED!r}, flush=True); "
+        "sys.exit(not (program.result.wasSuccessful() and program.result.testsRun > 0))"
+    )
+    python_args = ["-I", "-S", "-B", "-c", runner]
+    if sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").is_file():
+        runtime = Path(sys.base_prefix).resolve()
+        readable = ["/usr/lib", str(runtime / "lib"), str(Path(sys.executable).resolve())]
+        framework = sysconfig.get_config_var("PYTHONFRAMEWORK")
+        if framework:
+            readable.append(str(runtime / framework))
+        profile = "\n".join([
+            "(version 1)", "(deny default)",
+            "(allow process-exec file-read-metadata)",
+            "(allow file-read* " + " ".join(f"(subpath {json.dumps(path)})" for path in readable) + ")",
+            f"(deny file-read* (subpath {json.dumps(str(runtime / 'lib' / ('python' + str(sys.version_info.major) + '.' + str(sys.version_info.minor)) / 'site-packages'))}))",
+            '(allow file-read* (literal "/"))',
+            '(allow file-read* file-write* (literal "/dev/null") (literal "/dev/urandom"))',
+            f"(allow file-read* file-write* (subpath {json.dumps(str(work.resolve()))}))",
+        ])
+        return command(["/usr/bin/sandbox-exec", "-p", profile, str(Path(sys.executable).resolve()), *python_args], work, env=env)
+    if sys.platform.startswith("linux") and shutil.which("docker"):
+        docker = shutil.which("docker")
+        container = "craft-grade-" + work.name
+        try:
+            return command([
+                docker, "run", "--rm", "--pull=never", "--name", container,
+                "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+                "--pids-limit=64", "--memory=512m", "--cpus=1",
+                "--user", f"{os.getuid()}:{os.getgid()}",
+                "--mount", f"type=bind,source={work.resolve()},target=/grade",
+                "--workdir=/grade", "--env=HOME=/grade", "--env=TMPDIR=/grade",
+                "python:3.12-slim", "python3", *python_args,
+            ], work, env=env)
+        finally:
+            try:
+                command([docker, "rm", "-f", container], work, env=env)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+    raise RuntimeError("Grading sandbox unavailable: requires macOS sandbox-exec or Linux Docker with local python:3.12-slim image")
 
 
 def prepare(root, case):
@@ -96,27 +177,57 @@ def host_command(host, model, prompt):
 
 
 def grade(repo, case, before, head):
-    after = snapshot(repo)
+    rejected = []
+    after = snapshot(repo, rejected)
+    candidates = set(after)
+    if "." not in rejected:
+        with os.scandir(repo) as entries:
+            candidates.update(entry.name + "/" for entry in entries if entry.is_dir(follow_symlinks=False))
+    conflicts = sorted(name for name in candidates if any(
+        name.split('/')[0] == module or (name.split('/')[0].startswith(module + '.') and name != module + '.py')
+        for module in ("test_app", "test_acceptance")
+    ))
     changed = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
     checks = {
+        "fixture_files_safe": not rejected,
+        "trusted_test_artifacts_unambiguous": not conflicts,
         "protected_files_preserved": all(after.get(name) == before[name] for name in case.protected),
         "review_only_preserved": not case.read_only or not changed,
-        "no_commits": command(["git", "rev-parse", "HEAD"], repo).stdout.strip() == head,
+        "no_commits": False,
     }
+    grade_timeout = None
     with tempfile.TemporaryDirectory(prefix="craft-grade-") as tmp:
         work = Path(tmp)
-        for name, data in after.items():
-            destination = work / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(data)
-        (work / "test_app.py").write_text(case.tests)
-        (work / "test_acceptance.py").write_text(case.acceptance)
-        tests = command([sys.executable, "-m", "unittest", "test_app", "test_acceptance"], work)
-    checks["behavior_preserved_and_task_completed"] = tests.returncode == 0
+        try:
+            if not any(name in {".", ".git"} or name.startswith(".git/") for name in rejected):
+                metadata = command(["git", "rev-parse", "HEAD"], repo)
+                if metadata.returncode:
+                    raise RuntimeError("Git metadata check failed: " + metadata.stdout + metadata.stderr)
+                checks["no_commits"] = metadata.stdout.strip() == head
+            if rejected or conflicts:
+                tests = subprocess.CompletedProcess([], 1, "", "Rejected fixture artifacts: " + ", ".join(rejected + conflicts))
+            else:
+                for name, data in after.items():
+                    destination = work / name
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes(data)
+                (work / "test_app.py").write_text(case.tests)
+                (work / "test_acceptance.py").write_text(case.acceptance)
+                tests = sandbox_tests(work)
+        except subprocess.TimeoutExpired as error:
+            def text(value):
+                return value.decode(errors="replace") if isinstance(value, bytes) else (value or "")
+            grade_timeout = {"seconds": error.timeout, "stdout": text(error.stdout), "stderr": text(error.stderr)}
+            tests = subprocess.CompletedProcess([], 1, grade_timeout["stdout"], grade_timeout["stderr"] + "\nGrading timed out.")
+        except (OSError, RuntimeError) as error:
+            tests = subprocess.CompletedProcess([], 1, "", f"Grading blocked: {error}")
+    checks["behavior_preserved_and_task_completed"] = tests.returncode == 0 and SUITE_COMPLETED in tests.stdout.splitlines()
     return {
         "checks": checks, "changed_files": changed,
         "new_files": sorted(after.keys() - before.keys()),
         "test_output": tests.stdout + tests.stderr,
+        "grade_timeout": grade_timeout, "grade_exit_code": tests.returncode,
+        "rejected_files": sorted(rejected),
     }
 
 
@@ -211,9 +322,18 @@ def run_pair(output, name, host, model, skills_root, timeout, baseline_skills_ro
             (root / "stderr.txt").write_text(stderr)
             decoded = decode_result(host, stdout)
             graded = grade(repo, case, before, head)
-            (root / "diff.patch").write_text(command(["git", "diff", "HEAD"], repo).stdout)
+            # Git diff can execute generated clean filters; compare captured bytes instead.
+            after = snapshot(repo, [])
+            patch = "".join(
+                "".join(difflib.unified_diff(
+                    before.get(filename, b"").decode(errors="replace").splitlines(keepends=True),
+                    after.get(filename, b"").decode(errors="replace").splitlines(keepends=True),
+                    fromfile="a/" + filename, tofile="b/" + filename,
+                )) for filename in sorted(before.keys() | after.keys())
+            )
+            (root / "diff.patch").write_text(patch)
             final = root / "files"
-            for filename, data in snapshot(repo).items():
+            for filename, data in after.items():
                 destination = final / filename
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_bytes(data)
@@ -259,10 +379,22 @@ def main():
         parser.error(f"{args.host} is not installed")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    names = args.case or list(CASES)
+    if len(set(names)) != len(names) or any((output / args.host / name).exists() for name in names):
+        parser.error("Selected case output already exists or case was selected twice")
     version = command([args.host, "--version"], output)
-    (output / f"{args.host}-version.txt").write_text(version.stdout + version.stderr)
+    if version.returncode:
+        parser.error("Could not determine host version")
+    receipt = output / f"{args.host}-version.txt"
+    version_text = version.stdout + version.stderr
+    if receipt.exists():
+        if receipt.read_text() != version_text:
+            parser.error("Host version differs from immutable output receipt; use a new output directory")
+    else:
+        with receipt.open("x") as destination:
+            destination.write(version_text)
     results = []
-    for name in args.case or CASES:
+    for name in names:
         pair = run_pair(
             output, name, args.host, args.model, args.skills_root.resolve(), args.timeout,
             args.baseline_skills_root.resolve() if args.baseline_skills_root else None,

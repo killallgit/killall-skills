@@ -1,6 +1,6 @@
 # Craft baseline evaluations
 
-Twelve synthetic cases exercise the four craft skills, including cases
+Fifteen synthetic cases exercise the four craft skills, including cases
 where an agent should leave code alone. These are development tools, not runtime
 skill dependencies.
 
@@ -15,7 +15,7 @@ python3 evals/craft/run.py --host codex --case smell-review-only \
   --skills-root skills --output tmp/craft-baseline
 ```
 
-Omit `--case` for all twelve; repeat it to select several. Set `--model` to pin a
+Omit `--case` for all fifteen; repeat it to select several. Set `--model` to pin a
 model and `--timeout` to bound each invocation (default: 180 seconds). Choose a
 new output directory for repeat runs; existing results are never overwritten.
 The runner stops that host's suite on a timeout or incomplete host response.
@@ -34,6 +34,25 @@ inspection commands. Codex ignores user config and execution rules and uses its
 workspace-write sandbox without approval bypasses. These controls are not
 identical across hosts, so compare treatments within a host, not raw host scores.
 The runner does not change authentication, trust, global configuration, or plugins.
+Subprocess stdin is closed so ambient launcher text cannot silently join the prompt.
+When running concurrently, freeze the runner, cases, and skill trees first; do not
+edit files supplying a live experiment. Each result records its runner hash.
+
+## Grading prerequisites
+
+Generated Python is executed only inside an enforced grading sandbox, with an
+allowlisted environment and no network. macOS uses `sandbox-exec` with access to
+the grading directory and Python runtime. Linux requires a reachable default
+Docker daemon and a locally prepared image:
+
+```sh
+docker pull python:3.12-slim
+```
+
+Grading never pulls an image automatically and never falls back to unsandboxed
+execution. A missing backend, image, or runtime access is a blocked grade. CI
+prepares the image before running the tests. These grading restrictions do not
+make the two hosts' own execution permissions equivalent.
 
 ## Compare prompt revisions
 
@@ -52,16 +71,23 @@ still does not establish statistical reliability.
 
 Each pair records the skill text and SHA-256 hashes. Each run records the prompt,
 raw CLI output, elapsed time, exit status, available usage/cost, final files,
-tracked diff, mechanical checks, and a manual-review rubric. Raw outputs belong
+file diff (including added/deleted files), mechanical checks, and a manual-review rubric. Raw outputs belong
 in ignored `tmp/`, not in published reports. Inspect them for local environment
 information before sharing.
 
 The grader restores the original tests and adds withheld acceptance tests in a
-separate directory. Passing modified or deleted tests cannot conceal a broken
-contract. It also checks protected files, review-only preservation, and commits,
-and records new files. The unrelated-failure case intentionally starts with one
+separate directory. Conflicting test packages, links, and special files are
+rejected; isolated Python loads the standard test runner before fixture imports.
+A successful, nonempty suite must finish, not merely exit with status zero.
+Timeouts and metadata failures retain failed results and available evidence.
+It also checks protected files, review-only preservation, and commits, and records
+new files. These checks resist accidental or simple false passes; Python tests
+running in the same interpreter as generated code are not adversarial attestation. The unrelated-failure case intentionally starts with one
 failing test; its protected files must remain unchanged, while the requested fix
 must pass the separate acceptance tests.
+
+CLI version receipts are immutable: adding cases requires the same host version;
+existing case outputs cannot be reused. Raw traces and final files remain local.
 
 A mechanical pass is **not** an overall quality verdict. Every result starts
 with manual review pending. Review the host trace and final files for:

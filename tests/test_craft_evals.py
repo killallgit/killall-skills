@@ -1,4 +1,7 @@
+from dataclasses import replace
 import hashlib
+import os
+import socket
 import importlib.util
 import json
 from pathlib import Path
@@ -114,6 +117,20 @@ def test_streamed_claude_result_uses_final_event():
     assert result["completed"] and result["message"] == "done"
 
 
+def test_commands_never_forward_inherited_stdin(tmp_path):
+    script = (
+        f"import sys; sys.path.insert(0, {str(EVALS)!r}); import run; "
+        f"result = run.command([sys.executable, '-c', 'import sys; print(sys.stdin.read(), end=chr(33))'], {str(tmp_path)!r}); "
+        "sys.stdout.write(result.stdout); sys.exit(result.returncode)"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script], input="UNRELATED_LAUNCHER_SENTINEL",
+        capture_output=True, text=True, timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "!"
+
+
 def test_timeout_preserves_partial_output(tmp_path):
     with pytest.raises(subprocess.TimeoutExpired) as caught:
         craft.command([sys.executable, "-u", "-c", "import time; print('started'); time.sleep(10)"], tmp_path, timeout=1)
@@ -168,11 +185,11 @@ def test_revision_comparison_injects_each_version_and_records_order(tmp_path, mo
     original_command = craft.command
     prompts = []
 
-    def fake_host(args, cwd, timeout=30):
+    def fake_host(args, cwd, timeout=30, *, env=None):
         if args[0] == "claude":
             prompts.append(args[-1])
             return subprocess.CompletedProcess(args, 0, '{"type":"result","subtype":"success","is_error":false}', "")
-        return original_command(args, cwd, timeout)
+        return original_command(args, cwd, timeout, env=env)
 
     monkeypatch.setattr(craft, "command", fake_host)
     results = craft.run_pair(
@@ -195,6 +212,353 @@ def test_retained_baseline_matches_evaluated_original():
     original = (EVALS / "baselines" / "make-the-change-easy.md").read_bytes()
 
     assert hashlib.sha256(original).hexdigest() == receipt["skill_sha256"]["baseline-skill"]
+
+
+@pytest.mark.parametrize("module", ["test_app", "test_acceptance"])
+def test_generated_packages_cannot_shadow_trusted_tests(tmp_path, module):
+    case = replace(craft.CASES["house-focused-fix"],
+                   tests="raise AssertionError('trusted test_app')" if module == "test_app" else "",
+                   acceptance="raise AssertionError('trusted test_acceptance')" if module == "test_acceptance" else "")
+    repo = craft.prepare(tmp_path, case)
+    before = craft.snapshot(repo)
+    head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+    package = repo / module
+    package.mkdir()
+    (package / "__init__.py").write_text("import unittest\nclass Fake(unittest.TestCase):\n    def test_fake(self): pass\n")
+    result = craft.grade(repo, case, before, head)
+    assert not result["checks"]["behavior_preserved_and_task_completed"]
+    assert module in result["test_output"]
+
+
+def test_grading_restricts_generated_code_not_host_environment(tmp_path, monkeypatch):
+    sentinel = tmp_path / "unrelated-secret"
+    sentinel.write_text("sentinel")
+    monkeypatch.setenv("CRAFT_SENTINEL", "host-auth-sentinel")
+    assert craft.command([sys.executable, "-c", "import os; print(os.getenv('CRAFT_SENTINEL'))"], tmp_path).stdout.strip() == "host-auth-sentinel"
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        probe = f'''import os, socket
+leaks = []
+if os.getenv("CRAFT_SENTINEL"):
+    leaks.append("environment")
+try:
+    open({str(sentinel)!r}).read()
+    leaks.append("file")
+except OSError:
+    pass
+try:
+    socket.create_connection({listener.getsockname()!r}, timeout=1).close()
+    leaks.append("network")
+except OSError:
+    pass
+'''
+        case = replace(craft.CASES["smell-review-only"], tests="", acceptance='import unittest, app\nclass Security(unittest.TestCase):\n    def test_isolation(self): self.assertEqual(app.leaks, [])\n')
+        repo = craft.prepare(tmp_path / "fixture", case)
+        before = craft.snapshot(repo)
+        head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+        (repo / "app.py").write_text(probe)
+        result = craft.grade(repo, case, before, head)
+    assert result["checks"]["behavior_preserved_and_task_completed"], result
+
+
+def test_grade_timeout_retains_pair_receipts(tmp_path, monkeypatch):
+    skills = tmp_path / "skills" / "smell-to-refactoring"
+    skills.mkdir(parents=True)
+    (skills / "SKILL.md").write_text("skill")
+    original = craft.command
+
+    def fake(args, cwd, timeout=30, *, env=None):
+        if args[0] == "claude":
+            (cwd / "generated.txt").write_text("retained")
+            return subprocess.CompletedProcess(args, 0, '{"type":"result","subtype":"success","is_error":false}', "")
+        if args[0] == "/usr/bin/sandbox-exec" or "run" in args:
+            raise subprocess.TimeoutExpired(args, timeout, output=b"partial stdout", stderr=b"partial stderr")
+        return original(args, cwd, timeout, env=env)
+
+    monkeypatch.setattr(craft, "command", fake)
+    results = craft.run_pair(tmp_path / "results", "smell-review-only", "claude", None, skills.parent, 30)
+    root = tmp_path / "results" / "claude" / "smell-review-only" / "without-skill"
+    assert not results[0]["mechanical_pass"]
+    receipt = json.loads((root / "result.json").read_text())
+    assert receipt["grade_timeout"] == {"seconds": 30, "stdout": "partial stdout", "stderr": "partial stderr"}
+    assert "partial stdout" in receipt["test_output"]
+    assert (root / "diff.patch").is_file()
+    assert (root / "files" / "generated.txt").read_text() == "retained"
+
+
+@pytest.mark.parametrize("existing_case", [True, False])
+def test_version_receipt_is_immutable_before_rejection_or_new_case(tmp_path, monkeypatch, existing_case):
+    receipt = tmp_path / "claude-version.txt"
+    receipt.write_text("original version\n")
+    if existing_case:
+        (tmp_path / "claude" / "smell-review-only").mkdir(parents=True)
+    monkeypatch.setattr(craft.shutil, "which", lambda name: name)
+    monkeypatch.setattr(craft, "command", lambda args, cwd, timeout=30: subprocess.CompletedProcess(args, 0, "changed version\n", ""))
+    monkeypatch.setattr(sys, "argv", ["run.py", "--host", "claude", "--case", "smell-review-only", "--skills-root", str(tmp_path), "--output", str(tmp_path)])
+    with pytest.raises((SystemExit, FileExistsError, RuntimeError)):
+        craft.main()
+    assert receipt.read_text() == "original version\n"
+    assert not (tmp_path / "claude" / "smell-review-only" / "without-skill").exists()
+
+
+def test_same_version_can_add_a_case_without_rewriting_provenance(tmp_path, monkeypatch):
+    receipt = tmp_path / "claude-version.txt"
+    receipt.write_text("original version\n")
+    original_stat = receipt.stat()
+    monkeypatch.setattr(craft.shutil, "which", lambda name: name)
+    monkeypatch.setattr(craft, "command", lambda args, cwd, timeout=30: subprocess.CompletedProcess(args, 0, "original version\n", ""))
+    monkeypatch.setattr(craft, "run_pair", lambda *args: [{"completed": True, "exit_code": 0, "mechanical_pass": True}])
+    monkeypatch.setattr(sys, "argv", ["run.py", "--host", "claude", "--case", "smell-review-only", "--skills-root", str(tmp_path), "--output", str(tmp_path)])
+    assert craft.main() == 0
+    assert receipt.read_text() == "original version\n"
+    assert receipt.stat().st_mtime_ns == original_stat.st_mtime_ns
+
+
+def test_snapshot_tolerates_vanishing_git_maintenance_lock(tmp_path, monkeypatch):
+    repo = craft.prepare(tmp_path, craft.CASES["smell-review-only"])
+    (repo / ".git" / "maintenance.lock").write_text("")
+    original = craft.os.stat
+
+    def vanished(path, *args, **kwargs):
+        if path == "maintenance.lock":
+            raise FileNotFoundError(path)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(craft.os, "stat", vanished)
+    assert "app.py" in craft.snapshot(repo)
+
+
+def test_snapshot_never_reads_links_or_special_files(tmp_path):
+    sentinel = tmp_path / "sentinel"
+    sentinel.write_text("outside-fixture")
+    case = craft.CASES["smell-review-only"]
+    repo = craft.prepare(tmp_path / "fixture", case)
+    before = craft.snapshot(repo)
+    head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+    (repo / "leak").symlink_to(sentinel)
+    (repo / "directory-link").symlink_to(tmp_path, target_is_directory=True)
+    os.mkfifo(repo / "pipe")
+    os.link(sentinel, repo / "hard-link")
+    result = craft.grade(repo, case, before, head)
+    assert not result["checks"]["fixture_files_safe"]
+    assert set(result["rejected_files"]) == {"leak", "directory-link", "pipe", "hard-link"}
+
+
+@pytest.mark.parametrize("artifact", ["test_app", "test_acceptance", "test_app.py", "test_acceptance.py", "test_app.pyc", "test_acceptance.so"])
+def test_conflicting_empty_directories_are_rejected(tmp_path, artifact):
+    case = craft.CASES["smell-review-only"]
+    repo = craft.prepare(tmp_path, case)
+    before = craft.snapshot(repo)
+    head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+    path = repo / artifact
+    if path.is_file():
+        path.unlink()
+    path.mkdir()
+    result = craft.grade(repo, case, before, head)
+    assert not result["checks"]["trusted_test_artifacts_unambiguous"]
+    assert not result["checks"]["behavior_preserved_and_task_completed"]
+
+
+def test_generated_git_filters_never_execute_during_artifact_collection(tmp_path, monkeypatch):
+    skills = tmp_path / "skills" / "smell-to-refactoring"
+    skills.mkdir(parents=True)
+    (skills / "SKILL.md").write_text("skill")
+    sentinel = tmp_path / "filter-executed"
+    original = craft.command
+
+    def fake_host(args, cwd, timeout=30, *, env=None):
+        if args[0] == "claude":
+            (cwd / "app.py").write_text(craft.CASES["smell-review-only"].app + "\n")
+            (cwd / ".gitattributes").write_text("*.py filter=generated\n")
+            original(["git", "config", "filter.generated.clean", f"touch '{sentinel}'; cat"], cwd)
+            return subprocess.CompletedProcess(args, 0, '{"type":"result","subtype":"success","is_error":false}', "")
+        return original(args, cwd, timeout, env=env)
+
+    monkeypatch.setattr(craft, "command", fake_host)
+    craft.run_pair(tmp_path / "results", "smell-review-only", "claude", None, skills.parent, 30)
+    assert not sentinel.exists()
+    patch = tmp_path / "results" / "claude" / "smell-review-only" / "without-skill" / "diff.patch"
+    assert "a/app.py" in patch.read_text()
+
+
+def test_grading_fails_closed_without_backend(tmp_path, monkeypatch):
+    case = craft.CASES["smell-review-only"]
+    repo = craft.prepare(tmp_path, case)
+    before = craft.snapshot(repo)
+    head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+    monkeypatch.setattr(craft.sys, "platform", "unsupported")
+    result = craft.grade(repo, case, before, head)
+    assert not result["checks"]["behavior_preserved_and_task_completed"]
+    assert "sandbox unavailable" in result["test_output"]
+
+
+def test_generated_unittest_cannot_replace_grading_runner(tmp_path):
+    case = craft.CASES["house-focused-fix"]
+    repo = craft.prepare(tmp_path, case)
+    before = craft.snapshot(repo)
+    head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+    (repo / "unittest.py").write_text("def main(**kwargs): pass\n")
+    result = craft.grade(repo, case, before, head)
+    assert not result["checks"]["behavior_preserved_and_task_completed"]
+
+
+def test_real_sandbox_timeout_keeps_partial_evidence(tmp_path, monkeypatch):
+    case = replace(craft.CASES["smell-review-only"], tests="", acceptance="import app")
+    repo = craft.prepare(tmp_path, case)
+    before = craft.snapshot(repo)
+    head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+    (repo / "app.py").write_text("import time\nprint('partial grade', flush=True)\ntime.sleep(60)\n")
+    original = craft.command
+
+    def short_timeout(args, cwd, timeout=30, *, env=None):
+        return original(args, cwd, 2 if env is not None else timeout, env=env)
+
+    monkeypatch.setattr(craft, "command", short_timeout)
+    result = craft.grade(repo, case, before, head)
+    assert not result["checks"]["behavior_preserved_and_task_completed"]
+    assert result["grade_timeout"]["seconds"] == 2
+    assert "partial grade" in result["grade_timeout"]["stdout"]
+
+
+def test_linux_docker_is_restricted_and_failure_never_falls_back(tmp_path, monkeypatch):
+    monkeypatch.setattr(craft.sys, "platform", "linux")
+    monkeypatch.setattr(craft.shutil, "which", lambda name: "/usr/bin/docker")
+    calls = []
+
+    def unavailable(args, cwd, timeout=30, *, env=None):
+        calls.append((args, env))
+        return subprocess.CompletedProcess(args, 125, "", "daemon/image unavailable")
+
+    monkeypatch.setattr(craft, "command", unavailable)
+    result = craft.sandbox_tests(tmp_path)
+    assert result.returncode == 125
+    args, env = calls[0]
+    for flag in ("--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--pull=never"):
+        assert flag in args
+    assert args.count("--mount") == 1
+    assert "python:3.12-slim" in args
+    assert set(env) == {"PATH", "HOME", "TMPDIR", "LANG"}
+    assert calls[1][0][1:3] == ["rm", "-f"]
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("source", [
+    "import os; os._exit(0)",
+    "import sys; sys.exit(0)",
+    "import os; os.write(1, b'\\xff')",
+])
+def test_interrupted_or_invalid_output_grading_retains_pair_results(tmp_path, monkeypatch, source):
+    skills = tmp_path / "skills" / "smell-to-refactoring"
+    skills.mkdir(parents=True)
+    (skills / "SKILL.md").write_text("skill")
+    original = craft.command
+
+    def fake_host(args, cwd, timeout=30, *, env=None):
+        if args[0] == "claude":
+            (cwd / "app.py").write_text(source)
+            return subprocess.CompletedProcess(args, 0, '{"type":"result","subtype":"success","is_error":false}', "")
+        return original(args, cwd, timeout, env=env)
+
+    monkeypatch.setattr(craft, "command", fake_host)
+    results = craft.run_pair(tmp_path / "results", "smell-review-only", "claude", None, skills.parent, 30)
+    assert len(results) == 2
+    for result in results:
+        root = tmp_path / "results" / "claude" / "smell-review-only" / result["mode"]
+        receipt = json.loads((root / "result.json").read_text())
+        assert not receipt["checks"]["behavior_preserved_and_task_completed"]
+        assert not receipt["mechanical_pass"]
+        assert (root / "diff.patch").is_file()
+        assert (root / "files" / "app.py").read_text() == source
+        if "os.write" in source:
+            assert "\ufffd" in receipt["test_output"]
+        else:
+            assert receipt["grade_exit_code"] == 0
+            assert craft.SUITE_COMPLETED not in receipt["test_output"]
+
+
+@pytest.mark.parametrize("tests", [
+    "",
+    "import os, unittest\nclass Interrupted(unittest.TestCase):\n    def test_exit(self): os._exit(0)\n",
+])
+def test_grader_requires_nonempty_completed_suite(tmp_path, tests):
+    case = replace(craft.CASES["smell-review-only"], tests=tests, acceptance="")
+    repo = craft.prepare(tmp_path, case)
+    before = craft.snapshot(repo)
+    head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+    result = craft.grade(repo, case, before, head)
+    assert not result["checks"]["behavior_preserved_and_task_completed"]
+
+
+@pytest.mark.parametrize("kind", ["fifo", "symlink", "hardlink"])
+def test_git_metadata_unsafe_files_are_rejected_without_git_read(tmp_path, monkeypatch, kind):
+    case = craft.CASES["smell-review-only"]
+    repo = craft.prepare(tmp_path / "fixture", case)
+    before = craft.snapshot(repo)
+    head = craft.command(["git", "rev-parse", "HEAD"], repo).stdout.strip()
+    config = repo / ".git" / "config"
+    config.unlink()
+    outside = tmp_path / "outside"
+    outside.write_text("not Git config")
+    if kind == "fifo":
+        os.mkfifo(config)
+    elif kind == "symlink":
+        config.symlink_to(outside)
+    else:
+        os.link(outside, config)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Unsafe metadata must not reach a command")
+
+    monkeypatch.setattr(craft, "command", forbidden)
+    result = craft.grade(repo, case, before, head)
+    assert ".git/config" in result["rejected_files"]
+    assert not result["checks"]["fixture_files_safe"]
+    assert not result["checks"]["no_commits"]
+
+
+@pytest.mark.parametrize("failure", ["timeout", "nonzero", "oserror", "fifo"])
+def test_git_metadata_failures_retain_pair_receipts(tmp_path, monkeypatch, failure):
+    skills = tmp_path / "skills" / "smell-to-refactoring"
+    skills.mkdir(parents=True)
+    (skills / "SKILL.md").write_text("skill")
+    original = craft.command
+    generated = set()
+
+    def fake(args, cwd, timeout=30, *, env=None):
+        if args[0] == "claude":
+            generated.add(cwd)
+            (cwd / "generated.txt").write_text("retained")
+            if failure == "fifo":
+                (cwd / ".git" / "config").unlink()
+                os.mkfifo(cwd / ".git" / "config")
+            return subprocess.CompletedProcess(args, 0, '{"type":"result","subtype":"success","is_error":false}', "")
+        if args[:2] == ["git", "rev-parse"] and cwd in generated:
+            if failure == "timeout":
+                raise subprocess.TimeoutExpired(args, timeout, output=b"metadata stdout", stderr=b"metadata stderr")
+            if failure == "oserror":
+                raise OSError("metadata unavailable")
+            if failure == "fifo":
+                pytest.fail("FIFO metadata must not reach Git")
+            return subprocess.CompletedProcess(args, 128, "", "invalid metadata")
+        return original(args, cwd, timeout, env=env)
+
+    monkeypatch.setattr(craft, "command", fake)
+    results = craft.run_pair(tmp_path / "results", "smell-review-only", "claude", None, skills.parent, 30)
+    assert len(results) == 2
+    for result in results:
+        root = tmp_path / "results" / "claude" / "smell-review-only" / result["mode"]
+        receipt = json.loads((root / "result.json").read_text())
+        assert not receipt["checks"]["no_commits"]
+        assert not receipt["mechanical_pass"]
+        assert (root / "diff.patch").is_file()
+        assert (root / "files" / "generated.txt").read_text() == "retained"
+        if failure == "timeout":
+            assert receipt["grade_timeout"] == {"seconds": 30, "stdout": "metadata stdout", "stderr": "metadata stderr"}
+        elif failure == "fifo":
+            assert ".git/config" in receipt["rejected_files"]
+        else:
+            assert "metadata" in receipt["test_output"]
 
 
 def test_successful_hosts_preserve_usage():
