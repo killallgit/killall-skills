@@ -11,8 +11,8 @@ invariants. Everything past the boundary takes the domain type and trusts those 
 1. Find where the raw value enters.
 2. Define the narrowest type that holds only valid values (`AccountId`, `NonEmpty<Vec<_>>`, `Port`).
 3. Construct it once, at the boundary, returning a typed error.
-4. Change downstream signatures to take the type, and remove duplicate checks only for invariants
-   guaranteed for the value's lifetime. Keep live authorization, revocation, and expiration checks
+4. Name the domain type explicitly in downstream signatures (use annotations in Python). Remove
+   duplicate checks only for invariants guaranteed for the value's lifetime. Keep live authorization, revocation, and expiration checks
    at the point of use; parsing is not proof of current permission.
 
 Done when: no function past the boundary takes the raw form, stable invariant checks do not repeat,
