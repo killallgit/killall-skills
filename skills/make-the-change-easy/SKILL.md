@@ -15,7 +15,10 @@ easy change." Two moves, kept apart: a refactor that changes no behaviour, then 
 4. Make the change, now one small edit, test first.
 
 Done when: the refactor steps change no test and leave every test green, and the change itself is a
-small, local diff that lands as its own commit.
+small, local diff.
+
+Keep the refactor and behavior change distinguishable. Commit them separately only when the user or
+calling workflow explicitly authorizes commits; loading this skill alone does not authorize them.
 
 Yields to: surgical scope — refactor only what this change touches; anything else becomes a separate
 task.
