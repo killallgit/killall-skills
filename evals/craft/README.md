@@ -123,6 +123,9 @@ reliability. Do not install the plugin globally just to run these baselines.
 Baseline source: `killall-craft` commit `448ab15`, imported unchanged in commit
 `615e8bd`. See [BASELINE.md](BASELINE.md) for the initial results and source hashes,
 and [COMMIT-POLICY.md](COMMIT-POLICY.md) for the first measured prompt revision.
+[EXTENDED.md](EXTENDED.md) records the later clean experiments, independent manual
+review, discarded batches, incomplete attempts, safety clarifications, and final
+signature revision.
 `skills/` includes that revision; `--baseline-skills-root` should point at an
 immutable baseline snapshot when comparing versions.
 Keep prompt changes separate from that copy. Run candidate prompts against the

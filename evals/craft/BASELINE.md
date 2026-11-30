@@ -7,6 +7,9 @@ skills improve correctness or are reliably restrained. Manual inspection found
 both a useful parsing improvement and commit attempts hidden by permissions.
 No prompt changes were made for this baseline or the subsequent consolidation.
 The first later revision and its paired results are in [COMMIT-POLICY.md](COMMIT-POLICY.md).
+This historical runner predates explicit stdin closure and enforced grading isolation;
+those guarantees must not be retroactively inferred. Later clean experiments and
+confirmed batch exclusions are documented in [EXTENDED.md](EXTENDED.md).
 
 ## Method
 

@@ -5,9 +5,14 @@
 Adopt the narrow revision to `make-the-change-easy`: keep the refactor and feature
 distinguishable, but create separate commits only when the user or calling
 workflow explicitly authorizes commits. Loading the skill is not authorization.
-No other craft prompt was changed. In particular, speculative concerns about
+No other craft prompt was changed at this stage. In particular, speculative concerns about
 unrelated failures, review-only edits, and characterization coverage were not
 used to justify unmeasured edits.
+
+This historical comparison predates explicit stdin closure and enforced grading
+isolation; it is not a claim of those later guarantees. Subsequent clean experiments,
+safety clarifications, signature wording, and excluded batches are in
+[EXTENDED.md](EXTENDED.md).
 
 ## Comparison
 

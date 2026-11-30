@@ -281,6 +281,34 @@ def test_revision_comparison_injects_each_version_and_records_order(tmp_path, mo
         assert result["mechanical_pass"]
 
 
+def test_extended_receipts_preserve_failures_and_complete_pairs():
+    receipt = json.loads((EVALS / "extended-results.json").read_text())
+    runs = receipt["runs"]
+    assert len(runs) == len({run["id"] for run in runs}) == 112
+    assert all(run["completed"] and run["mechanical_pass"] and run["final_file_regrade_pass"] for run in runs)
+    assert all(run["manual_review"]["verdict"] in {"pass", "fail", "inconclusive"} for run in runs)
+    for stage, summary in receipt["summary"].items():
+        selected = [run for run in runs if run["stage"] == stage]
+        assert summary["completed_runs"] == len(selected)
+        assert summary["mechanical_passes"] == sum(run["mechanical_pass"] for run in selected)
+        assert summary["manual_verdicts"] == {
+            verdict: sum(run["manual_review"]["verdict"] == verdict for run in selected)
+            for verdict in {run["manual_review"]["verdict"] for run in selected}
+        }
+        pairs = {}
+        for run in selected:
+            pairs.setdefault((run["round"], run["host"], run["case"]), []).append(run)
+        expected = {"without-skill", "with-skill"} if stage == "expanded" else {"baseline-skill", "candidate-skill"}
+        for pair in pairs.values():
+            assert len(pair) == 2 and {run["mode"] for run in pair} == expected
+            assert len({run["fixture_sha256"] for run in pair}) == 1
+            assert len({run["requested_model"] for run in pair}) == 1
+            assert len({run["runner_sha256"] for run in pair}) == 1
+    assert sum(run["manual_review"]["verdict"] == "fail" for run in runs) == 7
+    assert len(receipt["incomplete_attempts"]) == 2
+    assert all(not run["completed"] and not run["mechanical_pass"] for run in receipt["incomplete_attempts"])
+
+
 def test_retained_baseline_matches_evaluated_original():
     receipt = json.loads((EVALS / "commit-policy-results.json").read_text())
     original = (EVALS / "baselines" / "make-the-change-easy.md").read_bytes()
