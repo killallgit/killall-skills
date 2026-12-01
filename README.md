@@ -137,27 +137,47 @@ Run the default tests:
 uv run --python 3.12 --with pytest --with pyyaml pytest
 ```
 
-`task test:install` runs the separate installation checks and requires
-`claude` and `codex` on PATH. These checks validate Claude's marketplace and
+`task test:install` runs the separate installation and release checks. Run
+`npm ci --ignore-scripts` first with Node 24.15+; the harness checks also need
+`claude` and `codex` on PATH. These checks validate Claude's marketplace,
 install the Codex bundle and a single plugin using temporary configuration and
-tracked distribution files only. They do not call models, use account
-credentials, or exercise skill workflows. CI runs both suites.
+tracked distribution files only, and exercise release-it against disposable local
+Git repositories. They do not call models, use account credentials, publish to
+GitHub/npm, or exercise skill workflows. CI runs both suites.
 
-Update your checkout to the latest `main` first: the release script runs from
-your checkout, not from the temporary worktree. Then run one of these:
+## Releases
 
-```
-task tag:patch
-task tag:minor
-task tag:major
-```
+Every push to `main` from a merge releases automatically after both CI jobs
+pass. [release-it](https://github.com/release-it/release-it) determines the next
+version from Conventional Commits: `feat:` bumps minor, `fix:` bumps patch, and
+`!` or a `BREAKING CHANGE:` footer bumps major. Docs, chores, and non-conventional
+commits fall back to patch, so they release too. Preserve the appropriate title
+and breaking-change footer when squash-merging a PR.
 
-The release runs in a temporary worktree off `origin/main`, so uncommitted
-changes in your checkout are never released. It runs the tests and
-`generate_manifests.py --check`, bumps `version` in
-`scripts/marketplace.config.json`, regenerates the manifests, commits, tags
-`vX.Y.Z`, and pushes the commit and tag together. If the push fails, it removes
-the tag.
+The release updates `scripts/marketplace.config.json`, regenerates catalogs,
+updates `CHANGELOG.md`, commits `chore: release vX.Y.Z`, atomically pushes that
+commit and its tag, and creates a GitHub Release. Nothing is published to npm.
+The release job queues publishing runs rather than replacing pending runs and
+does not run on PRs. Each queued run checks out current `main` and re-runs both
+suites before publishing, so closely spaced merges do not fail merely because
+an earlier release advanced the branch. Each run makes a release; consecutive
+releases can contain the same skill changes plus their version metadata.
+GitHub Actions allows up to 100 pending runs in a concurrency group.
+The bot uses `GITHUB_TOKEN`, whose pushes do not trigger another workflow run.
+
+The workflow uses the built-in `GITHUB_TOKEN` with `contents: write`; no extra
+secret is required. If branch rules are added, they must permit this bot's release
+commit or publishing will fail safely. A concurrent push to `main` can also
+reject the release push; it never force-pushes or publishes an unvalidated head.
+The publishing checkout enables `.github/release-hooks/pre-push` to forbid tag
+deletions, preventing release-it's failed-push rollback from removing another
+publisher's tag.
+
+To retry against the latest `main`, use `task release` (requires authenticated
+`gh`), or run the **checks and release** workflow manually on `main`. The publishing job always revalidates current `main`, including on a retry.
+If the tag was pushed but GitHub Release creation failed, repair that same tag
+with `gh release create vX.Y.Z --verify-tag --generate-notes --title vX.Y.Z`
+rather than bumping again. Normal releases need no manual version edit or command.
 
 ## Agents
 
