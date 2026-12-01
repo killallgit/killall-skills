@@ -32,6 +32,7 @@ def checkout(tmp_path):
     git(tmp_path, "clone", str(origin), str(clone))
     git(clone, "config", "user.name", "Release test")
     git(clone, "config", "user.email", "release@example.test")
+    git(clone, "config", "core.excludesFile", os.devnull)
     (clone / "scripts").mkdir()
     for name in ("generate_manifests.py", "marketplace.config.json"):
         shutil.copy2(ROOT / "scripts" / name, clone / "scripts" / name)
@@ -44,7 +45,7 @@ def checkout(tmp_path):
     git(clone, "config", "core.hooksPath", ".github/release-hooks")
     (clone / "README.md").write_text("<!-- skills:start -->\n<!-- skills:end -->\n")
     (clone / "CHANGELOG.md").write_text("# Changelog\n")
-    (clone / ".gitignore").write_text("node_modules/\n")
+    (clone / ".gitignore").write_text("node_modules\n")
     (clone / "node_modules").symlink_to(ROOT / "node_modules", target_is_directory=True)
     skill = clone / "skills/example"
     skill.mkdir(parents=True)
@@ -55,6 +56,12 @@ def checkout(tmp_path):
     git(clone, "tag", "-a", "v1.0.0", "-m", "v1.0.0")
     git(clone, "push", "--atomic", "-u", "origin", "main", "v1.0.0")
     return clone, origin
+
+
+def test_fixture_does_not_track_local_dependencies(checkout):
+    clone, _ = checkout
+
+    assert git(clone, "ls-files", "node_modules") == ""
 
 
 def release(clone):
