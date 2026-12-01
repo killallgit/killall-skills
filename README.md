@@ -1,6 +1,9 @@
 # killall-skills
 
 Workflow and coding-principle skills for Claude Code and Codex.
+These are the supported harnesses. Cursor and GitHub Copilot CLI catalogs are
+provided on a best-effort basis; their installation and runtime behavior are
+not covered by our harness checks.
 
 ## Install
 
@@ -37,7 +40,10 @@ step stays in that tab.
 
 `killall-skills` installs every skill. To install one, use its name instead,
 for example `git-janitor@killallgit`. Pick either the bundle or individual
-skills, not both.
+skills, not both. Individual plugins do not install sibling dependencies.
+`independent-review` can use a fresh reviewer without `wait-for-action`;
+`lets-finish` needs `independent-review` whenever review is required, unless
+explicitly waived by the user. Install the bundle to include both.
 
 Any host, skills only, through the skills CLI:
 
@@ -112,12 +118,30 @@ for measured outcomes and limitations.
 (`.claude-plugin/`, `.cursor-plugin/`, `.github/plugin/`) and the skills table
 above from each skill's `SKILL.md` frontmatter and
 `scripts/marketplace.config.json`. Run it after adding, renaming, or
-changing the description of a skill. CI fails when the committed files are stale.
+changing the description or invocation policy of a skill. It also derives
+Codex's `policy.allow_implicit_invocation` from `disable-model-invocation`,
+preserving other `agents/openai.yaml` metadata, and removes obsolete generated
+Cursor manifests after a skill is renamed or deleted. Cleanup uses the previous
+catalog to identify owned files; modified or symlinked obsolete manifests require
+manual resolution. Unregistered manifests are left alone. CI fails on stale or
+obsolete generated files. Edit invocation policy in `SKILL.md`, not in the
+Codex policy field.
 
-A skill can ship hooks in `skills/<name>/hooks/hooks.json`. The generator inlines
-them into that skill's entry and into the `killall-skills` bundle. The bundle is
-listed last so the skills CLI groups all skills under `Killall Skills` instead
-of repeating each skill name as a group heading.
+The bundle is listed last so the skills CLI groups all skills under
+`Killall Skills` instead of repeating each skill name as a group heading.
+Marketplace hook generation is no longer supported; no current skill uses it.
+
+Run the default tests:
+
+```
+uv run --python 3.12 --with pytest --with pyyaml pytest
+```
+
+`task test:install` runs the separate installation checks and requires
+`claude` and `codex` on PATH. These checks validate Claude's marketplace and
+install the Codex bundle and a single plugin using temporary configuration and
+tracked distribution files only. They do not call models, use account
+credentials, or exercise skill workflows. CI runs both suites.
 
 Update your checkout to the latest `main` first: the release script runs from
 your checkout, not from the temporary worktree. Then run one of these:

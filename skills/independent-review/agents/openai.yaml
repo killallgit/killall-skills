@@ -1,5 +1,6 @@
 interface:
-  display_name: "Independent review"
-  short_description: "Observe existing independent bot reviews or use a fresh-context local reviewer, then resolve findings without triggering bots."
+  display_name: Independent review
+  short_description: Observe existing independent bot reviews or use a fresh-context
+    local reviewer, then resolve findings without triggering bots.
 policy:
   allow_implicit_invocation: true

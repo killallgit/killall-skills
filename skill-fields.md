@@ -84,7 +84,7 @@ These checkers fail the file when any other key is present:
 
 Claude Code ignores a key it does not recognize. The Codex runtime parser reads `name`, `description`, and `metadata.short-description`, and tolerates other keys. Cursor documents the fields in the table above.
 
-In this repo, `scripts/generate_manifests.py` reads `name`, `description`, and `disable-model-invocation` when it builds the marketplace catalogs. It requires `name` to match the directory, be hyphen-case, and stay within 64 characters, requires `description` to stay within 1024, and fails when `agents/openai.yaml` disagrees with `disable-model-invocation`. Other frontmatter stays in `SKILL.md` for the host that understands it.
+In this repo, `scripts/generate_manifests.py` reads `name`, `description`, and `disable-model-invocation` when it builds the marketplace catalogs. It requires `name` to match the directory, be hyphen-case, and stay within 64 characters, requires `description` to stay within 1024, and generates `policy.allow_implicit_invocation` in `agents/openai.yaml` from `disable-model-invocation`, preserving other Codex metadata. `--check` detects policy drift; regeneration repairs it. Other frontmatter stays in `SKILL.md` for the host that understands it.
 
 ## Built-in tools
 

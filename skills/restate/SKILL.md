@@ -12,4 +12,8 @@ Read-only until I say "ok": no edits, no commands against the app, no commits. R
 
 Then stop and wait.
 
+Use the command arguments as the request when the host expands `$ARGUMENTS`.
+If it does not expand that placeholder, use the invoking user message as the
+request instead; do not treat the literal `$ARGUMENTS` as the user's request.
+
 My request: $ARGUMENTS

@@ -5,7 +5,7 @@
 import json
 import re
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -23,7 +23,6 @@ FIRST_SENTENCE = re.compile(r"(.*?[.!?])(?:\s|$)")
 class Skill:
     name: str
     description: str
-    hooks: dict | None = None
     user_only: bool = False
 
 
@@ -43,27 +42,13 @@ def parse_skill(text: str) -> Skill:
     return Skill(name, description, user_only=bool(fields.get("disable-model-invocation")))
 
 
-def check_codex_policy(skill_dir: Path, skill: Skill) -> None:
-    policy_file = skill_dir / "agents" / "openai.yaml"
-    if not policy_file.exists():
-        if skill.user_only:
-            raise ValueError(f"{skill.name}: user-only skills need agents/openai.yaml")
-        return
-    policy = (yaml.safe_load(policy_file.read_text()) or {}).get("policy") or {}
-    if policy.get("allow_implicit_invocation", True) != (not skill.user_only):
-        raise ValueError(f"{skill.name}: agents/openai.yaml disagrees with disable-model-invocation")
-
-
 def read_skills(skills_dir: Path) -> tuple[Skill, ...]:
     skills = []
     for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
         skill = parse_skill(skill_md.read_text())
         if skill.name != skill_md.parent.name:
             raise ValueError(f"{skill_md.parent.name} declares name {skill.name}")
-        check_codex_policy(skill_md.parent, skill)
-        hooks_file = skill_md.parent / "hooks" / "hooks.json"
-        hooks = json.loads(hooks_file.read_text())["hooks"] if hooks_file.exists() else None
-        skills.append(replace(skill, hooks=hooks))
+        skills.append(skill)
     return tuple(skills)
 
 
@@ -71,20 +56,11 @@ def skill_path(skill: Skill) -> str:
     return f"./skills/{skill.name}"
 
 
-def merge_hooks(hook_sets: list[dict]) -> dict:
-    merged: dict[str, list] = {}
-    for hooks in hook_sets:
-        for event, matchers in hooks.items():
-            merged[event] = [*merged.get(event, []), *matchers]
-    return merged
-
-
 def build_entry(
     config: dict,
     name: str,
     description: str,
     paths: list[str],
-    hooks: dict | None,
 ) -> dict:
     entry = {
         "name": name,
@@ -95,7 +71,7 @@ def build_entry(
         "category": config["category"],
         "homepage": config["homepage"],
     }
-    optional = {"version": config.get("version"), "hooks": hooks}
+    optional = {"version": config.get("version")}
     return {**entry, **{key: value for key, value in optional.items() if value}}
 
 
@@ -105,11 +81,10 @@ def plugin_entries(config: dict, skills: tuple[Skill, ...]) -> list[dict]:
         config["bundle"]["name"],
         config["bundle"]["description"],
         [skill_path(skill) for skill in skills],
-        merge_hooks([skill.hooks for skill in skills if skill.hooks]),
     )
     singles = [
         build_entry(
-            config, skill.name, skill.description, [skill_path(skill)], skill.hooks
+            config, skill.name, skill.description, [skill_path(skill)]
         )
         for skill in skills
     ]
@@ -209,7 +184,40 @@ def generated_files(root: Path) -> dict[Path, str]:
     for plugin in cursor["plugins"]:
         manifest = {key: plugin[key] for key in ("name", "description", "skills") if key in plugin}
         files[root / plugin["source"] / ".cursor-plugin" / "plugin.json"] = render(manifest)
+    for skill in skills:
+        policy_path = root / "skills" / skill.name / "agents" / "openai.yaml"
+        if policy_path.exists() or skill.user_only:
+            metadata = yaml.safe_load(policy_path.read_text()) if policy_path.exists() else {}
+            metadata = metadata or {}
+            policy = metadata.get("policy") or {}
+            metadata["policy"] = {**policy, "allow_implicit_invocation": not skill.user_only}
+            files[policy_path] = yaml.safe_dump(metadata, sort_keys=False, allow_unicode=True)
     return files
+
+
+def obsolete_cursor_manifests(root: Path, files: dict[Path, str]) -> list[Path]:
+    catalog = root / ".cursor-plugin" / "marketplace.json"
+    if not catalog.exists():
+        return []
+    obsolete = []
+    # The previous catalog records which per-skill manifests the generator owned.
+    for plugin in json.loads(catalog.read_text())["plugins"]:
+        name = plugin["name"]
+        if not HYPHEN_CASE.fullmatch(name) or plugin["source"] != f"./skills/{name}":
+            continue
+        path = root / "skills" / name / ".cursor-plugin" / "plugin.json"
+        if path in files:
+            continue
+        if (not path.resolve().is_relative_to(root.resolve())
+                or any(part.is_symlink() for part in (path, path.parent, path.parent.parent))):
+            raise ValueError(f"refusing to remove symlinked obsolete manifest: {path}")
+        if not path.exists():
+            continue
+        expected = {key: plugin[key] for key in ("name", "description")}
+        if json.loads(path.read_text()) != expected:
+            raise ValueError(f"refusing to remove modified obsolete manifest: {path}")
+        obsolete.append(path)
+    return sorted(obsolete)
 
 
 def drifted_files(files: dict[Path, str]) -> list[Path]:
@@ -229,10 +237,13 @@ def write_files(files: dict[Path, str]) -> None:
 def main(argv: list[str]) -> int:
     root = Path(__file__).resolve().parent.parent
     files = generated_files(root)
+    obsolete = obsolete_cursor_manifests(root, files)
     if "--check" not in argv:
+        for path in obsolete:
+            path.unlink()
         write_files(files)
         return 0
-    drifted = drifted_files(files)
+    drifted = [*drifted_files(files), *obsolete]
     for path in drifted:
         print(f"out of date: {path.relative_to(root)}", file=sys.stderr)
     return 1 if drifted else 0

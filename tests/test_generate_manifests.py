@@ -1,7 +1,11 @@
 import json
+import shutil
 from pathlib import Path
 
 import pytest
+import yaml
+
+import generate_manifests
 
 from generate_manifests import (
     Skill,
@@ -10,6 +14,8 @@ from generate_manifests import (
     build_marketplace,
     drifted_files,
     generated_files,
+    main,
+    obsolete_cursor_manifests,
     parse_skill,
     read_skills,
     write_files,
@@ -27,11 +33,6 @@ SKILLS = (Skill("alpha", "first"), Skill("beta", "second"))
 README = "# title\n\nbefore\n\n<!-- skills:start -->\n<!-- skills:end -->\n\nafter\n"
 USER_ONLY = "name: alpha\ndescription: first\ndisable-model-invocation: true"
 IMPLICIT = "name: alpha\ndescription: first"
-ALPHA_HOOKS = {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "a"}]}]}
-BETA_HOOKS = {
-    "PreToolUse": [{"matcher": "Edit", "hooks": [{"type": "command", "command": "b"}]}],
-    "Stop": [{"hooks": [{"type": "command", "command": "c"}]}],
-}
 
 
 def write_skill(root: Path, dirname: str, frontmatter: str) -> None:
@@ -91,49 +92,46 @@ def test_parse_skill_rejects_invalid_frontmatter(text):
         parse_skill(text)
 
 
-def test_read_skills_sorts_by_name_and_loads_hooks(tmp_path):
+def test_read_skills_sorts_by_name(tmp_path):
     write_skill(tmp_path, "beta", "name: beta\ndescription: second")
-    write_skill(tmp_path, "alpha", "name: alpha\ndescription: first")
-    hooks_dir = tmp_path / "skills" / "alpha" / "hooks"
-    hooks_dir.mkdir()
-    (hooks_dir / "hooks.json").write_text(json.dumps({"hooks": ALPHA_HOOKS}))
+    write_skill(tmp_path, "alpha", IMPLICIT)
 
-    assert read_skills(tmp_path / "skills") == (Skill("alpha", "first", hooks=ALPHA_HOOKS), SKILLS[1])
+    assert read_skills(tmp_path / "skills") == SKILLS
 
 
-@pytest.mark.parametrize(
-    ("frontmatter", "allow_implicit"),
-    [
-        ("name: other\ndescription: first", None),
-        (USER_ONLY, None),
-        (USER_ONLY, True),
-        (IMPLICIT, False),
-    ],
-    ids=["name-differs-from-directory", "user-only-without-policy", "user-only-but-implicit", "implicit-but-disabled"],
-)
-def test_read_skills_rejects_a_skill_that_disagrees_with_its_directory_or_codex_policy(
-    tmp_path, frontmatter, allow_implicit
-):
-    write_skill(tmp_path, "alpha", frontmatter)
-    if allow_implicit is not None:
-        write_codex_policy(tmp_path, allow_implicit)
+def test_read_skills_rejects_a_name_that_disagrees_with_its_directory(tmp_path):
+    write_skill(tmp_path, "alpha", "name: other\ndescription: first")
 
     with pytest.raises(ValueError):
         read_skills(tmp_path / "skills")
 
 
-@pytest.mark.parametrize(
-    ("frontmatter", "allow_implicit"),
-    [(USER_ONLY, False), (IMPLICIT, True), (IMPLICIT, None)],
-)
-def test_read_skills_accepts_a_codex_policy_that_matches_the_frontmatter(
-    tmp_path, frontmatter, allow_implicit
-):
-    write_skill(tmp_path, "alpha", frontmatter)
-    if allow_implicit is not None:
-        write_codex_policy(tmp_path, allow_implicit)
+@pytest.mark.parametrize("existing", [None, True, False])
+def test_codex_policy_is_derived_from_user_only_frontmatter(tmp_path, existing):
+    write_repo(tmp_path)
+    write_skill(tmp_path, "alpha", USER_ONLY)
+    if existing is not None:
+        write_codex_policy(tmp_path, existing)
+    path = tmp_path / "skills/alpha/agents/openai.yaml"
 
-    assert read_skills(tmp_path / "skills")[0].name == "alpha"
+    policy = yaml.safe_load(generated_files(tmp_path)[path])
+
+    assert policy["policy"]["allow_implicit_invocation"] is False
+
+
+def test_codex_policy_preserves_metadata_and_other_policy_fields(tmp_path):
+    write_repo(tmp_path)
+    write_codex_policy(tmp_path, False)
+    path = tmp_path / "skills/alpha/agents/openai.yaml"
+    path.write_text("interface:\n  display_name: Alpha\npolicy:\n  allow_implicit_invocation: false\n  custom: value\ndependencies:\n  tools: []\n")
+
+    data = yaml.safe_load(generated_files(tmp_path)[path])
+
+    assert data == {
+        "interface": {"display_name": "Alpha"},
+        "policy": {"allow_implicit_invocation": True, "custom": "value"},
+        "dependencies": {"tools": []},
+    }
 
 
 def test_claude_marketplace_lists_each_skill_then_a_bundle_loaded_from_the_repo_root():
@@ -153,22 +151,6 @@ def test_skills_cli_last_matching_plugin_groups_every_skill_under_bundle():
     groups = {path: plugin["name"] for plugin in plugins for path in plugin["skills"]}
 
     assert groups == {"./skills/alpha": "bundle", "./skills/beta": "bundle"}
-
-
-def test_hooks_are_inlined_per_skill_merged_in_the_bundle_and_left_in_the_skill_for_cursor():
-    hooked = (Skill("alpha", "first", hooks=ALPHA_HOOKS), Skill("beta", "second", hooks=BETA_HOOKS))
-
-    claude = build_marketplace(CONFIG, hooked)["plugins"]
-    copilot = build_copilot_marketplace(CONFIG, hooked)["plugins"]
-    cursor = build_cursor_marketplace(CONFIG, hooked)["plugins"]
-
-    assert claude[0]["hooks"] == ALPHA_HOOKS
-    assert claude[-1]["hooks"] == {
-        "PreToolUse": ALPHA_HOOKS["PreToolUse"] + BETA_HOOKS["PreToolUse"],
-        "Stop": BETA_HOOKS["Stop"],
-    }
-    assert copilot[0]["hooks"] == ALPHA_HOOKS
-    assert all("hooks" not in plugin for plugin in cursor)
 
 
 def test_cursor_catalog_points_each_plugin_at_its_directory_and_versions_only_the_catalog(tmp_path):
@@ -287,3 +269,79 @@ def test_a_readme_without_both_markers_in_order_is_an_error(tmp_path, text):
 
     with pytest.raises(ValueError):
         generated_files(tmp_path)
+
+
+@pytest.mark.parametrize("change", ["delete", "rename"])
+def test_check_detects_and_regeneration_removes_obsolete_cursor_manifests(tmp_path, monkeypatch, change):
+    write_repo(tmp_path)
+    write_files(generated_files(tmp_path))
+    old = tmp_path / "skills/alpha"
+    obsolete = old / ".cursor-plugin/plugin.json"
+    keep = old / ".cursor-plugin/notes.txt"
+    keep.write_text("Not generated")
+    (old / "SKILL.md").unlink()
+    if change == "rename":
+        write_skill(tmp_path, "renamed", "name: renamed\ndescription: Renamed skill")
+    monkeypatch.setattr(generate_manifests, "__file__", str(tmp_path / "scripts/generate_manifests.py"))
+
+    assert obsolete_cursor_manifests(tmp_path, generated_files(tmp_path)) == [obsolete]
+    assert main(["--check"]) == 1
+    assert obsolete.exists()
+    assert main([]) == 0
+    assert not obsolete.exists()
+    assert keep.read_text() == "Not generated"
+    assert main(["--check"]) == 0
+
+
+def test_obsolete_cleanup_preserves_unregistered_manifests(tmp_path):
+    write_repo(tmp_path)
+    write_files(generated_files(tmp_path))
+    custom = tmp_path / "skills/custom/.cursor-plugin/plugin.json"
+    custom.parent.mkdir(parents=True)
+    custom.write_text('{"name": "custom", "description": "Handwritten"}')
+
+    assert obsolete_cursor_manifests(tmp_path, generated_files(tmp_path)) == []
+    assert custom.exists()
+
+
+def test_obsolete_cleanup_rejects_modified_previously_generated_manifests(tmp_path):
+    write_repo(tmp_path)
+    write_files(generated_files(tmp_path))
+    (tmp_path / "skills/alpha/SKILL.md").unlink()
+    manifest = tmp_path / "skills/alpha/.cursor-plugin/plugin.json"
+    manifest.write_text('{"name": "alpha", "description": "Handwritten replacement"}')
+
+    with pytest.raises(ValueError):
+        obsolete_cursor_manifests(tmp_path, generated_files(tmp_path))
+    assert manifest.exists()
+
+
+def test_obsolete_cleanup_rejects_symlinked_skill_directories(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    write_repo(root)
+    write_files(generated_files(root))
+    external = tmp_path / "external"
+    external.mkdir()
+    (external / ".cursor-plugin").mkdir()
+    manifest = external / ".cursor-plugin/plugin.json"
+    manifest.write_text('{"name": "alpha", "description": "first"}')
+    shutil.rmtree(root / "skills/alpha")
+    (root / "skills/alpha").symlink_to(external, target_is_directory=True)
+
+    with pytest.raises(ValueError):
+        obsolete_cursor_manifests(root, generated_files(root))
+    assert manifest.exists()
+
+
+def test_check_detects_codex_policy_drift_and_regeneration_repairs_it(tmp_path, monkeypatch):
+    write_repo(tmp_path)
+    write_skill(tmp_path, "alpha", USER_ONLY)
+    write_codex_policy(tmp_path, True)
+    monkeypatch.setattr(generate_manifests, "__file__", str(tmp_path / "scripts/generate_manifests.py"))
+
+    assert main(["--check"]) == 1
+    assert main([]) == 0
+    assert main(["--check"]) == 0
+    path = tmp_path / "skills/alpha/agents/openai.yaml"
+    assert yaml.safe_load(path.read_text())["policy"]["allow_implicit_invocation"] is False

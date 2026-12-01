@@ -14,3 +14,14 @@ jobs:
       - run: docker pull python:3.12-slim
       - run: uv run --python 3.12 --with pytest --with pyyaml pytest
       - run: uv run --python 3.12 scripts/generate_manifests.py --check
+
+  installation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Install supported harness CLIs
+        run: |
+          npm install --prefix "$RUNNER_TEMP/harnesses" @anthropic-ai/claude-code@2.1.333 @openai/codex@0.170.0
+          echo "$RUNNER_TEMP/harnesses/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: uv run --python 3.12 --with pytest --with pyyaml pytest -m integration tests/integration
