@@ -79,6 +79,7 @@ does not install these instructions.
 | --- | --- | --- |
 | `/architectural-review` | user only | Review a codebase's architecture. |
 | `/catch-up` | user or model | Rebuild a human's lost context on the work in flight after reconciling the current checkout's dangling changes — commit what belongs to an open PR, discard what already landed, sync the branch — then summarize the state of play, decisions, live PRs and tickets, and the single next step. |
+| `/clean-tree` | user only | Bring the current checkout onto origin's latest default branch while preserving local work, then concisely summarize any leftovers. |
 | `/end-session` | user only | Bring this session's branch up to date, land or discard its work, and archive the session. |
 | `/git-janitor` | user only | Clean up local Git, only when the user runs /git-janitor. |
 | `/house-rules` | user or model | House rules for writing, changing, or reviewing code — simplicity, deletion, naming, comments, tests, verification. |

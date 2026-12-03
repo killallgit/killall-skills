@@ -1,0 +1,5 @@
+interface:
+  display_name: "Clean tree"
+  short_description: "Sync this checkout to origin's default branch and account for local work."
+policy:
+  allow_implicit_invocation: false

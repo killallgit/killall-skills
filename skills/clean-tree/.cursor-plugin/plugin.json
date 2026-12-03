@@ -1,0 +1,4 @@
+{
+  "name": "clean-tree",
+  "description": "Bring the current checkout onto origin's latest default branch while preserving local work, then concisely summarize any leftovers. Use only when the user invokes /clean-tree; account for uncommitted changes, unpublished commits, and stashes without discarding them."
+}

@@ -33,6 +33,18 @@
       "version": "6.2.0"
     },
     {
+      "name": "clean-tree",
+      "source": "./",
+      "description": "Bring the current checkout onto origin's latest default branch while preserving local work, then concisely summarize any leftovers. Use only when the user invokes /clean-tree; account for uncommitted changes, unpublished commits, and stashes without discarding them.",
+      "strict": false,
+      "skills": [
+        "./skills/clean-tree"
+      ],
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "6.2.0"
+    },
+    {
       "name": "end-session",
       "source": "./",
       "description": "Bring this session's branch up to date, land or discard its work, and archive the session.",
@@ -196,6 +208,7 @@
       "skills": [
         "./skills/architectural-review",
         "./skills/catch-up",
+        "./skills/clean-tree",
         "./skills/end-session",
         "./skills/git-janitor",
         "./skills/house-rules",
