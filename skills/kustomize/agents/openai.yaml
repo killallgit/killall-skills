@@ -1,5 +1,6 @@
 interface:
-  display_name: "Kustomize"
-  short_description: "Write kustomize layouts the clean way and apply them to a cluster only after checking context, namespace, render and diff."
+  display_name: Kustomize
+  short_description: Write kustomize layouts the clean way and apply them to a cluster
+    only after checking context, namespace, render and diff.
 policy:
   allow_implicit_invocation: true

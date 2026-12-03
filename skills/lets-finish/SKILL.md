@@ -33,9 +33,10 @@ gets a status answer from `gh pr view`, not a merge.
 
 ## Output
 
-Show each step's pending line (`confirming ci...`) as the Bash call's
-`description` while it runs. When it ends, print the result line. The result
-lines stay in the transcript, so the finished run reads top to bottom:
+Show each step's pending line (`confirming ci...`) as the tool call's
+`description` when the host supports it; otherwise print that line before
+running the call. When it ends, print the result line. The result lines stay
+in the transcript, so the finished run reads top to bottom:
 
 ```
 [+] ci passed
@@ -108,6 +109,17 @@ or code goes to the `builder` agent, as above. Print
 with what is wrong when the fix is not yours to make (a statement only a human
 can make, or a conflict you cannot resolve), and stop.
 
+## Dependency availability
+
+Use dependencies only when available; never install skills or tools
+automatically. If `wait-for-action` is absent, use step 1's waiter fallbacks.
+If `independent-review` is absent and review is required, print
+`[x] review blocked: independent-review unavailable` and stop before merge,
+release or deployment. Ask the user to make it available or explicitly waive
+independent review. A missing dependency is not a docs-only exemption or a
+completed review; an explicit user waiver still does not bypass required human
+approval. Apply this rule in both steps 0 and 2.
+
 ## 0. opening PR... (only when the branch has no open PR)
 
 1. Push the branch with `-u` and `gh pr create` with a title and body in the
@@ -138,7 +150,10 @@ Use the first waiter that exists. An error from the one you chose (`ERROR`,
 exit 3) is `[x]` with its message. Stop.
 
 1. **`wait-for-action`**, when that skill is available in this session. Read
-   it and run `python3 scripts/wait_for_action.py --pr <n>` from that skill.
+   it, resolve its absolute directory, and run
+   `python3 "<wait-for-action-dir>/scripts/wait_for_action.py" --pr <n>`
+   with the target checkout as the working directory, not the skill directory.
+   Outside a checkout, also pass `--repo OWNER/REPO` explicitly.
    It discovers running checks, workflows, statuses, and bot-review activity
    without triggering anything. Use a background call when needed. Its `DONE`
    means activity settled, not CI approval: read `gh pr checks <n> --json

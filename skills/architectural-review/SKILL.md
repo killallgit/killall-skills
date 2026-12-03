@@ -33,9 +33,17 @@ finding.
 ## 3. Explore
 
 Dispatch a fresh-context subagent on the scope with the hotspot output and the
-paths of `vocabulary.md` and the glossary. It reports friction with
-`path:line` evidence, not fixes. Re-read every cited spot yourself and drop
-what you can't confirm. Keep only candidates that pass the deletion test.
+paths of `vocabulary.md` and the glossary. If the host has no subagents, use an
+available independent headless process such as `claude -p` or `codex exec` with
+fresh context and the same brief. Do not install tooling for the user. If
+neither route is available or no route returns findings or an explicit
+no-findings verdict, report **Architectural review BLOCKED**, name the missing
+or failed routes, and ask the user to make an independent route available.
+Stop rather than present this session's own exploration as independent review.
+
+The reviewer reports friction with `path:line` evidence, not fixes. Re-read
+every cited spot yourself and drop what you can't confirm. Keep only
+candidates that pass the deletion test.
 
 ## 4. Report
 

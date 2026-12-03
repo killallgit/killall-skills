@@ -1,0 +1,16 @@
+#!/bin/sh
+# release-it attempts remote tag rollback even after a failed atomic push.
+# Never let a losing publisher delete a tag another publisher created.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/tags/*)
+      case "$local_sha" in
+        *[!0]*) ;;
+        *)
+          printf 'Release publishing cannot delete remote tag %s\n' "$remote_ref" >&2
+          exit 1
+          ;;
+      esac
+      ;;
+  esac
+done

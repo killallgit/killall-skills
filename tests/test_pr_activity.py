@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -237,6 +238,8 @@ def test_monitor_cli_is_read_only(tmp_path, options):
 import json, os, sys
 from pathlib import Path
 args = sys.argv[1:]
+assert Path.cwd() == Path(os.environ["TARGET_CHECKOUT"])
+assert os.environ.get("GH_REPO") == os.environ.get("EXPECTED_REPO")
 with Path(os.environ["CALLS"]).open("a") as f:
     f.write(json.dumps(args) + "\\n")
 if args[:2] == ["pr", "view"]:
@@ -252,10 +255,22 @@ else:
 ''')
     gh.chmod(0o755)
     calls = tmp_path / "calls.jsonl"
-    script = Path(__file__).resolve().parents[1] / "skills/wait-for-action/scripts/wait_for_action.py"
+    source = Path(__file__).resolve().parents[1] / "skills/wait-for-action/scripts/wait_for_action.py"
+    installed = tmp_path / "installed/wait-for-action/scripts"
+    installed.mkdir(parents=True)
+    script = installed / source.name
+    shutil.copy2(source, script)
+    checkout = tmp_path / "target-checkout"
+    checkout.mkdir()
+    env = dict(os.environ, PATH=f"{tmp_path}:{os.environ['PATH']}", CALLS=str(calls),
+               TARGET_CHECKOUT=str(checkout))
+    env.pop("GH_REPO", None)
+    env.pop("EXPECTED_REPO", None)
+    if "--repo" in options:
+        env["EXPECTED_REPO"] = "owner/repo"
     result = subprocess.run([sys.executable, str(script), *options, "--ttl", "10s",
                              "--log-dir", str(tmp_path / "logs")],
-                            env=dict(os.environ, PATH=f"{tmp_path}:{os.environ['PATH']}", CALLS=str(calls)),
+                            cwd=checkout, env=env,
                             capture_output=True, text=True, timeout=15)
     assert result.returncode == 1, result.stdout + result.stderr
     assert "FAILED CI: failure" in result.stdout

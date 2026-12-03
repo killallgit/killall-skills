@@ -6,17 +6,12 @@ tasks:
     cmds:
       - uv run --python 3.12 scripts/generate_manifests.py
 
-  tag:patch:
-    desc: Test origin/main, bump the patch version, tag it, and push
+  test:install:
+    desc: Check harness installation and releases (npm ci and CLIs required)
     cmds:
-      - uv run --python 3.12 scripts/release.py patch
+      - uv run --python 3.12 --with pytest --with pyyaml pytest -m integration tests/integration
 
-  tag:minor:
-    desc: Test origin/main, bump the minor version, tag it, and push
+  release:
+    desc: Rerun checks and release the latest main through GitHub Actions
     cmds:
-      - uv run --python 3.12 scripts/release.py minor
-
-  tag:major:
-    desc: Test origin/main, bump the major version, tag it, and push
-    cmds:
-      - uv run --python 3.12 scripts/release.py major
+      - gh workflow run manifests.yml --ref main

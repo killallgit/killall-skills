@@ -2,6 +2,9 @@
 .env
 .env.local
 
+# Node release tooling
+node_modules/
+
 # Python
 __pycache__/
 *.pyc

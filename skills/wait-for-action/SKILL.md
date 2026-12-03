@@ -7,13 +7,17 @@ description: Wait for observable GitHub PR activity to settle in one read-only c
 
 One job: observe a PR until its visible work settles, fails, or times out.
 
+Resolve this skill's absolute directory as `<wait-for-action-dir>`. Keep the
+target checkout as the working directory; do not change into the skill directory.
+
 ```bash
-python3 scripts/wait_for_action.py [--pr N] [--repo OWNER/REPO] [--ttl 15m]
+python3 "<wait-for-action-dir>/scripts/wait_for_action.py" [--pr N] [--repo OWNER/REPO] [--ttl 15m]
 ```
 
 - `--pr`: defaults to the current branch's PR. Pass it outside a checkout.
-- `--repo`: defaults to the current repository. With no `--pr`, resolves the
-  current branch's PR in that repository.
+- `--repo`: defaults to the current repository. Outside a checkout, pass
+  `--repo OWNER/REPO` explicitly as well as `--pr N`. With no `--pr`, resolves
+  the current branch's PR in that repository.
 - `--ttl`: total budget, including API calls; accepts `45s`, `15m`, `1h`, or seconds.
 - `--log-dir`: optional artifact directory; otherwise creates a private unique one.
 
