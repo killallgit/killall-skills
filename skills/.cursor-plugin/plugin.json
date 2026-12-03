@@ -4,6 +4,7 @@
   "skills": [
     "./architectural-review",
     "./catch-up",
+    "./clean-tree",
     "./end-session",
     "./git-janitor",
     "./house-rules",
