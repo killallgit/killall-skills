@@ -47,6 +47,31 @@ npx skills add killallgit/killall-skills
 
 Claude Code runs a skill as `/name`; Codex runs it as `$name`.
 
+### Shared agent instructions
+
+Copy [templates/AGENTS.md](templates/AGENTS.md) directly, read it
+[raw](https://raw.githubusercontent.com/killallgit/killall-skills/main/templates/AGENTS.md),
+or run the installer from a local checkout:
+
+```sh
+./scripts/install-agents-md.sh                           # Global, both agents
+./scripts/install-agents-md.sh --agent codex             # Global, Codex only
+/path/to/killall-skills/scripts/install-agents-md.sh --scope project --agent all
+```
+
+`--agent` accepts `claude`, `codex`, `all`, or `claude,codex`; `--scope` accepts
+`global` (default) or `project`. Global installation targets
+`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md` and
+`${CODEX_HOME:-$HOME/.codex}/AGENTS.md`: unset or empty overrides use the default
+home directories. Project installation ignores these overrides and targets
+`CLAUDE.md` and `AGENTS.md` in the current directory.
+
+The installer replaces only the block between `<!-- BEGIN KILLALL AGENTS.md -->`
+and `<!-- END KILLALL AGENTS.md -->`, appending it if absent. Keep local rules
+outside that block. Duplicate or unbalanced markers stop installation before
+any destinations are changed. Installation is explicit; plugin installation
+does not install these instructions.
+
 ## Skills
 
 <!-- skills:start -->
