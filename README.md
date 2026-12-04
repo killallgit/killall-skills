@@ -78,6 +78,30 @@ outside that block. Duplicate or unbalanced markers stop installation before
 any destinations are changed. Installation is explicit; plugin installation
 does not install these instructions.
 
+### Hooks
+
+Install the `PostToolUse` lint hook ([hooks/task_lint.py](hooks/task_lint.py))
+for Claude Code and Codex:
+
+```sh
+./scripts/install-hooks.sh                               # Global, both agents
+./scripts/install-hooks.sh --agent codex                 # Global, Codex only
+/path/to/killall-skills/scripts/install-hooks.sh --scope project --agent all
+```
+
+`--agent` accepts `claude`, `codex`, `all`, or `claude,codex`; `--scope` accepts
+`global` (default) or `project`. Global installation copies `task_lint.py` and
+merges the `PostToolUse` entry into `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json`
+and `${CODEX_HOME:-$HOME/.codex}/hooks.json`. Project installation ignores those
+overrides and targets `.claude/` and `.codex/` in the current directory. In
+Codex, review and trust the hook via `/hooks` after installing or updating it.
+
+After file edits (`Edit`/`Write`/`MultiEdit` in Claude Code, `apply_patch` in
+Codex), `task_lint.py` checks whether a `lint` task exists in the project's
+`Taskfile`. If `task` or `task lint` is unavailable, it exits `0` silently.
+Otherwise it runs `task lint -- <filepath>` and exits `2` with the linter output
+on `stderr` when linting fails.
+
 ## Skills
 
 <!-- skills:start -->
