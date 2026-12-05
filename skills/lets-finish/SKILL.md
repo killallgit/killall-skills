@@ -339,9 +339,11 @@ For each merged PR, from the main checkout (the first entry of
    <reason>` and continue with the other merged branches.
 2. If the main checkout has the branch checked out, `git checkout <default>
    && git pull --ff-only` first. If a linked worktree has it,
-   `git worktree remove <path>`, then pull the default branch in the main
-   checkout with `--ff-only`. If either operation fails, report it and keep
-   the branch; do not proceed with deletion.
+   `git worktree remove <path>`. Locate the checkout actually holding the
+   default branch with `git worktree list` and pull there with `--ff-only`;
+   never pull an unrelated branch in the main checkout. If no checkout holds
+   the default branch, skip the pull and report it. If a removal, switch, or
+   pull fails, report it and keep the branch; do not proceed with deletion.
 3. `git branch -D <branch>`. The squash merge hides the commits from
    `git branch -d`; the tip check above shows they landed.
 4. Delete the remote branch with an explicit lease:
