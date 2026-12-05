@@ -64,11 +64,16 @@ When on the default branch (or detached `HEAD`): if there are no uncommitted
 changes and no commits ahead of `origin/<default>`, stop and say there is
 nothing to finish. Otherwise, create a new branch or linked worktree for the
 work automatically without asking — never pause to ask whether to create one,
-and never push to the default branch. If local `<default>` had unpushed
-commits, move them onto the new branch and reset local `<default>` to
-`origin/<default>` once the branch holds them. When the branch has no open PR,
-run step 0 for it first. Run steps 1 to 4 for each PR in turn; steps 5 to 7 run
-once, over all of them.
+and never push to the default branch. When using a linked worktree, transfer
+only this work's uncommitted changes into it (e.g., via patch or stash) and
+verify they are present there before continuing; when branching in place,
+`git switch -c <branch>` carries them directly. Inspect any local commits ahead
+of `origin/<default>` so only commits belonging to this work land on the PR
+branch; reset local `<default>` to `origin/<default>` only once every commit it
+held is safely preserved on a branch (preserve unrelated commits untouched on
+`<default>` or on a separate branch). When the branch has no open PR, run step
+0 for it first. Run steps 1 to 4 for each PR in turn; steps 5 to 7 run once,
+over all of them.
 
 ### Check the PR and what it touches, before any review or merge
 
