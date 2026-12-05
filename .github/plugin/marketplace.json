@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Killallgit workflow and coding-principle skills.",
-    "version": "7.0.2"
+    "version": "8.0.0"
   },
   "plugins": [
     {
@@ -18,7 +18,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "catch-up",
@@ -30,7 +30,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "clean-tree",
@@ -42,7 +42,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "end-session",
@@ -54,7 +54,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "git-janitor",
@@ -66,7 +66,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "independent-review",
@@ -78,7 +78,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "kustomize",
@@ -90,7 +90,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "lets-finish",
@@ -102,7 +102,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "make-the-change-easy",
@@ -114,7 +114,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "parse-dont-validate",
@@ -126,7 +126,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "restate",
@@ -138,7 +138,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "session-eject",
@@ -150,7 +150,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "setup-agents-md",
@@ -162,7 +162,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "wait-for-action",
@@ -174,7 +174,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     },
     {
       "name": "killall-skills",
@@ -199,7 +199,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "7.0.2"
+      "version": "8.0.0"
     }
   ]
 }

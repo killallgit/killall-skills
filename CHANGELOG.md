@@ -1,5 +1,15 @@
 # Changelog
 
+## [8.0.0](https://github.com/killallgit/killall-skills/compare/v7.0.2...v8.0.0) (2026-12-05)
+
+### ⚠ BREAKING CHANGES
+
+* Removed the house-rules and smell-to-refactoring skills; smell-to-refactoring is merged into make-the-change-easy.
+
+### Code Refactoring
+
+* consolidate craft skills and tighten skill descriptions ([#56](https://github.com/killallgit/killall-skills/issues/56)) ([597bbd5](https://github.com/killallgit/killall-skills/commit/597bbd5970af5d1fd4b63195b1423b8b0dd59ec3))
+
 ## [7.0.2](https://github.com/killallgit/killall-skills/compare/v7.0.1...v7.0.2) (2026-12-03)
 
 ## [7.0.1](https://github.com/killallgit/killall-skills/compare/v7.0.0...v7.0.1) (2026-12-03)
