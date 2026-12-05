@@ -7,7 +7,6 @@
     "./clean-tree",
     "./end-session",
     "./git-janitor",
-    "./house-rules",
     "./independent-review",
     "./kustomize",
     "./lets-finish",
@@ -16,7 +15,6 @@
     "./restate",
     "./session-eject",
     "./setup-agents-md",
-    "./smell-to-refactoring",
     "./wait-for-action"
   ]
 }

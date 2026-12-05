@@ -1,6 +1,6 @@
 ---
 name: parse-dont-validate
-description: Input crosses a trust boundary — CLI args, HTTP bodies, files, env vars, config. Turn it into a type that cannot hold an invalid value.
+description: Parse untrusted input at system boundaries into domain types that make invalid states unrepresentable. Use when handling or validating CLI args, HTTP/API payloads, files, env vars, or config, or when replacing primitive types and repeated validation checks across callers.
 ---
 
 # Parse, don't validate
