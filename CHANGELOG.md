@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.1.0](https://github.com/killallgit/killall-skills/compare/v8.0.0...v8.1.0) (2026-12-05)
+
+### Features
+
+* **lets-finish:** add retrospective and automatic safe cleanup ([#57](https://github.com/killallgit/killall-skills/issues/57)) ([fdf3a3d](https://github.com/killallgit/killall-skills/commit/fdf3a3dd4503bc4db87301dc92c849d319a268dc))
+
 ## [8.0.0](https://github.com/killallgit/killall-skills/compare/v7.0.2...v8.0.0) (2026-12-05)
 
 ### ⚠ BREAKING CHANGES
