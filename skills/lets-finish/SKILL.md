@@ -344,10 +344,13 @@ For each merged PR, from the main checkout (the first entry of
    the branch; do not proceed with deletion.
 3. `git branch -D <branch>`. The squash merge hides the commits from
    `git branch -d`; the tip check above shows they landed.
-4. `git push origin --delete <branch>` only when the remote branch still
+4. Delete the remote branch with an explicit lease:
+   `git push origin --force-with-lease=refs/heads/<branch>:<headRefOid>
+   :refs/heads/<branch>` (one command). Run only when the remote branch still
    exists, still points to the merged `headRefOid`, belongs to this work,
    and the PR is not cross-repository (`isCrossRepository`). Otherwise keep
-   the remote branch and report why.
+   the remote branch and report why. If the lease is rejected because the
+   branch moved, keep it and report the reason; never retry without the lease.
 
 `[+] cleaned <branch>` (state which local/remote branches and worktrees were
 removed, and any retained).
