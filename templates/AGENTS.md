@@ -28,10 +28,11 @@ Throughout the work, ask:
 - Use descriptive names. Short names are fine when local context makes their meaning clear. Ask whether a reader arriving at this symbol could understand it.
 - Program to interfaces at dependency boundaries, not concrete implementations. Don't introduce interfaces merely to mirror classes. Name modules for their domain, not `utils`.
 - Prefer a few arguments. When related values become cumbersome to pass individually, group them in an immutable parameter object.
+- Remove unused code and its obsolete tests together, but check public APIs and external consumers first; local callers alone do not establish non-use.
 
 ## Leave the campground cleaner
 
-Never add unnecessary comments or documentation. Redundant text dilutes comprehension; stale or incorrect information actively misleads the next reader.
+Never add unnecessary comments or documentation. Docs should record intent and contracts—the parts that change slowly—while volatile detail stays in the code. Redundant text dilutes comprehension; stale or incorrect information actively misleads the next reader.
 
 Good comments supply context the code cannot readily convey: a subtle algorithm, an external constraint, or a non-obvious reason. For example, “Retry after 60 seconds because the upstream service rejects earlier attempts” explains a constraint; “Wait 60 seconds” merely repeats the code.
 

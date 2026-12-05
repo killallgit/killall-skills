@@ -88,31 +88,20 @@ does not install these instructions.
 | `/clean-tree` | user only | Bring the current checkout onto origin's latest default branch while preserving local work, then concisely summarize any leftovers. |
 | `/end-session` | user only | Bring this session's branch up to date, land or discard its work, and archive the session. |
 | `/git-janitor` | user only | Clean up local Git, only when the user runs /git-janitor. |
-| `/house-rules` | user or model | House rules for writing, changing, or reviewing code — simplicity, deletion, naming, comments, tests, verification. |
 | `/independent-review` | user or model | Get the current branch reviewed by someone who did not write it. |
 | `/kustomize` | user or model | Kustomize conventions for writing or changing kustomization.yaml and the Kubernetes manifests in a kustomize layout, and the checks to run before applying them to a cluster. |
 | `/lets-finish` | user or model | Land finished work. |
-| `/make-the-change-easy` | user or model | A change fights the existing code — it needs edits scattered across many places, a flag threaded through, or a special case wedged in. |
-| `/parse-dont-validate` | user or model | Input crosses a trust boundary — CLI args, HTTP bodies, files, env vars, config. |
+| `/make-the-change-easy` | user or model | Preparatory refactoring and code-smell cleanup in small green steps, keeping structural and behavior changes separate. |
+| `/parse-dont-validate` | user or model | Parse untrusted input at system boundaries into domain types that make invalid states unrepresentable. |
 | `/restate` | user only | Restate the request and scope before acting, then wait for approval |
 | `/session-eject` | user only | Save all work before usage runs out — commit, push, update or open draft PRs, and stop. |
 | `/setup-agents-md` | user or model | Set up and review root AGENTS.md and CLAUDE.md. |
-| `/smell-to-refactoring` | user or model | Reviewing a diff, or code that feels wrong without an obvious reason. |
 | `/wait-for-action` | user or model | Wait for observable GitHub PR activity to settle in one read-only call. |
 <!-- skills:end -->
 
 Each skill's `SKILL.md` documents how it works.
 
-The coding-principle skills (`house-rules`, `parse-dont-validate`,
-`make-the-change-easy`, and `smell-to-refactoring`) were consolidated from
-`killall-craft`. Install the bundle for cross-skill routing; installing
-`house-rules` alone does not install the principle skills it names.
-
 ## Development
-
-Craft's [baseline evaluations](evals/craft/README.md) compare explicitly loaded
-skills against no-skill runs. See the [initial findings](evals/craft/BASELINE.md)
-for measured outcomes and limitations.
 
 `task manifests` regenerates the marketplace catalogs
 (`.claude-plugin/`, `.cursor-plugin/`, `.github/plugin/`) and the skills table

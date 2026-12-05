@@ -15,7 +15,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - run: docker pull python:3.12-slim
       - run: uv run --python 3.12 --with pytest --with pyyaml pytest
       - run: uv run --python 3.12 scripts/generate_manifests.py --check
 
@@ -64,7 +63,6 @@ jobs:
           echo "$RUNNER_TEMP/harnesses/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Validate the current main revision before publishing
         run: |
-          docker pull python:3.12-slim
           uv run --python 3.12 --with pytest --with pyyaml pytest
           uv run --python 3.12 --with pytest --with pyyaml pytest -m integration tests/integration
           uv run --python 3.12 scripts/generate_manifests.py --check

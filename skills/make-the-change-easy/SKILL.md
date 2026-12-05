@@ -1,30 +1,40 @@
 ---
 name: make-the-change-easy
-description: A change fights the existing code — it needs edits scattered across many places, a flag threaded through, or a special case wedged in. Refactor first so the change becomes one small edit, then make it.
+description: Preparatory refactoring and code-smell cleanup in small green steps, keeping structural and behavior changes separate. Use before a feature or bug fix that would require scattered edits, a threaded flag, duplicated logic, or a special case, or when asked to refactor, simplify, clean up, or review a diff for smells.
 ---
 
 # Make the change easy, then make the easy change
 
 Kent Beck: "for each desired change, make the change easy (warning: this may be hard), then make the
-easy change." Two moves, kept apart: a refactor that changes no behaviour, then a small change.
+easy change." Keep structural refactoring and behavior changes apart.
+
+## Preparatory refactoring (before a feature or fix)
 
 1. Write down the edit you wish you could make: the one-place change.
-2. Name what blocks it — duplicated logic, the wrong module owning it, two phases tangled together.
-   `smell-to-refactoring` maps each blocker to a named refactoring.
-3. Refactor in small steps, tests green after each one, tests themselves unchanged.
-4. Make the change, now one small edit, test first.
+2. Name the smells blocking it from Fowler's catalog (e.g. Duplicated Code, Divergent Change,
+   Shotgun Surgery, Feature Envy, Long Parameter List, Primitive Obsession, Repeated Switches,
+   Data Clumps) — the smell picks the named refactoring.
+3. Refactor in small steps, one named refactoring at a time, tests green and unchanged after each
+   step.
+4. Make the behavior change as one small, local edit, test first.
 
-Done when: the refactor steps change no test and leave every test green, and the change itself is a
-small, local diff.
+## Reviewing a diff or cleaning up code
 
-Keep the refactor and behavior change distinguishable. Commit them separately only when the user or
-calling workflow explicitly authorizes commits; loading this skill alone does not authorize them.
+1. List each smell by Fowler's catalog name with its location.
+2. When editing is in scope, apply one named refactoring at a time with tests green between steps.
+   For Primitive Obsession at a trust boundary, see `parse-dont-validate`.
+3. Report every smell left untouched — especially those outside scope — with its reason.
 
-Yields to: surgical scope — refactor only what this change touches; anything else becomes a separate
-task.
+## Boundaries
+
+- **Done when:** refactor steps leave tests unchanged and green, any behavior change is a small
+  local diff, and every smell found is either refactored or reported with a reason.
+- **Commits:** keep the refactor and behavior change distinguishable. Commit them separately only
+  when the user or calling workflow explicitly authorizes commits; loading this skill alone does
+  not authorize them.
+- **Yields to surgical scope:** refactor only what the task touches; smells outside scope are
+  reported, not fixed.
 
 In the wild:
-- Martin Fowler, [An example of preparatory refactoring](https://martinfowler.com/articles/preparatory-refactoring-example.html) — a worked example of exactly these two moves.
-- Fowler, *Refactoring* (2nd ed.), chapter 1 — the statement function is split into a calculation phase
-  and a rendering phase (Split Phase) before HTML output is added, so the new feature is one new
-  renderer.
+- Martin Fowler, [An example of preparatory refactoring](https://martinfowler.com/articles/preparatory-refactoring-example.html)
+- Fowler, *Refactoring* (2nd ed.), chapters 1 & 3 — [refactoring.com/catalog](https://refactoring.com/catalog/)

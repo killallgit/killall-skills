@@ -1,6 +1,6 @@
 ---
 name: lets-finish
-description: Land finished work. Open the PR if there is none, check its docs, changelog and tickets are current, wait for CI, get it independently reviewed, merge, update the tickets and beads it relates to, then clean up the branch and worktree. Use when the user says "let's finish", "lets finish", "wrap up", "finish up", "ship it", or invokes `/lets-finish`. Words after the command skip or stop steps, such as "don't review" or "stop after CI", "and release" or "and deploy" adds the project's release after the merge, "clean" cleans up without asking. Not for a question about status.
+description: Land finished work. Create a branch or worktree and open the PR if there is none, check its docs, changelog and tickets are current, wait for CI, get it independently reviewed, merge, update the tickets and beads it relates to, then clean up the branch and worktree. Use when the user says "let's finish", "lets finish", "wrap up", "finish up", "ship it", or invokes `/lets-finish`. Words after the command skip or stop steps, such as "don't review" or "stop after CI", "and release" or "and deploy" adds the project's release after the merge, "clean" cleans up without asking. Not for a question about status.
 model: haiku
 argument-hint: "[PR numbers] [what to skip or where to stop]"
 ---
@@ -60,9 +60,15 @@ Use the PR numbers in the argument, each from a checkout of its branch
 (`gh pr checkout <n>`), since the CI reviewer waits watch the local `HEAD`. With
 none, use the open PR for the current branch
 (`gh pr view --json number,title,url,headRefName,reviewDecision,body,isCrossRepository`).
-When the branch is the default branch, stop and say so. When the branch has no
-open PR, run step 0 for it first. Run steps 1 to 4 for each PR in turn; steps 5
-to 7 run once, over all of them.
+When on the default branch (or detached `HEAD`): if there are no uncommitted
+changes and no commits ahead of `origin/<default>`, stop and say there is
+nothing to finish. Otherwise, create a new branch or linked worktree for the
+work automatically without asking — never pause to ask whether to create one,
+and never push to the default branch. If local `<default>` had unpushed
+commits, move them onto the new branch and reset local `<default>` to
+`origin/<default>` once the branch holds them. When the branch has no open PR,
+run step 0 for it first. Run steps 1 to 4 for each PR in turn; steps 5 to 7 run
+once, over all of them.
 
 ### Check the PR and what it touches, before any review or merge
 
@@ -122,8 +128,10 @@ approval. Apply this rule in both steps 0 and 2.
 
 ## 0. opening PR... (only when the branch has no open PR)
 
-1. Push the branch with `-u` and `gh pr create` with a title and body in the
-   repository's convention. `[+] opened <PR title>`. Run the check above.
+1. If there are uncommitted changes for this work, stage and commit them in the
+   repository's convention. Push the branch with `-u` and `gh pr create` with a
+   title and body in the repository's convention. `[+] opened <PR title>`. Run
+   the check above.
 2. Wait for CI as in step 1. A failure is `[x]` and stops here.
 3. Apply step 2's review-needed criteria first. When review is not needed,
    print `[-] no review needed`. Otherwise invoke `independent-review` and
