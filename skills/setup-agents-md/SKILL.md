@@ -89,7 +89,8 @@ once. If markers are duplicated, nested, or unbalanced, stop and report the
 problem before editing. Never append a second managed block.
 
 The managed block is replaceable template content: refreshing it is explicitly
-allowed and is exempt from the preservation and confirmation rules above.
+allowed and is exempt from the preservation and confirmation rules throughout
+this skill.
 Preserve and reconcile guidance outside it normally; do not replace the whole
 file. Keep the template block intact during simplification. If outside guidance
 conflicts with it, report the conflict and request confirmation.
@@ -119,10 +120,12 @@ Do not remove them just because they cannot be mechanically verified.
 
 Compare the final files with the originals and the instruction inventory:
 
-- Every unique instruction is preserved in its destination or accessible
-  reference, or its change/removal was explicitly approved.
-- Tool-generated sections and required markers remain intact unless their
-  removal or alteration was approved.
+- Outside the managed block, every unique instruction is preserved in its
+  destination or accessible reference, or its change/removal was explicitly
+  approved.
+- The managed block matches the current template, including its markers.
+  Other tool-generated sections and required markers remain intact unless
+  their removal or alteration was approved.
 - `CLAUDE.md` has a working `@AGENTS.md` import, not a mention or fenced example.
 - There are no broken references, reverse imports, or import cycles.
 - The combined `AGENTS.md` is concise, internally consistent, and reviewed
