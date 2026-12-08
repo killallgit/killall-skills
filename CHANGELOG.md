@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.1.1](https://github.com/killallgit/killall-skills/compare/v8.1.0...v8.1.1) (2026-12-08)
+
+### Bug Fixes
+
+* **setup-agents-md:** refresh managed block and tighten testing policy ([#58](https://github.com/killallgit/killall-skills/issues/58)) ([1bac7f3](https://github.com/killallgit/killall-skills/commit/1bac7f315d6fc8d65aa84549e599d08a89aeafc4))
+
 ## [8.1.0](https://github.com/killallgit/killall-skills/compare/v8.0.0...v8.1.0) (2026-12-05)
 
 ### Features
