@@ -75,6 +75,29 @@ confirmation: conflicting rules, stale instructions, uncertain generated
 sections, or proposed policy changes. Keep unresolved guidance intact and
 report it; do not silently choose one version.
 
+## Refresh the managed block
+
+Use the canonical [AGENTS.md template](https://raw.githubusercontent.com/killallgit/killall-skills/main/templates/AGENTS.md)
+(or `templates/AGENTS.md` when working in this skill's source repository).
+Read it before editing; if unavailable, report the blocker rather than inventing
+replacement content.
+
+In root `AGENTS.md`, replace the entire block delimited by
+`<!-- BEGIN KILLALL AGENTS.md -->` and `<!-- END KILLALL AGENTS.md -->`,
+including the markers, with the current template block. If absent, append it
+once. If markers are duplicated, nested, or unbalanced, stop and report the
+problem before editing. Never append a second managed block.
+
+The managed block is replaceable template content: refreshing it is explicitly
+allowed and is exempt from the preservation and confirmation rules throughout
+this skill.
+Preserve and reconcile guidance outside it normally; do not replace the whole
+file. Keep the template block intact during simplification. If outside guidance
+conflicts with it, report the conflict and request confirmation.
+
+The template's testing policy must prohibit tests for external libraries,
+assertions on string messages, and assertions on logs.
+
 ## 3 — Verify accuracy
 
 Treat every checkable claim in the combined instructions as something to
@@ -97,10 +120,12 @@ Do not remove them just because they cannot be mechanically verified.
 
 Compare the final files with the originals and the instruction inventory:
 
-- Every unique instruction is preserved in its destination or accessible
-  reference, or its change/removal was explicitly approved.
-- Tool-generated sections and required markers remain intact unless their
-  removal or alteration was approved.
+- Outside the managed block, every unique instruction is preserved in its
+  destination or accessible reference, or its change/removal was explicitly
+  approved.
+- The managed block matches the current template, including its markers.
+  Other tool-generated sections and required markers remain intact unless
+  their removal or alteration was approved.
 - `CLAUDE.md` has a working `@AGENTS.md` import, not a mention or fenced example.
 - There are no broken references, reverse imports, or import cycles.
 - The combined `AGENTS.md` is concise, internally consistent, and reviewed
