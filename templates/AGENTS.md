@@ -41,7 +41,7 @@ Correct unnecessary, stale, or misleading comments and documentation whenever yo
 ## Prove the work
 
 - Before starting, state the check that will prove the task done. For behavior changes, write a test that fails for the intended reason, then make it pass.
-- Test one behavior at a time and name tests for their assertions. Assert on behavior and concrete error types; exact text only when text is the contract. Keep unit and integration tests separately runnable.
+- Test one behavior at a time and name tests for their assertions. Assert on behavior and concrete error types. Do not write tests for external libraries; test the repository's own behavior. Do not assert on string messages or logs. Keep unit and integration tests separately runnable.
 - Treat all agent output, including your own, as an unreviewed draft. Verify consequential claims against source evidence, run the relevant checks, and read the diff. Never substitute confidence in a subagent for verification.
 - Fix latent failures your change exposes in the same work. Always provide proof and validation; distinguish what passed from what remains unverified. Investigate rather than speculate when evidence is available.
 

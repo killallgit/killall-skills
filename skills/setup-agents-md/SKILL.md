@@ -75,6 +75,28 @@ confirmation: conflicting rules, stale instructions, uncertain generated
 sections, or proposed policy changes. Keep unresolved guidance intact and
 report it; do not silently choose one version.
 
+## Refresh the managed block
+
+Use the canonical [AGENTS.md template](https://raw.githubusercontent.com/killallgit/killall-skills/main/templates/AGENTS.md)
+(or `templates/AGENTS.md` when working in this skill's source repository).
+Read it before editing; if unavailable, report the blocker rather than inventing
+replacement content.
+
+In root `AGENTS.md`, replace the entire block delimited by
+`<!-- BEGIN KILLALL AGENTS.md -->` and `<!-- END KILLALL AGENTS.md -->`,
+including the markers, with the current template block. If absent, append it
+once. If markers are duplicated, nested, or unbalanced, stop and report the
+problem before editing. Never append a second managed block.
+
+The managed block is replaceable template content: refreshing it is explicitly
+allowed and is exempt from the preservation and confirmation rules above.
+Preserve and reconcile guidance outside it normally; do not replace the whole
+file. Keep the template block intact during simplification. If outside guidance
+conflicts with it, report the conflict and request confirmation.
+
+The template's testing policy must prohibit tests for external libraries,
+assertions on string messages, and assertions on logs.
+
 ## 3 — Verify accuracy
 
 Treat every checkable claim in the combined instructions as something to
