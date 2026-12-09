@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.1.2](https://github.com/killallgit/killall-skills/compare/v8.1.1...v8.1.2) (2026-12-09)
+
+### Bug Fixes
+
+* align canonical coding rules ([08474ed](https://github.com/killallgit/killall-skills/commit/08474ede7eaad670e70d6853357116a81cc729ec))
+
 ## [8.1.1](https://github.com/killallgit/killall-skills/compare/v8.1.0...v8.1.1) (2026-12-08)
 
 ### Bug Fixes

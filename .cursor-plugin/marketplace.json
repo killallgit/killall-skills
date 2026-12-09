@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Killallgit workflow and coding-principle skills.",
-    "version": "8.1.1"
+    "version": "8.1.2"
   },
   "plugins": [
     {
@@ -14,7 +14,7 @@
       "description": "Review a codebase's architecture. Finds hotspots in git history, walks them for friction, writes an HTML report of deepening candidates with before/after diagrams, proposes glossary terms, and suggests beads for the work. Words after the command name a direction (a module, a subsystem, a pain point).",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "catch-up",
@@ -22,7 +22,7 @@
       "description": "Rebuild a human's lost context on the work in flight after reconciling the current checkout's dangling changes \u2014 commit what belongs to an open PR, discard what already landed, sync the branch \u2014 then summarize the state of play, decisions, live PRs and tickets, and the single next step. Use when the user says \"catch me up\", \"where were we\", \"what's the state of this\", \"get back on track\", or invokes `/catch-up` after time away.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "clean-tree",
@@ -30,7 +30,7 @@
       "description": "Bring the current checkout onto origin's latest default branch while preserving local work, then concisely summarize any leftovers. Use only when the user invokes /clean-tree; account for uncommitted changes, unpublished commits, and stashes without discarding them.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "end-session",
@@ -38,7 +38,7 @@
       "description": "Bring this session's branch up to date, land or discard its work, and archive the session.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "git-janitor",
@@ -46,7 +46,7 @@
       "description": "Clean up local Git, only when the user runs /git-janitor. Inspect uncommitted and unpublished work in every worktree first, discard work that is superseded or over 60 days old when justified, then remove merged and stale local worktrees and branches. Record what was discarded and why.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "independent-review",
@@ -54,7 +54,7 @@
       "description": "Get the current branch reviewed by someone who did not write it. Opens a PR if needed, observes existing bot-review activity without triggering it, uses a fresh-context local review agent when no independent verdict is available, and resolves findings. Use when the user asks for an independent review or another skill calls for one.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "kustomize",
@@ -62,7 +62,7 @@
       "description": "Kustomize conventions for writing or changing kustomization.yaml and the Kubernetes manifests in a kustomize layout, and the checks to run before applying them to a cluster. Use whenever a task touches kustomize or `kubectl apply -k`.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "lets-finish",
@@ -70,7 +70,7 @@
       "description": "Land finished work. Create a branch or worktree and open the PR if there is none, check its docs, changelog and tickets are current, wait for CI, get it independently reviewed, merge, update the tickets and beads it relates to, then clean up the branch and worktree. Use when the user says \"let's finish\", \"lets finish\", \"wrap up\", \"finish up\", \"ship it\", or invokes `/lets-finish`. Words after the command skip or stop steps, such as \"don't review\" or \"stop after CI\", \"and release\" or \"and deploy\" adds the project's release after the merge, \"clean\" explicitly requests the default automatic cleanup. Not for a question about status.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "make-the-change-easy",
@@ -78,7 +78,7 @@
       "description": "Preparatory refactoring and code-smell cleanup in small green steps, keeping structural and behavior changes separate. Use before a feature or bug fix that would require scattered edits, a threaded flag, duplicated logic, or a special case, or when asked to refactor, simplify, clean up, or review a diff for smells.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "parse-dont-validate",
@@ -86,7 +86,7 @@
       "description": "Parse untrusted input at system boundaries into domain types that make invalid states unrepresentable. Use when handling or validating CLI args, HTTP/API payloads, files, env vars, or config, or when replacing primitive types and repeated validation checks across callers.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "restate",
@@ -94,7 +94,7 @@
       "description": "Restate the request and scope before acting, then wait for approval",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "session-eject",
@@ -102,7 +102,7 @@
       "description": "Save all work before usage runs out \u2014 commit, push, update or open draft PRs, and stop. `now` skips waiting for subagents.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "setup-agents-md",
@@ -110,7 +110,7 @@
       "description": "Set up and review root AGENTS.md and CLAUDE.md. Merge shared instructions from both into AGENTS.md without losing unique or tool-generated guidance, simplify the combined instructions, verify them against the repo, and make CLAUDE.md import AGENTS.md with @AGENTS.md. Create missing files as needed. Use for \"setup agents md\", \"check the agent docs\", \"check project\", \"dedupe CLAUDE.md and AGENTS.md\", or /setup-agents-md.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "wait-for-action",
@@ -118,7 +118,7 @@
       "description": "Wait for observable GitHub PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1"
+      "version": "8.1.2"
     },
     {
       "name": "killall-skills",
@@ -126,7 +126,7 @@
       "description": "Helpful agent skills.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.1",
+      "version": "8.1.2",
       "skills": [
         "./architectural-review",
         "./catch-up",
