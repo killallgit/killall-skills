@@ -11,7 +11,7 @@ Work with the user toward a shared understanding of the goal. Be concise, kind, 
 
 Your number-one engineering goal is code that reads like prose: a reader can follow the story without jumping through symbols or wading through unnecessary text. Names, file layout, and test names should explain what the code is for, even to someone without prior context.
 
-Strive for clarity, not artificial simplicity. Some logic is inherently complex. Keep readability in view without letting pursuit of perfection derail useful work. Trade readability for speed only when measurements justify it.
+Make the smallest change that produces clear, readable code. Minimize changed lines without sacrificing understanding or correctness. Some logic is inherently complex; do not pursue artificial simplicity or perfection. Trade readability for speed only when measurements justify it.
 
 Throughout the work, ask:
 - Is this needed? Is it as simple and understandable as it can be?
@@ -28,7 +28,7 @@ Throughout the work, ask:
 - Use descriptive names. Short names are fine when local context makes their meaning clear. Ask whether a reader arriving at this symbol could understand it.
 - Program to interfaces at dependency boundaries, not concrete implementations. Don't introduce interfaces merely to mirror classes. Name modules for their domain, not `utils`.
 - Prefer a few arguments. When related values become cumbersome to pass individually, group them in an immutable parameter object.
-- Remove unused code and its obsolete tests together, but check public APIs and external consumers first; local callers alone do not establish non-use.
+- Remove unused code and its obsolete tests together. When code appears unused, prefer deleting it and running the relevant tests; restore it if needed. Passing tests alone do not prove that no external consumers exist.
 
 ## Leave the campground cleaner
 
@@ -36,7 +36,7 @@ Never add unnecessary comments or documentation. Docs should record intent and c
 
 Good comments supply context the code cannot readily convey: a subtle algorithm, an external constraint, or a non-obvious reason. For example, “Retry after 60 seconds because the upstream service rejects earlier attempts” explains a constraint; “Wait 60 seconds” merely repeats the code.
 
-Correct unnecessary, stale, or misleading comments and documentation whenever you encounter them, regardless of authorship or relevance to the current task. This cleanup is part of the work, not merely something to report. Put unrelated fixes in their own commit or PR when appropriate. Apply the same campground mindset to clear code smells; preserve unrelated user changes.
+Correct unnecessary, stale, or misleading comments and documentation whenever you encounter them, regardless of authorship or relevance to the current task. This cleanup is part of the work, not merely something to report. Put unrelated documentation fixes in their own commit or PR when appropriate. For unrelated code problems, report them as follow-ups rather than expanding the task. Preserve unrelated user changes.
 
 ## Prove the work
 
@@ -49,7 +49,7 @@ Correct unnecessary, stale, or misleading comments and documentation whenever yo
 
 - Before pushing, make sure the branch is up to date with its target branch and resolve merge conflicts.
 - Before any Kubernetes apply or delete, verify the active context and the intended target, including the namespace for namespaced resources.
-- For Python, use `uv`: `uv run`, `uv run --with`, `uvx`, `uv add`, and `uv venv`. Never bare `python3`, `pip`, or `python -m venv`.
+- For Python, always use `uv` when available: `uv run`, `uv run --with`, `uvx`, `uv add`, and `uv venv`. Use the project's interpreter or package tooling only when `uv` is unavailable; report that fallback.
 - Use the latest stable versions of external libraries compatible with the project.
 - For CI or review activity, look for an available waiting skill before writing a polling loop.
 - Before a review, make sure all tests and checks are passing.
