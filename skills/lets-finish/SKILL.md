@@ -57,6 +57,38 @@ No other narration between lines, except the closing session retrospective
 run step 8 unless the user explicitly skipped it. This does not resume any
 stopped landing steps.
 
+## Scope and publishing boundary
+
+Before starting or delegating implementation, list every requested outcome from
+the user's request and approved changes of scope, not just the current diff or
+PR description. If work is already in flight, reconstruct this list before
+continuing. Keep it in the PR body once a PR exists; until then, keep a work note.
+Update it when the user changes scope.
+
+Before merge, account for each implementation outcome as:
+
+- **Done** — cite evidence such as changed paths, checks, or observed results.
+- **Explicitly deferred** — record the user's approval to leave it out.
+- **Blocked** — name the unmet condition; stop before merge and release.
+
+An unaccounted-for outcome also blocks merge and release. Passing CI and an
+accurate PR description do not prove the whole request is complete. Never
+report completion while requested work is unaccounted for, blocked, or pending;
+report approved deferrals separately from completed work. For outcomes that require
+landing first (such as publication or cleanup), record the authorized later
+step and keep them pending until verified there; they are not done or deferred.
+Missing authority or an absent plan for those outcomes also blocks merge.
+
+Check the repository's publishing behavior before any merge. If merging
+triggers an automatic release or deployment, state that boundary and apply
+step 6's explicit release-authorization rule **before merging**. Without that
+authority, stop and ask; a request to merge alone is not a request to publish.
+A `no release` or `stop before release` override therefore stops before an
+auto-publishing merge unless the user explicitly authorizes that publication.
+Compare the automatic version, release level, or deployment target with any
+requested one before merging. If they differ or compatibility is unknown,
+stop and ask; do not substitute automatic publication for the requested result.
+
 ## PRs
 
 Use the PR numbers in the argument, each from a checkout of its branch
@@ -86,6 +118,10 @@ right after step 0 opens it, or before step 1 when it was already open (and
 again after any later push), read the title and body and compare them with the
 diff and the commits:
 
+- **Scope.** Reconcile the requested-outcome list above with the final work.
+  Implementation outcomes have evidence of completion or an approved deferral;
+  landing-dependent outcomes have an authorized later step. Blocked or
+  unaccounted-for work stops the run. Do not narrow the list to match the diff.
 - **Title.** It names what the PR now does, in the repository's convention, not
   what it did when it was opened.
 - **Description.** It matches the final scope. Remove or rewrite stale text: a
@@ -245,8 +281,9 @@ instead; do not name a reviewer that never completed a review.
 
 ## 3. merging <PR title>...
 
-Check the PR's title and body once more against its final diff, and that the
-branch still contains the default branch's latest commit (above). Then read the
+Check the requested-outcome list, publishing authority, and PR title and body
+once more against the final diff. Confirm that the branch still contains the
+default branch's latest commit (above). Then read the
 PR's current head: `gh pr view <n> --json headRefOid`. Pushes since
 the first read (review fixes, reviewer autofixes) are in it. Then
 `gh pr merge <n> --squash --match-head-commit <headRefOid>`, so a push after CI
@@ -297,10 +334,16 @@ ticket; carry on with the rest and list the failures at the end.
 
 ## 6. releasing... (only when the user's words ask for it)
 
-Release publishes or deploys, so run it only when the user named it. Never infer
-it from a merged PR. Skip it when any PR failed or stopped before merging, so a
-release never publishes part of the requested work; steps 4, 5 and 7 still run
-for the PRs that merged. Find the project's own way, first match wins:
+Starting a release publishes or deploys, so do so only when the user named it.
+Never infer authority from a merged PR. Do not start a new release or retry
+when any PR failed or stopped before merging, so a release never publishes part
+of the requested work; steps 4, 5 and 7 still run for the PRs that merged.
+Always observe publication already triggered by an authorized merge, even if
+a later PR fails. Verify its published version or target against the authorized
+outcome, report failures, and do not start a duplicate release. If that run
+failed, use only the repository's documented recovery when the gate above
+allows it. If no automatic run fulfilled the requested outcome and starting a
+release is authorized and unblocked, find the project's own way, first match wins:
 
 1. A skill or agent for it available in this session (`release`, `deploy`).
    Invoke it.
