@@ -1,5 +1,17 @@
 # Changelog
 
+## [9.0.0](https://github.com/killallgit/killall-skills/compare/v8.1.2...v9.0.0) (2026-12-10)
+
+### ⚠ BREAKING CHANGES
+
+* remove end-session, session-eject, restate, make-the-change-easy, parse-dont-validate, and setup-agents-md from skill catalogs. Use scripts/setup-agents-md.sh for project instruction setup and scripts/coding-agent.py for explicit canonical-rule injection.
+
+  * fix: guard coding task and setup invocation boundaries
+
+### Features
+
+* streamline skills and add coding launcher ([#59](https://github.com/killallgit/killall-skills/issues/59)) ([0e15a32](https://github.com/killallgit/killall-skills/commit/0e15a323efd08921238240cc77b1791b26ba6541))
+
 ## [8.1.2](https://github.com/killallgit/killall-skills/compare/v8.1.1...v8.1.2) (2026-12-09)
 
 ### Bug Fixes
