@@ -101,8 +101,8 @@ only a managed-block refresh is needed.
 Start a dedicated coding session from the checkout you want to change:
 
 ```sh
-uv run /path/to/killall-skills/scripts/coding-agent.py --agent claude 'Fix the failing pagination test'
-uv run /path/to/killall-skills/scripts/coding-agent.py --agent codex 'Fix the failing pagination test'
+uv run --no-project --no-python-downloads --no-sync /path/to/killall-skills/scripts/coding-agent.py --agent claude 'Fix the failing pagination test'
+uv run --no-project --no-python-downloads --no-sync /path/to/killall-skills/scripts/coding-agent.py --agent codex 'Fix the failing pagination test'
 ```
 
 The launcher reads [templates/AGENTS.md](templates/AGENTS.md) fresh every time,

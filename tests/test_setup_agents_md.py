@@ -87,6 +87,7 @@ def test_help_does_not_launch_even_outside_git(sandbox, tmp_path, args):
     (), ("--agent",), ("--agent", "other"), ("claude",),
     ("--unknown",), ("--agent", "claude", "extra"),
     ("--agent", "claude", "--agent", "codex"),
+    ("--agent", ""), ("--agent", "", "--agent", "claude"),
 ])
 def test_invalid_arguments_do_not_launch(sandbox, args):
     result = invoke(sandbox, *args)

@@ -13,6 +13,10 @@ while (($#)); do
             if (($# < 2)) || [[ -n "$agent" ]]; then
                 usage >&2; exit 2
             fi
+            case "$2" in
+                claude|codex) ;;
+                *) usage >&2; exit 2 ;;
+            esac
             agent=$2
             shift 2
             ;;

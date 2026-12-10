@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Opt-in coding-agent launcher; leaves the target cwd and configuration untouched.
 
-Usage: uv run /path/scripts/coding-agent.py --agent claude|codex 'task'
+Usage: uv run --no-project --no-python-downloads --no-sync /path/scripts/coding-agent.py --agent claude|codex 'task'
 
 Every invocation reads templates/AGENTS.md and templates/coder.md from this
 checkout. Claude receives them via --append-system-prompt and the task as a
@@ -56,7 +56,7 @@ def main(argv=None) -> int:
         return 0
 
     if args.agent == "claude":
-        command = ["claude", "--append-system-prompt", context, "--", args.task]
+        command = ["claude", "--append-system-prompt", context, "--", "# Task\n\n" + args.task]
     else:
         command = ["codex", "--", context + "\n\n# Task\n\n" + args.task]
     try:

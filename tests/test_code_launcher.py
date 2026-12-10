@@ -64,6 +64,8 @@ def invoke(checkout, cwd, *arguments):
 @pytest.mark.parametrize("task", [
     "Fix 'quoted' text\nand $(do not execute); --help",
     "--dangerously-skip-permissions",
+    "auth",
+    "update",
 ])
 def test_launch_injects_exact_templates_and_preserves_task_and_cwd(
     checkout, tmp_path, fake_cli, agent, task
@@ -75,13 +77,13 @@ def test_launch_injects_exact_templates_and_preserves_task_and_cwd(
     argv = captured["argv"]
     if agent == "claude":
         assert argv[0] == "--append-system-prompt"
-        assert argv[2:] == ["--", task]
+        assert argv[2:] == ["--", "# Task\n\n" + task]
         context = argv[1]
     else:
         assert argv[:1] == ["--"]
         assert len(argv) == 2
         context = argv[1]
-        assert context.endswith(task)
+        assert context.endswith("\n\n# Task\n\n" + task)
     assert (checkout / "templates/AGENTS.md").read_text() in context
     assert (checkout / "templates/coder.md").read_text() in context
 
@@ -148,6 +150,15 @@ def test_invalid_arguments_fail_before_spawn(checkout, tmp_path, fake_cli, argum
 def test_missing_cli_returns_clean_failure(checkout, tmp_path, monkeypatch, agent):
     monkeypatch.setenv("PATH", str(tmp_path / "absent"))
     assert invoke(checkout, tmp_path, "--agent", agent, "task").returncode == 127
+
+
+def test_documented_launcher_commands_do_not_sync_target_project(launcher):
+    commands = [line for line in (ROOT / "README.md").read_text().splitlines()
+                if line.startswith("uv run ") and "scripts/coding-agent.py" in line]
+    commands.append(launcher.__doc__.split("Usage: ", 1)[1].splitlines()[0])
+    assert len(commands) == 3
+    assert all(command.startswith("uv run --no-project --no-python-downloads --no-sync ")
+               for command in commands)
 
 
 def test_unreadable_template_preserves_concrete_error(launcher, tmp_path):
