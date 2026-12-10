@@ -1,4 +1,0 @@
-{
-  "name": "make-the-change-easy",
-  "description": "Preparatory refactoring and code-smell cleanup in small green steps, keeping structural and behavior changes separate. Use before a feature or bug fix that would require scattered edits, a threaded flag, duplicated logic, or a special case, or when asked to refactor, simplify, clean up, or review a diff for smells."
-}

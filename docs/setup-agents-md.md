@@ -1,13 +1,32 @@
----
-name: setup-agents-md
-description: Set up and review root AGENTS.md and CLAUDE.md. Merge shared instructions from both into AGENTS.md without losing unique or tool-generated guidance, simplify the combined instructions, verify them against the repo, and make CLAUDE.md import AGENTS.md with @AGENTS.md. Create missing files as needed. Use for "setup agents md", "check the agent docs", "check project", "dedupe CLAUDE.md and AGENTS.md", or /setup-agents-md.
----
-
 # Setup AGENTS.md
 
 Leave one concise, accurate set of shared instructions in `AGENTS.md` and a
 `CLAUDE.md` that imports it. This is a review of the combined instructions,
 not a template replacement. Preserve unique guidance before removing any text.
+
+## On-demand launcher
+
+Run from anywhere inside the target Git repository, using the source checkout's
+script (replace `/path/to/killall-skills` with its location):
+
+```sh
+/path/to/killall-skills/scripts/setup-agents-md.sh --agent claude
+/path/to/killall-skills/scripts/setup-agents-md.sh --agent codex
+```
+
+`--agent` is required; `--help` never launches an agent. Only an explicit run
+launches a model. The script runs `scripts/coding-agent.py` from the source checkout,
+with the target Git root as its working directory and this complete workflow
+as its task. That launcher injects the local AGENTS and coder templates.
+It prefers `uv run`, with automatic Python downloads and project sync disabled;
+when uv is unavailable it reports a fallback to the target checkout's
+`.venv/bin/python`, then `python3`. No dependencies are installed.
+Child exit status is preserved. Do not install tools, write user configuration,
+commit, or push as part of this workflow. Keep actions in the target root;
+the source checkout's workflow and canonical template are read-only inputs.
+
+`scripts/install-agents-md.sh` is only a low-level managed-block updater, not
+a substitute for this lossless reconciliation and judgement workflow.
 
 ## Target shape
 
@@ -77,8 +96,8 @@ report it; do not silently choose one version.
 
 ## Refresh the managed block
 
-Use the canonical [AGENTS.md template](https://raw.githubusercontent.com/killallgit/killall-skills/main/templates/AGENTS.md)
-(or `templates/AGENTS.md` when working in this skill's source repository).
+Use the canonical local `templates/AGENTS.md` in the source checkout.
+The launcher supplies its absolute path; do not fetch a network copy.
 Read it before editing; if unavailable, report the blocker rather than inventing
 replacement content.
 
@@ -90,7 +109,7 @@ problem before editing. Never append a second managed block.
 
 The managed block is replaceable template content: refreshing it is explicitly
 allowed and is exempt from the preservation and confirmation rules throughout
-this skill.
+this workflow.
 Preserve and reconcile guidance outside it normally; do not replace the whole
 file. Keep the template block intact during simplification. If outside guidance
 conflicts with it, report the conflict and request confirmation.

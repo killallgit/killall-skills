@@ -1,6 +1,6 @@
 # killall-skills
 
-Workflow and coding-principle skills for Claude Code and Codex.
+Workflow skills and an opt-in coding agent for Claude Code and Codex.
 These are the supported harnesses. Cursor and GitHub Copilot CLI catalogs are
 provided on a best-effort basis; their installation and runtime behavior are
 not covered by our harness checks.
@@ -78,6 +78,48 @@ outside that block. Duplicate or unbalanced markers stop installation before
 any destinations are changed. Installation is explicit; plugin installation
 does not install these instructions.
 
+### Project instruction setup
+
+The former `setup-agents-md` skill is now an on-demand script. From any Git
+checkout, run:
+
+```sh
+/path/to/killall-skills/scripts/setup-agents-md.sh --agent claude
+# Or: --agent codex
+```
+
+This starts the chosen coding CLI to reconcile root `AGENTS.md` and `CLAUDE.md`,
+refresh the canonical managed block, and establish the `@AGENTS.md` import without
+losing unique instructions. It uses the review workflow in
+[docs/setup-agents-md.md](docs/setup-agents-md.md), not blind template replacement.
+It requires an authenticated CLI and may incur model usage. Review its diff;
+changes remain uncommitted. The block installer above remains available when
+only a managed-block refresh is needed.
+
+### Coding agent
+
+Start a dedicated coding session from the checkout you want to change:
+
+```sh
+uv run --no-project --no-python-downloads --no-sync /path/to/killall-skills/scripts/coding-agent.py --agent claude 'Fix the failing pagination test'
+uv run --no-project --no-python-downloads --no-sync /path/to/killall-skills/scripts/coding-agent.py --agent codex 'Fix the failing pagination test'
+```
+
+The launcher reads [templates/AGENTS.md](templates/AGENTS.md) fresh every time,
+combines it with the thin [coding workflow](templates/coder.md), and supplies it
+to the chosen CLI. Claude receives appended system instructions; Codex receives
+the rules and task together in its initial prompt, without replacing developer
+instructions from its configuration. Both retain the host's normal project-rule
+loading. Missing or malformed canonical rules stop launch. Use `--print-context`
+to inspect the injected instructions without starting a model session.
+
+This is an explicit launcher, not another globally installed persona, skill, or
+plugin hook. It does not update installed global agents or guarantee compliance
+or persistence after context compaction; verify behavior through tests and
+independent review. It replaces the need for the `make-the-change-easy` and
+`parse-dont-validate` skills as separate catalog entries. Those detailed essays
+are not injected automatically; canonical policy stays in one template.
+
 ## Skills
 
 <!-- skills:start -->
@@ -86,20 +128,18 @@ does not install these instructions.
 | `/architectural-review` | user only | Review a codebase's architecture. |
 | `/catch-up` | user or model | Rebuild a human's lost context on the work in flight after reconciling the current checkout's dangling changes — commit what belongs to an open PR, discard what already landed, sync the branch — then summarize the state of play, decisions, live PRs and tickets, and the single next step. |
 | `/clean-tree` | user only | Bring the current checkout onto origin's latest default branch while preserving local work, then concisely summarize any leftovers. |
-| `/end-session` | user only | Bring this session's branch up to date, land or discard its work, and archive the session. |
 | `/git-janitor` | user only | Clean up local Git, only when the user runs /git-janitor. |
 | `/independent-review` | user or model | Get the current branch reviewed by someone who did not write it. |
 | `/kustomize` | user or model | Kustomize conventions for writing or changing kustomization.yaml and the Kubernetes manifests in a kustomize layout, and the checks to run before applying them to a cluster. |
 | `/lets-finish` | user or model | Land finished work. |
-| `/make-the-change-easy` | user or model | Preparatory refactoring and code-smell cleanup in small green steps, keeping structural and behavior changes separate. |
-| `/parse-dont-validate` | user or model | Parse untrusted input at system boundaries into domain types that make invalid states unrepresentable. |
-| `/restate` | user only | Restate the request and scope before acting, then wait for approval |
-| `/session-eject` | user only | Save all work before usage runs out — commit, push, update or open draft PRs, and stop. |
-| `/setup-agents-md` | user or model | Set up and review root AGENTS.md and CLAUDE.md. |
 | `/wait-for-action` | user or model | Wait for observable GitHub PR activity to settle in one read-only call. |
 <!-- skills:end -->
 
-Each skill's `SKILL.md` documents how it works.
+Each skill's `SKILL.md` documents how it works. `architectural-review` is retained
+for comparison with an alternative; the other seven are the core workflow set.
+The unused `end-session`, `session-eject`, and `restate` skills have been removed.
+Users of individual removed plugins should uninstall them; updating the bundle
+loads the reduced set.
 
 ## Development
 

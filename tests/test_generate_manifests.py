@@ -92,6 +92,30 @@ def test_parse_skill_rejects_invalid_frontmatter(text):
         parse_skill(text)
 
 
+def test_repository_catalogs_publish_only_retained_skills():
+    root = Path(__file__).resolve().parents[1]
+    expected = [
+        "architectural-review", "catch-up", "clean-tree", "git-janitor",
+        "independent-review", "kustomize", "lets-finish", "wait-for-action",
+    ]
+    assert [skill.name for skill in read_skills(root / "skills")] == expected
+    files = generated_files(root)
+    for relative in (
+        ".claude-plugin/marketplace.json",
+        ".cursor-plugin/marketplace.json",
+        ".github/plugin/marketplace.json",
+    ):
+        path = root / relative
+        assert path.read_text() == files[path]
+        plugins = json.loads(files[path])["plugins"]
+        assert [plugin["name"] for plugin in plugins] == [*expected, "killall-skills"]
+        prefix = "./" if relative.startswith(".cursor-plugin") else "./skills/"
+        assert plugins[-1]["skills"] == [f"{prefix}{name}" for name in expected]
+    bundle = root / "skills/.cursor-plugin/plugin.json"
+    assert bundle.read_text() == files[bundle]
+    assert json.loads(files[bundle])["skills"] == [f"./{name}" for name in expected]
+
+
 def test_read_skills_sorts_by_name(tmp_path):
     write_skill(tmp_path, "beta", "name: beta\ndescription: second")
     write_skill(tmp_path, "alpha", IMPLICIT)
