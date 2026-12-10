@@ -85,6 +85,9 @@ step 6's explicit release-authorization rule **before merging**. Without that
 authority, stop and ask; a request to merge alone is not a request to publish.
 A `no release` or `stop before release` override therefore stops before an
 auto-publishing merge unless the user explicitly authorizes that publication.
+Compare the automatic version, release level, or deployment target with any
+requested one before merging. If they differ or compatibility is unknown,
+stop and ask; do not substitute automatic publication for the requested result.
 
 ## PRs
 
@@ -331,13 +334,16 @@ ticket; carry on with the rest and list the failures at the end.
 
 ## 6. releasing... (only when the user's words ask for it)
 
-Release publishes or deploys, so run it only when the user named it. Never infer
-it from a merged PR. Skip it when any PR failed or stopped before merging, so a
-release never publishes part of the requested work; steps 4, 5 and 7 still run
-for the PRs that merged. If the authorized merge already triggered automatic
-publishing, follow that run and verify its published version or target instead
-of starting another release. Use the repository's documented recovery only if
-that run failed. Otherwise, find the project's own way, first match wins:
+Starting a release publishes or deploys, so do so only when the user named it.
+Never infer authority from a merged PR. Do not start a new release or retry
+when any PR failed or stopped before merging, so a release never publishes part
+of the requested work; steps 4, 5 and 7 still run for the PRs that merged.
+Always observe publication already triggered by an authorized merge, even if
+a later PR fails. Verify its published version or target against the authorized
+outcome, report failures, and do not start a duplicate release. If that run
+failed, use only the repository's documented recovery when the gate above
+allows it. If no automatic run fulfilled the requested outcome and starting a
+release is authorized and unblocked, find the project's own way, first match wins:
 
 1. A skill or agent for it available in this session (`release`, `deploy`).
    Invoke it.
