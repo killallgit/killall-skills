@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.0.1](https://github.com/killallgit/killall-skills/compare/v9.0.0...v9.0.1) (2026-12-10)
+
+### Bug Fixes
+
+* **lets-finish:** gate completion on scope and publishing authority ([#60](https://github.com/killallgit/killall-skills/issues/60)) ([4e3f5de](https://github.com/killallgit/killall-skills/commit/4e3f5de072ce3757e0bc4b962b428ec105d2aaac))
+
 ## [9.0.0](https://github.com/killallgit/killall-skills/compare/v8.1.2...v9.0.0) (2026-12-10)
 
 ### ⚠ BREAKING CHANGES
