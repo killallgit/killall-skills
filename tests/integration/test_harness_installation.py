@@ -40,8 +40,14 @@ def test_claude_accepts_marketplace(distribution, tmp_path):
     run(["claude", "plugin", "validate", str(distribution)], cwd=tmp_path, env=env)
 
 
-@pytest.mark.parametrize("plugin", ["killall-skills", "independent-review"])
-def test_codex_installs_only_declared_skill_paths(distribution, tmp_path, plugin):
+@pytest.mark.parametrize(("plugin", "skill_names"), [
+    ("killall-skills", [
+        "architectural-review", "catch-up", "clean-tree", "git-janitor",
+        "independent-review", "kustomize", "lets-finish", "wait-for-action",
+    ]),
+    ("independent-review", ["independent-review"]),
+])
+def test_codex_installs_only_declared_skill_paths(distribution, tmp_path, plugin, skill_names):
     home = tmp_path / "codex"
     home.mkdir()
     env = dict(os.environ, CODEX_HOME=str(home))
@@ -58,7 +64,9 @@ def test_codex_installs_only_declared_skill_paths(distribution, tmp_path, plugin
     catalog = json.loads((distribution / ".claude-plugin/marketplace.json").read_text())
     expected = next(entry for entry in catalog["plugins"] if entry["name"] == plugin)
     assert result["pluginId"] == f"{plugin}@killallgit"
-    assert manifest["skills"] == expected["skills"]
+    assert manifest["skills"] == expected["skills"] == [
+        f"./skills/{name}" for name in skill_names
+    ]
     assert all((installed / path / "SKILL.md").is_file() for path in manifest["skills"])
     assert not (installed / ".beads").exists()
     assert not (installed / "tmp").exists()

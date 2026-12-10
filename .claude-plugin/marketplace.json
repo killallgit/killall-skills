@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "killallgit",
-  "description": "Killallgit workflow and coding-principle skills.",
+  "description": "Killallgit workflow skills.",
   "owner": {
     "name": "archae0pteryx",
     "url": "https://github.com/killallgit"
@@ -38,18 +38,6 @@
       "strict": false,
       "skills": [
         "./skills/clean-tree"
-      ],
-      "category": "workflow",
-      "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.2"
-    },
-    {
-      "name": "end-session",
-      "source": "./",
-      "description": "Bring this session's branch up to date, land or discard its work, and archive the session.",
-      "strict": false,
-      "skills": [
-        "./skills/end-session"
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
@@ -104,66 +92,6 @@
       "version": "8.1.2"
     },
     {
-      "name": "make-the-change-easy",
-      "source": "./",
-      "description": "Preparatory refactoring and code-smell cleanup in small green steps, keeping structural and behavior changes separate. Use before a feature or bug fix that would require scattered edits, a threaded flag, duplicated logic, or a special case, or when asked to refactor, simplify, clean up, or review a diff for smells.",
-      "strict": false,
-      "skills": [
-        "./skills/make-the-change-easy"
-      ],
-      "category": "workflow",
-      "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.2"
-    },
-    {
-      "name": "parse-dont-validate",
-      "source": "./",
-      "description": "Parse untrusted input at system boundaries into domain types that make invalid states unrepresentable. Use when handling or validating CLI args, HTTP/API payloads, files, env vars, or config, or when replacing primitive types and repeated validation checks across callers.",
-      "strict": false,
-      "skills": [
-        "./skills/parse-dont-validate"
-      ],
-      "category": "workflow",
-      "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.2"
-    },
-    {
-      "name": "restate",
-      "source": "./",
-      "description": "Restate the request and scope before acting, then wait for approval",
-      "strict": false,
-      "skills": [
-        "./skills/restate"
-      ],
-      "category": "workflow",
-      "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.2"
-    },
-    {
-      "name": "session-eject",
-      "source": "./",
-      "description": "Save all work before usage runs out \u2014 commit, push, update or open draft PRs, and stop. `now` skips waiting for subagents.",
-      "strict": false,
-      "skills": [
-        "./skills/session-eject"
-      ],
-      "category": "workflow",
-      "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.2"
-    },
-    {
-      "name": "setup-agents-md",
-      "source": "./",
-      "description": "Set up and review root AGENTS.md and CLAUDE.md. Merge shared instructions from both into AGENTS.md without losing unique or tool-generated guidance, simplify the combined instructions, verify them against the repo, and make CLAUDE.md import AGENTS.md with @AGENTS.md. Create missing files as needed. Use for \"setup agents md\", \"check the agent docs\", \"check project\", \"dedupe CLAUDE.md and AGENTS.md\", or /setup-agents-md.",
-      "strict": false,
-      "skills": [
-        "./skills/setup-agents-md"
-      ],
-      "category": "workflow",
-      "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "8.1.2"
-    },
-    {
       "name": "wait-for-action",
       "source": "./",
       "description": "Wait for observable GitHub PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.",
@@ -184,16 +112,10 @@
         "./skills/architectural-review",
         "./skills/catch-up",
         "./skills/clean-tree",
-        "./skills/end-session",
         "./skills/git-janitor",
         "./skills/independent-review",
         "./skills/kustomize",
         "./skills/lets-finish",
-        "./skills/make-the-change-easy",
-        "./skills/parse-dont-validate",
-        "./skills/restate",
-        "./skills/session-eject",
-        "./skills/setup-agents-md",
         "./skills/wait-for-action"
       ],
       "category": "workflow",

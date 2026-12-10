@@ -5,16 +5,10 @@
     "./architectural-review",
     "./catch-up",
     "./clean-tree",
-    "./end-session",
     "./git-janitor",
     "./independent-review",
     "./kustomize",
     "./lets-finish",
-    "./make-the-change-easy",
-    "./parse-dont-validate",
-    "./restate",
-    "./session-eject",
-    "./setup-agents-md",
     "./wait-for-action"
   ]
 }
