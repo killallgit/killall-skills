@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.0.2](https://github.com/killallgit/killall-skills/compare/v9.0.1...v9.0.2) (2026-12-10)
+
+### Bug Fixes
+
+* **lets-finish:** avoid repeated optimization follow-up prompts ([#61](https://github.com/killallgit/killall-skills/issues/61)) ([4e2383c](https://github.com/killallgit/killall-skills/commit/4e2383c24e556ee47515f8fc0adfb37353e03c3f))
+
 ## [9.0.1](https://github.com/killallgit/killall-skills/compare/v9.0.0...v9.0.1) (2026-12-10)
 
 ### Bug Fixes
