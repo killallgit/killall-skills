@@ -407,12 +407,19 @@ discovered in this session that could have been optimized? Did we struggle on
 a command or do something multiple times that should have been a script,
 skill, or command?"
 
-Give a concise summary of concrete findings: the friction or repeated work,
-and the reusable script, skill, command, or existing tool that could reduce it.
-Keep it to at most three bullets. If nothing stands out, say "No clear
-optimization opportunities found in this session." Do not invent findings or
-claim to have reviewed unavailable session history.
+Report only new, actionable findings: the friction or repeated work, and the
+reusable script, skill, command, or existing tool that could reduce it. Keep it
+to at most three bullets. Check the available conversation before proposing
+anything: do not repeat opportunities already discussed, reviewed, accepted,
+declined, addressed, or currently being worked on. Another finishing pass in
+the same session does not make an old opportunity new. Revisit one only when
+materially new evidence changes the proposal; explain what changed. Do not
+invent findings or claim to have reviewed unavailable session history.
 
-End by asking: "Would you like a further review of these optimization
-opportunities?" Report only; do not start a deeper investigation or create or
-change scripts, skills, or commands without the user's approval.
+Ask "Would you like a further review of these optimization opportunities?"
+only when reporting at least one new opportunity that still needs the user's
+approval for further investigation. If there are none, omit the question and
+the retrospective output, or give one brief "No new optimization opportunities
+found." Do not ask again about the review or improvement just completed.
+Report only; do not start a deeper investigation or create or change scripts,
+skills, or commands without the user's approval.
