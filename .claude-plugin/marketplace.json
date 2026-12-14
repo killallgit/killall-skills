@@ -17,7 +17,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.0.2"
+      "version": "9.1.0"
     },
     {
       "name": "catch-up",
@@ -29,7 +29,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.0.2"
+      "version": "9.1.0"
     },
     {
       "name": "clean-tree",
@@ -41,7 +41,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.0.2"
+      "version": "9.1.0"
     },
     {
       "name": "git-janitor",
@@ -53,7 +53,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.0.2"
+      "version": "9.1.0"
     },
     {
       "name": "independent-review",
@@ -65,7 +65,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.0.2"
+      "version": "9.1.0"
     },
     {
       "name": "kustomize",
@@ -77,7 +77,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.0.2"
+      "version": "9.1.0"
     },
     {
       "name": "lets-finish",
@@ -89,7 +89,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.0.2"
+      "version": "9.1.0"
     },
     {
       "name": "wait-for-action",
@@ -101,13 +101,13 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.0.2"
+      "version": "9.1.0"
     },
     {
       "name": "self-improve",
       "source": "./plugins/self-improve",
       "description": "Run a smoke-test script after the agent finishes responding.",
-      "version": "9.0.2"
+      "version": "9.1.0"
     },
     {
       "name": "killall-skills",
@@ -126,7 +126,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.0.2"
+      "version": "9.1.0"
     }
   ]
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## [9.1.0](https://github.com/killallgit/killall-skills/compare/v9.0.2...v9.1.0) (2026-12-14)
+
+### Features
+
+* add self-improve completion plugin ([#62](https://github.com/killallgit/killall-skills/issues/62)) ([37804c2](https://github.com/killallgit/killall-skills/commit/37804c2fb90b0e466c4e10f5970d4b72dd4b9074))
+
 ## [9.0.2](https://github.com/killallgit/killall-skills/compare/v9.0.1...v9.0.2) (2026-12-10)
 
 ### Bug Fixes
