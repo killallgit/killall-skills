@@ -8,6 +8,13 @@
   },
   "homepage": "https://github.com/killallgit/killall-skills",
   "category": "workflow",
+  "plugins": [
+    {
+      "name": "self-improve",
+      "source": "./plugins/self-improve",
+      "description": "Run a smoke-test script after the agent finishes responding."
+    }
+  ],
   "bundle": {
     "name": "killall-skills",
     "description": "Helpful agent skills."

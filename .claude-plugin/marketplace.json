@@ -104,6 +104,12 @@
       "version": "9.0.2"
     },
     {
+      "name": "self-improve",
+      "source": "./plugins/self-improve",
+      "description": "Run a smoke-test script after the agent finishes responding.",
+      "version": "9.0.2"
+    },
+    {
       "name": "killall-skills",
       "source": "./",
       "description": "Helpful agent skills.",
