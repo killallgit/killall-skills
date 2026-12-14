@@ -92,12 +92,18 @@ def plugin_entries(config: dict, skills: tuple[Skill, ...]) -> list[dict]:
 
 
 def build_marketplace(config: dict, skills: tuple[Skill, ...]) -> dict:
+    entries = plugin_entries(config, skills)
+    # Non-skill plugins have their own roots and remain opt-in, outside the bundle.
+    extras = [
+        {**plugin, **({"version": config["version"]} if config.get("version") else {})}
+        for plugin in config.get("plugins", [])
+    ]
     return {
         "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
         "name": config["name"],
         "description": config["description"],
         "owner": config["owner"],
-        "plugins": plugin_entries(config, skills),
+        "plugins": [*entries[:-1], *extras, entries[-1]],
     }
 
 

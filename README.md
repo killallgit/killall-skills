@@ -1,7 +1,8 @@
 # killall-skills
 
-Workflow skills and an opt-in coding agent for Claude Code and Codex.
-These are the supported harnesses. Cursor and GitHub Copilot CLI catalogs are
+Workflow skills and an opt-in coding agent for Claude Code and Codex,
+plus an opt-in completion plugin for Claude Code, Codex, and Pi.
+Claude Code and Codex are the supported skill harnesses. Cursor and GitHub Copilot CLI catalogs are
 provided on a best-effort basis; their installation and runtime behavior are
 not covered by our harness checks.
 
@@ -52,6 +53,51 @@ npx skills add killallgit/killall-skills
 ```
 
 Claude Code runs a skill as `/name`; Codex runs it as `$name`.
+
+### Self-improve completion hook
+
+`self-improve` is a separate, opt-in plugin, not a skill or part of the
+`killall-skills` bundle. For now it only runs a shared shell script that prints:
+
+```text
+[IMPROVE]: hook ok
+```
+
+After adding the marketplace above, install it with:
+
+```text
+# Claude Code
+/plugin install self-improve@killallgit
+
+# Codex
+codex plugin add self-improve@killallgit
+```
+
+In Codex, use `/hooks` to review and trust the installed hook. Restart the
+session after installation. Both hosts use `Stop`: it runs after the agent
+finishes responding, not a guarantee that the overall task succeeded. Script
+stdout is captured by the host's hook system; it is not necessarily displayed
+as a chat message.
+
+Pi uses a TypeScript extension (requires `agent_settled`, tested with Pi 1.10.0):
+
+```sh
+pi install git:github.com/killallgit/killall-skills
+# Or from a local checkout:
+pi install ./plugins/self-improve
+```
+
+Choose one Pi installation source, then `/reload` or start a new session.
+The root Pi package exposes only this extension, not the skill bundle.
+It runs after automatic retries and queued follow-ups settle, skips aborted
+runs, and shows the script output as a UI notification (stderr in non-UI modes).
+It does not call a model, change files, or request another agent turn.
+The script requires `sh` on PATH.
+
+New non-skill plugins live under `plugins/<name>/` with their own manifests,
+hooks, scripts, and Pi entry points. Register Claude/Codex plugins in
+`scripts/marketplace.config.json` under `plugins`; declare Pi entry points in
+`package.json`. These are intentionally not added to best-effort host catalogs.
 
 ### Shared agent instructions
 
@@ -158,7 +204,8 @@ Codex policy field.
 
 The bundle is listed last so the skills CLI groups all skills under
 `Killall Skills` instead of repeating each skill name as a group heading.
-Marketplace hook generation is no longer supported; no current skill uses it.
+Skills do not register hooks. Standalone hook plugins own their hook files
+under `plugins/`; the generator only registers their marketplace entries.
 
 Run the default tests:
 
@@ -168,10 +215,12 @@ uv run --python 3.12 --with pytest --with pyyaml pytest
 
 `task test:install` runs the separate installation and release checks. Run
 `npm ci --ignore-scripts` first with Node 24.15+; the harness checks also need
-`claude` and `codex` on PATH. These checks validate Claude's marketplace,
-install the Codex bundle and a single plugin using temporary configuration and
-tracked distribution files only, and exercise release-it against disposable local
-Git repositories. They do not call models, use account credentials, publish to
+`claude`, `codex`, and `pi` on PATH. These checks validate Claude's marketplace,
+install the Codex bundle and a single skill, install `self-improve` for all three
+hosts using temporary configuration, exercise the Pi callback without a model,
+and exercise release-it against disposable local Git repositories. Claude/Codex
+installation tests export tracked distribution files only; stage new plugin files
+before running them locally. They do not call models, use account credentials, publish to
 GitHub/npm, or exercise skill workflows. CI runs both suites.
 
 ## Releases

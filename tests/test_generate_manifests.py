@@ -108,12 +108,24 @@ def test_repository_catalogs_publish_only_retained_skills():
         path = root / relative
         assert path.read_text() == files[path]
         plugins = json.loads(files[path])["plugins"]
-        assert [plugin["name"] for plugin in plugins] == [*expected, "killall-skills"]
+        extras = ["self-improve"] if relative.startswith(".claude-plugin") else []
+        assert [plugin["name"] for plugin in plugins] == [*expected, *extras, "killall-skills"]
         prefix = "./" if relative.startswith(".cursor-plugin") else "./skills/"
         assert plugins[-1]["skills"] == [f"{prefix}{name}" for name in expected]
     bundle = root / "skills/.cursor-plugin/plugin.json"
     assert bundle.read_text() == files[bundle]
     assert json.loads(files[bundle])["skills"] == [f"./{name}" for name in expected]
+
+
+def test_standalone_plugins_are_opt_in_and_only_in_claude_codex_catalog():
+    plugin = {"name": "self-improve", "source": "./plugins/self-improve",
+              "description": "Run a completion script."}
+    config = {**CONFIG, "version": "1.2.3", "plugins": [plugin]}
+    entries = build_marketplace(config, SKILLS)["plugins"]
+    assert entries[-2] == {**plugin, "version": "1.2.3"}
+    assert entries[-1]["skills"] == ["./skills/alpha", "./skills/beta"]
+    for build in (build_cursor_marketplace, build_copilot_marketplace):
+        assert "self-improve" not in [p["name"] for p in build(config, SKILLS)["plugins"]]
 
 
 def test_read_skills_sorts_by_name(tmp_path):
