@@ -316,7 +316,8 @@ Agents that process external content (web pages, user-submitted documents, email
 **Mitigations:**
 - Separate content processing from instruction processing: never concatenate external content directly into the system prompt
 - Use a "sanitizer" agent whose only job is to extract structured data from untrusted content before passing to downstream agents
-- Validate structured outputs with schema enforcement — injected instructions don't produce valid JSON
+- Validate structured outputs for format, not trust: injected instructions and unauthorized values can still produce schema-valid JSON
+- Treat extracted data as untrusted; enforce permitted actions, recipients, resource scope, and authorization in downstream code before executing tools
 - Flag and quarantine any agent output that contains instruction-like language (imperative verbs + tool names)
 
 ---

@@ -213,12 +213,12 @@ async def ingest(extraction: Extraction, source: dict, driver):
                 e.needs_review = CASE WHEN source_count < 2 THEN true ELSE false END
             """, source=source, entities=extraction.entities)
 
-        # Typed relationships — one edge per source so conflicts are detectable
+        # Typed relationships — one edge per source and claim; preserve distinct statements
         await tx.run("""
             UNWIND $rels AS r
             MATCH (a:Entity {entity_id: r.subject}), (b:Entity {entity_id: r.object})
-            MERGE (a)-[rel:RELATES {type: r.type, source_sha: r.source_sha}]->(b)
-              ON CREATE SET rel.confidence=r.confidence, rel.claim=r.claim, rel.created=date()
+            MERGE (a)-[rel:RELATES {type: r.type, source_sha: r.source_sha, claim: r.claim}]->(b)
+              ON CREATE SET rel.confidence=r.confidence, rel.created=date()
             """, rels=rels)
 
     async with driver.session() as session:

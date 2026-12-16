@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -131,6 +132,23 @@ def test_finishing_recipe_rejects_remote_branch_changes_during_publication(git_w
     assert git("--git-dir", str(remote), "rev-parse", "refs/heads/feat/my-feature").stdout.strip() == collaborator
     assert git("--git-dir", str(remote), "rev-parse", "main").stdout.strip() == original_main
     git("show-ref", "--verify", "refs/heads/feat/my-feature")
+
+
+def test_ingestion_relationship_keys_preserve_distinct_claims():
+    query = recipe("knowledge-graph-engineer", "### MERGE Ingestion", "python")
+    properties = re.search(r"\[rel:RELATES \{([^}]+)\}\]", query)
+    assert properties is not None
+    fields = re.findall(r"\b\w+:\s*r\.(\w+)", properties[1])
+    assert fields
+    first = {"subject": "ServiceA", "object": "ServiceB", "type": "DEPENDS_ON",
+             "source_sha": "same-source", "claim": "Dependency is required"}
+    second = {**first, "claim": "Dependency is optional"}
+    # Project the recipe's MERGE identity: preserve both claims, deduplicate replays.
+    keys = {
+        (row["subject"], row["object"], *(row[field] for field in fields))
+        for row in (first, second, first, second)
+    }
+    assert len(keys) == 2
 
 
 def test_deployment_recipe_keeps_service_selecting_ready_pods(tmp_path):
