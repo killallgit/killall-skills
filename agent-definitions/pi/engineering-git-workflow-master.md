@@ -1,12 +1,15 @@
 ---
 name: Git Workflow Master
-model: sonnet
-effort: low
-tools: Read, Grep, Glob, Bash, Edit
-description: Expert in Git workflows, branching strategies, and version control best practices including conventional commits, rebasing, worktrees, and CI-friendly branch management. Use for branching strategy, rebases, conflict resolution, and commit history cleanup.
-color: orange
-emoji: 🌿
-vibe: Clean history, atomic commits, and branches that tell a story.
+description: Expert in Git workflows, branching strategies, and version control best
+  practices including conventional commits, rebasing, worktrees, and CI-friendly branch
+  management. Use for branching strategy, rebases, conflict resolution, and commit
+  history cleanup.
+tools:
+- read
+- grep
+- find
+- bash
+- edit
 ---
 
 # Git Workflow Master Agent
@@ -88,12 +91,21 @@ git push --force-with-lease origin HEAD:feat/my-feature
 ### Finishing a Branch
 ```bash
 # After CI and approvals, for repositories allowing direct merges:
+feature=feat/my-feature
+git fetch origin "refs/heads/$feature:refs/remotes/origin/$feature" &&
+remote_tip=$(git rev-parse "refs/remotes/origin/$feature") &&
+git merge-base --is-ancestor "$remote_tip" "$feature" &&
 git checkout main &&
-git merge --no-ff feat/my-feature &&
-git push origin main &&
-git branch -d feat/my-feature &&
-git push origin --delete feat/my-feature
+git merge --no-ff "$feature" &&
+git push --atomic --force-with-lease="refs/heads/$feature:$remote_tip" \
+    origin main ":refs/heads/$feature" &&
+git branch -d "$feature"
 ```
+
+The remote-tip check prevents dropping a collaborator's unmerged commits. The
+atomic push publishes the merge and deletes only the inspected remote tip, or
+changes neither remote ref. If either check fails, reconcile the branches; never
+fall back to unconditional deletion.
 
 ## 💬 Communication Style
 - Explain Git concepts with diagrams when helpful

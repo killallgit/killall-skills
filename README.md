@@ -79,7 +79,9 @@ source. Removing repository files alone does not unload an active extension.
 
 ### Agents
 
-The 24 predefined engineering agents live in [agents/](agents/README.md).
+The 24 predefined engineering agents live in
+[agent-definitions/](agent-definitions/README.md), outside Claude's automatically
+loaded plugin-root `agents/` directory.
 From a local checkout, run:
 
 ```sh

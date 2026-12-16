@@ -76,8 +76,8 @@ sources=()
 targets=()
 add_agents() {
     local host=$1 directory=$2 extension=$3 source
-    local files=("$root/agents/$host/"*"$extension")
-    [[ -f "${files[0]}" ]] || fail "No agent definitions for $host in $root/agents"
+    local files=("$root/agent-definitions/$host/"*"$extension")
+    [[ -f "${files[0]}" ]] || fail "No agent definitions for $host in $root/agent-definitions"
     for source in "${files[@]}"; do
         sources+=("$source")
         targets+=("$directory/$(basename -- "$source")")

@@ -37,7 +37,7 @@ def install(workspace, *args, answer=""):
 
 
 def sources(host):
-    return sorted((ROOT / "agents" / host).glob(f"*{HOSTS[host][2]}"))
+    return sorted((ROOT / "agent-definitions" / host).glob(f"*{HOSTS[host][2]}"))
 
 
 def assert_links(directory, host):
@@ -148,10 +148,10 @@ def test_existing_directory_link_to_sources_does_not_replace_source_files(worksp
     (checkout / "scripts").mkdir(parents=True)
     script = checkout / "scripts/install-agents.sh"
     shutil.copy2(SCRIPT, script)
-    shutil.copytree(ROOT / "agents", checkout / "agents")
+    shutil.copytree(ROOT / "agent-definitions", checkout / "agent-definitions")
     config = home / ".claude"
     config.mkdir()
-    (config / "agents").symlink_to(checkout / "agents/claude", target_is_directory=True)
+    (config / "agents").symlink_to(checkout / "agent-definitions/claude", target_is_directory=True)
     result = subprocess.run(
         [str(script), "--scope", "global"], cwd=project,
         capture_output=True, text=True, env=os.environ.copy(),
@@ -159,7 +159,7 @@ def test_existing_directory_link_to_sources_does_not_replace_source_files(worksp
     assert result.returncode == 0, result.stderr
     assert (config / "agents").is_symlink()
     for source in sources("claude"):
-        definition = checkout / "agents/claude" / source.name
+        definition = checkout / "agent-definitions/claude" / source.name
         assert not definition.is_symlink()
         assert definition.read_bytes() == source.read_bytes()
 

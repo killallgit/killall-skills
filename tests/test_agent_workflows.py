@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def recipe(agent, section, language):
-    text = (ROOT / "agents/claude" / f"engineering-{agent}.md").read_text()
+    text = (ROOT / "agent-definitions/claude" / f"engineering-{agent}.md").read_text()
     return text.split(section, 1)[1].split(f"```{language}\n", 1)[1].split("```", 1)[0]
 
 
@@ -80,6 +81,56 @@ def test_finishing_recipe_preserves_feature_when_target_push_is_rejected(git_wor
     assert result.returncode != 0
     assert git("--git-dir", str(remote), "rev-parse", "refs/heads/feat/my-feature").stdout.strip() == feature
     assert git("rev-parse", "refs/heads/feat/my-feature").stdout.strip() == feature
+
+
+def test_finishing_recipe_preserves_remote_only_commits(git_workflow):
+    work, remote, env, git = git_workflow
+    git("switch", "-c", "collaborator", "feat/my-feature")
+    (work / "collaborator").write_text("unmerged remote work\n")
+    git("add", ".")
+    git("commit", "-m", "collaborator work")
+    collaborator = git("rev-parse", "HEAD").stdout.strip()
+    git("push", "origin", "HEAD:feat/my-feature")
+    git("switch", "feat/my-feature")
+    original_main = git("--git-dir", str(remote), "rev-parse", "main").stdout.strip()
+    result = run_finishing_recipe(work, env)
+    assert result.returncode != 0
+    assert git("--git-dir", str(remote), "rev-parse", "refs/heads/feat/my-feature").stdout.strip() == collaborator
+    assert git("--git-dir", str(remote), "rev-parse", "main").stdout.strip() == original_main
+    git("show-ref", "--verify", "refs/heads/feat/my-feature")
+
+
+def test_finishing_recipe_rejects_remote_branch_changes_during_publication(git_workflow, tmp_path):
+    work, remote, env, git = git_workflow
+    git("switch", "-c", "collaborator", "feat/my-feature")
+    (work / "collaborator").write_text("concurrent remote work\n")
+    git("add", ".")
+    git("commit", "-m", "collaborator work")
+    collaborator = git("rev-parse", "HEAD").stdout.strip()
+    # Put the object in the remote, but advance the feature ref only at publication.
+    git("push", "origin", "HEAD:collaborator")
+    git("switch", "feat/my-feature")
+    original_main = git("--git-dir", str(remote), "rev-parse", "main").stdout.strip()
+    real_git = shutil.which("git")
+    wrapper_dir = tmp_path / "bin"
+    wrapper_dir.mkdir()
+    wrapper = wrapper_dir / "git"
+    wrapper.write_text(
+        f"#!{sys.executable}\n"
+        "import os, subprocess, sys\n"
+        f"git = {real_git!r}\n"
+        "args = sys.argv[1:]\n"
+        "if args and args[0] == 'push' and 'main' in args:\n"
+        f"    subprocess.run([git, '--git-dir', {str(remote)!r}, 'update-ref',\n"
+        f"                    'refs/heads/feat/my-feature', {collaborator!r}], check=True)\n"
+        "os.execv(git, [git, *args])\n"
+    )
+    wrapper.chmod(0o755)
+    result = run_finishing_recipe(work, {**env, "PATH": f"{wrapper_dir}{os.pathsep}{env['PATH']}"})
+    assert result.returncode != 0
+    assert git("--git-dir", str(remote), "rev-parse", "refs/heads/feat/my-feature").stdout.strip() == collaborator
+    assert git("--git-dir", str(remote), "rev-parse", "main").stdout.strip() == original_main
+    git("show-ref", "--verify", "refs/heads/feat/my-feature")
 
 
 def test_deployment_recipe_keeps_service_selecting_ready_pods(tmp_path):

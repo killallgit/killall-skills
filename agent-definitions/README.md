@@ -1,6 +1,8 @@
 # Engineering agents
 
-These are the 24 engineering agents, tracked in each host's native format:
+These are the 24 engineering agents, tracked in each host's native format.
+They live outside the reserved plugin-root `agents/` directory so installing a
+skill does not automatically load these manual definitions:
 
 - `claude/*.md`: Claude Code instructions, model, effort, and tool settings.
 - `codex/*.toml`: Codex instructions, model, reasoning effort, and requested sandbox metadata.
