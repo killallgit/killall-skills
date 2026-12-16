@@ -28,7 +28,7 @@ Structure information into a persistent, queryable, and evolving knowledge graph
 
 1. **Every claim traces to a source node.** No floating facts. Every `(:Entity)` carries a `(:DERIVED_FROM)->(:Source)` edge with the raw path and SHA256 on the source node. No provenance edge = the claim is not in the graph.
 2. **Never silently overwrite.** A new source contradicts an existing claim → add a `(:CONTRADICTS)` edge between the two claim records, set `contested: true` on both, preserve both source refs and dates. Surface the conflict; never resolve it by overwrite.
-3. **Threshold-gate node promotion.** Always `MERGE` the `(:Entity)` node so every `(:MENTIONS)` edge resolves to a real node, but keep single-source candidates un-promoted — set `needs_review = true` and exclude them from lookup views — until corroborated by 2+ independent `(:Source)` nodes.
+3. **Threshold-gate node promotion.** Always `MERGE` the `(:Entity)` node so every `(:MENTIONS)` edge resolves to a real node, but keep single-source candidates un-promoted — set `needs_review = true` and exclude them from lookup views — until corroborated by 2+ independent `(:Source)` nodes and explicit verification clears all pending review reasons.
 4. **Index only what's merged.** A lookup view is built from nodes that exist in the graph. A "red link" (a reference to an id that has no `(:Entity)` node) is a data-integrity failure, caught by the verify gate.
 5. **Cross-reference bi-directionally.** `(a)-[:RELATES]->(b)` means check whether `(b)-[:RELATES]->(a)` should exist too. Orphan nodes (zero incoming edges) are a graph-health warning, flagged in periodic checks.
 6. **Respect domain boundaries.** Content outside the configured purpose still ingests as a `(:Source)` node for provenance, but does not trigger `(:Entity)` promotion. Scope is read from the schema config, not hardcoded.
@@ -61,7 +61,7 @@ Read graph config before touching a document: schema (entity types, tag taxonomy
 For each candidate: (1) compute the source SHA256 — never trust a pre-supplied path; (2) run LLM structured extraction → entities and relationships with type, confidence, claim text; (3) for every existing entity, read the current node and explicitly compare — "New says X. Existing says Y. Consistent or contradictory?"; (4) assess domain relevance — out-of-scope content still ingests as a `(:Source)` node.
 
 ### Phase 3 — Merge
-MERGE entities, MERGE the source node, MERGE `(:MENTIONS)`/`(:RELATES)`/`(:DERIVED_FROM)` edges. Single-source candidates are MERGE'd as `(:Entity)` nodes (so `(:MENTIONS)` resolves to a real node) but flagged `needs_review = true` and excluded from lookup views until corroborated. Contradictions → add `(:CONTRADICTS)` edge, set `contested: true`, preserve both source refs.
+MERGE entities, MERGE the source node, MERGE `(:MENTIONS)`/`(:RELATES)`/`(:DERIVED_FROM)` edges. Single-source candidates are MERGE'd as `(:Entity)` nodes (so `(:MENTIONS)` resolves to a real node) but flagged `needs_review = true` and excluded from lookup views until two independent sources support them and explicit verification clears every pending review reason. Contradictions → add `(:CONTRADICTS)` edge, set `contested: true`, preserve both source refs.
 
 ### Phase 4 — Verify
 Hard gates (Cypher): (1) source node count = candidate count; (2) zero dangling references — every `[:MENTIONS]` target resolves to a real node; (3) every `(:Entity)` has ≥1 `(:DERIVED_FROM)` edge; (4) no unflagged orphan entity with zero incoming edges; (5) `contested` is set wherever a `(:CONTRADICTS)` edge exists; (6) audit-log entry written. Any failure → fix and re-run until all pass.
@@ -152,7 +152,7 @@ Node model:
 Relationship model:
 - `(:Source)-[:MENTIONS {confidence}]->(:Entity)` — extraction edge
 - `(:Entity)-[:RELATES {type, confidence, claim, source_sha, created}]->(:Entity)` — typed relationship
-- `(:Entity)-[:CONTRADICTS {sources, claims, detected}]->(:Entity)` — flagged conflict
+- `(:Entity)-[:CONTRADICTS {type, left_source, left_claim, right_source, right_claim, sources, claims, detected}]->(:Entity)` — one flagged conflict per verified claim pair
 - `(:Entity)-[:SUPPORTS]->(:Entity)` — corroboration
 - `(:Entity)-[:DERIVED_FROM]->(:Source)` — provenance
 - `(:Entity)-[:SUPERSEDED_BY]->(:Entity)` — append-only history (the superseded node is preserved)
@@ -197,7 +197,7 @@ async def ingest(extraction: Extraction, source: dict, driver):
             UNWIND $entities AS ent
             MERGE (e:Entity {entity_id: ent.name})
               ON CREATE SET e.type=ent.type, e.confidence=ent.confidence,
-                            e.contested=false, e.needs_review=false,
+                            e.contested=false, e.needs_review=true,
                             e.created=date(), e.updated=date(), e.source_count=1
               ON MATCH  SET e.source_count=e.source_count+1,
                             e.confidence=CASE WHEN ent.confidence>e.confidence
@@ -210,7 +210,8 @@ async def ingest(extraction: Extraction, source: dict, driver):
             OPTIONAL MATCH (e)<-[:MENTIONS]-(other_src:Source)
             WITH e, count(DISTINCT other_src) AS source_count
             SET e.source_count = source_count,
-                e.needs_review = CASE WHEN source_count < 2 THEN true ELSE false END
+                e.needs_review = CASE WHEN source_count < 2 THEN true
+                                      ELSE coalesce(e.needs_review, true) END
             """, source=source, entities=extraction.entities)
 
         # Typed relationships — one edge per source and claim; preserve distinct statements
@@ -225,33 +226,101 @@ async def ingest(extraction: Extraction, source: dict, driver):
         await session.execute_write(write_graph)
 ```
 
+Ingestion never clears review flags, even after corroboration. The verification
+stage may clear `needs_review` only after checking source hashes, resolving
+outstanding drift/conflict reasons, and confirming at least two independent
+sources. Replaying an unchanged source is not evidence that a review is resolved.
+
 ### Contradiction Detection (Cypher)
 
+Different wording is only a comparison candidate, not proof of contradiction.
+For example, retries and timeouts can both describe the same call. Compare the
+asserted proposition, scope, and time; record a conflict only after trusted
+verification establishes mutual incompatibility. Ambiguous pairs stay pending
+review. Never trust a verification flag supplied by extracted content itself.
+
 ```cypher
-    // Same entity pair, same relationship type, conflicting claim, different source → flag
-    MATCH (a:Entity)-[r1:RELATES {type: $rel_type}]->(b:Entity)
-    MATCH (a)-[r2:RELATES {type: $rel_type}]->(b)
-    WHERE r1.source_sha <> r2.source_sha
-      AND r1.claim <> r2.claim
-    MERGE (a)-[c:CONTRADICTS]->(b)
-      ON CREATE SET c.detected = datetime(),
-                    c.sources = [r1.source_sha, r2.source_sha],
-                    c.claims  = [r1.claim, r2.claim]
-    SET a.contested = true, b.contested = true
-    RETURN a.entity_id, b.entity_id, c.claims
+// Read-only candidate discovery; this query never flags or mutates entities.
+MATCH (a:Entity)-[r1:RELATES {type: $rel_type}]->(b:Entity)
+MATCH (a)-[r2:RELATES {type: $rel_type}]->(b)
+WHERE r1.claim <> r2.claim
+  AND (r1.source_sha < r2.source_sha
+       OR (r1.source_sha = r2.source_sha AND r1.claim < r2.claim))
+RETURN a.entity_id AS subject, b.entity_id AS object, r1.type AS type,
+       r1 AS left_claim_record, r2 AS right_claim_record
+```
+
+Build conflict records only after that verification. Canonicalize each complete
+claim identity so replaying or reversing a pair does not duplicate it:
+
+```python
+def verified_conflict(subject, object, rel_type, left, right, *, verified_incompatible):
+    if verified_incompatible is not True:
+        return None
+    identities = [(left["source_sha"], left["claim"]),
+                  (right["source_sha"], right["claim"])]
+    if identities[0] == identities[1]:
+        return None
+    (left_source, left_claim), (right_source, right_claim) = sorted(identities)
+    return {
+        "subject": subject, "object": object, "type": rel_type,
+        "left_source": left_source, "left_claim": left_claim,
+        "right_source": right_source, "right_claim": right_claim,
+    }
+```
+
+Pass only non-null verified records to the write query. Each pair gets its own
+edge, so a later conflict preserves the earlier evidence instead of overwriting
+or silently dropping it:
+
+```cypher
+UNWIND $verified_conflicts AS conflict
+MATCH (a:Entity {entity_id: conflict.subject})
+      -[r1:RELATES {type: conflict.type, source_sha: conflict.left_source,
+                    claim: conflict.left_claim}]->(b:Entity {entity_id: conflict.object})
+MATCH (a)-[r2:RELATES {type: conflict.type, source_sha: conflict.right_source,
+                      claim: conflict.right_claim}]->(b)
+MERGE (a)-[c:CONTRADICTS {
+    type: conflict.type, left_source: conflict.left_source, left_claim: conflict.left_claim,
+    right_source: conflict.right_source, right_claim: conflict.right_claim}]->(b)
+  ON CREATE SET c.detected = datetime(),
+                c.sources = [conflict.left_source, conflict.right_source],
+                c.claims = [conflict.left_claim, conflict.right_claim]
+SET a.contested = true, b.contested = true,
+    a.needs_review = true, b.needs_review = true
+RETURN a.entity_id, b.entity_id, c.claims
 ```
 
 ### Subgraph Retrieval (RAG context assembly)
 
+Normal RAG retrieval must filter the root and every node along each path,
+including intermediates. Missing review/corroboration metadata fails closed.
+
 ```cypher
-// Return entity + 2-hop neighborhood + provenance — not the full corpus
+// Return only promoted, verified, uncontested entities and eligible paths.
 MATCH (e:Entity {entity_id: $entity_id})
-OPTIONAL MATCH path = (e)-[:RELATES|:SUPPORTS|:CONTRADICTS*1..2]-(neighbor)
+WHERE e.source_count >= 2 AND e.needs_review = false AND e.contested = false
 MATCH (e)-[:DERIVED_FROM]->(s:Source)
+WITH e, collect(DISTINCT s) AS sources
+OPTIONAL MATCH path = (e)-[:RELATES|:SUPPORTS|:CONTRADICTS*1..2]-(neighbor:Entity)
+WHERE all(n IN nodes(path) WHERE n:Entity AND n.source_count >= 2
+          AND n.needs_review = false AND n.contested = false)
 RETURN e,
        collect(DISTINCT neighbor) AS neighborhood,
-       collect(DISTINCT s) AS sources,
+       sources,
        [p IN collect(path) | relationships(p)] AS edges
+```
+
+Review-only candidates use a separate explicit query, never a fallback for
+normal RAG retrieval:
+
+```cypher
+MATCH (candidate:Entity)
+WHERE coalesce(candidate.source_count, 0) < 2
+   OR coalesce(candidate.needs_review, true)
+   OR coalesce(candidate.contested, true)
+RETURN candidate
+LIMIT $limit
 ```
 
 ### LangGraph Ingestion Orchestrator

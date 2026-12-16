@@ -98,6 +98,23 @@ async fn export_project(project_id: String, format: String, state: tauri::State<
 }
 ```
 
+Custom app commands are allowed to all windows by default; plugin permissions alone do not restrict them. Declare the command in the build manifest, then grant its permission only to the authorized window ([Tauri v2 capabilities](https://v2.tauri.app/security/capabilities/)).
+
+```rust
+// src-tauri/build.rs — opt custom commands into the capability ACL
+fn main() {
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .app_manifest(tauri_build::AppManifest::new().commands(&["export_project"])),
+    )
+    .unwrap();
+}
+```
+
+`AppManifest::commands` generates `allow-export-project` and
+`deny-export-project`; use the generated permission rather than defining a
+duplicate permission with the same identifier.
+
 ```json
 // src-tauri/capabilities/main.json — the frontend gets exactly this, nothing more
 {
@@ -105,6 +122,7 @@ async fn export_project(project_id: String, format: String, state: tauri::State<
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "allow-export-project",
     "dialog:allow-save",
     { "identifier": "fs:allow-write-file", "allow": [{ "path": "$APPDATA/exports/*" }] }
   ]
@@ -120,7 +138,9 @@ jobs:
     strategy:
       matrix: { os: [macos-14, windows-2022, ubuntu-22.04] }
     steps:
-      - run: npm run build && npm run package
+      - run: npm run build                        # macOS build emits unpackaged out/App.app, not a DMG
+      - run: npm run package
+        if: runner.os != 'macOS'
       - name: Sign (Windows)                       # EV/OV cert via cloud HSM — no cert files in CI
         if: runner.os == 'Windows'
         run: azuresigntool sign -kvu $VAULT_URI -kvc $CERT_NAME -tr http://timestamp.digicert.com out/*.exe
@@ -128,6 +148,9 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           codesign --deep --options runtime --entitlements entitlements.plist --sign "$IDENTITY" out/App.app
+          DMG_ROOT="$(mktemp -d)"
+          ditto out/App.app "$DMG_ROOT/App.app"
+          hdiutil create -volname App -srcfolder "$DMG_ROOT" -ov -format UDZO out/App.dmg
           xcrun notarytool submit out/App.dmg --keychain-profile ci --wait
           xcrun stapler staple out/App.dmg
   publish:

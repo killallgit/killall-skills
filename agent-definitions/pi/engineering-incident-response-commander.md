@@ -248,7 +248,12 @@ slis:
 
   correctness:
     description: "Proportion of requests returning correct results"
-    metric: "business_logic_errors_total / requests_total"
+    # Both counters cover the same requests; count errors at most once per request.
+    # Keep the error counter initialized to zero, even before the first error.
+    # Zero traffic yields no sample: correctness is undefined, not 100%.
+    metric: |
+      1 - sum(rate(business_logic_errors_total{service="checkout-api"}[30d]))
+      / (sum(rate(requests_total{service="checkout-api"}[30d])) > 0)
     good_event: "No business logic error"
 
 slos:
