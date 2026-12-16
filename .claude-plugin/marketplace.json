@@ -92,6 +92,18 @@
       "version": "9.1.0"
     },
     {
+      "name": "self-improve",
+      "source": "./",
+      "description": "Review this session for evidence-backed workflow improvements, only when the user explicitly requests self-improve. Identify preventable friction in skills, commands, repeated work, and user corrections; recommend changes without applying them.",
+      "strict": false,
+      "skills": [
+        "./skills/self-improve"
+      ],
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "9.1.0"
+    },
+    {
       "name": "wait-for-action",
       "source": "./",
       "description": "Wait for observable GitHub PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.",
@@ -101,12 +113,6 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "9.1.0"
-    },
-    {
-      "name": "self-improve",
-      "source": "./plugins/self-improve",
-      "description": "Run a smoke-test script after the agent finishes responding.",
       "version": "9.1.0"
     },
     {
@@ -122,6 +128,7 @@
         "./skills/independent-review",
         "./skills/kustomize",
         "./skills/lets-finish",
+        "./skills/self-improve",
         "./skills/wait-for-action"
       ],
       "category": "workflow",

@@ -30,7 +30,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Install supported harness CLIs
         run: |
-          npm install --prefix "$RUNNER_TEMP/harnesses" @anthropic-ai/claude-code@2.1.333 @openai/codex@0.170.0 @earendil-works/pi-coding-agent@1.10.0
+          npm install --prefix "$RUNNER_TEMP/harnesses" @anthropic-ai/claude-code@2.1.333 @openai/codex@0.170.0
           echo "$RUNNER_TEMP/harnesses/node_modules/.bin" >> "$GITHUB_PATH"
       - run: uv run --python 3.12 --with pytest --with pyyaml pytest -m integration tests/integration
 
@@ -59,7 +59,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Install supported harness CLIs
         run: |
-          npm install --prefix "$RUNNER_TEMP/harnesses" @anthropic-ai/claude-code@2.1.333 @openai/codex@0.170.0 @earendil-works/pi-coding-agent@1.10.0
+          npm install --prefix "$RUNNER_TEMP/harnesses" @anthropic-ai/claude-code@2.1.333 @openai/codex@0.170.0
           echo "$RUNNER_TEMP/harnesses/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Validate the current main revision before publishing
         run: |

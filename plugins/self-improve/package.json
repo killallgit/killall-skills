@@ -1,8 +1,0 @@
-{
-  "name": "killall-self-improve",
-  "private": true,
-  "type": "module",
-  "pi": {
-    "extensions": ["./extensions/index.ts"]
-  }
-}

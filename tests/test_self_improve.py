@@ -1,40 +1,37 @@
-"""Model-free smoke tests for the shared completion script and hook contract."""
+"""The manual review is a portable skill, never an automatic hook."""
 import json
-import os
 from pathlib import Path
-import shutil
-import subprocess
+
+import yaml
+
+from generate_manifests import parse_skill
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN = ROOT / "plugins/self-improve"
+SKILL = ROOT / "skills/self-improve"
 
 
-def test_hook_runs_packaged_script_from_unrelated_directory(tmp_path):
-    installed = tmp_path / "plugin with spaces"
-    shutil.copytree(PLUGIN, installed)
-    hooks = json.loads((installed / "hooks/hooks.json").read_text())["hooks"]
-    assert list(hooks) == ["Stop"]
-    command = hooks["Stop"][0]["hooks"][0]
-    assert command["type"] == "command"
-    result = subprocess.run(
-        ["sh", "-c", command["command"]],
-        input='{"hook_event_name":"Stop"}', capture_output=True, text=True,
-        cwd=tmp_path, env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(installed)},
-        check=True, timeout=10,
-    )
-    assert result.stdout == "[IMPROVE]: hook ok\n"
-    assert result.stderr == ""
-    for host in ("claude", "codex"):
-        manifest = json.loads((installed / f".{host}-plugin/plugin.json").read_text())
-        assert manifest["name"] == "self-improve"
-        assert "skills" not in manifest
+def test_self_improve_requires_explicit_invocation():
+    skill = parse_skill((SKILL / "SKILL.md").read_text())
+    assert skill.name == "self-improve"
+    assert skill.user_only
+    policy = yaml.safe_load((SKILL / "agents/openai.yaml").read_text())
+    assert policy["policy"]["allow_implicit_invocation"] is False
 
 
-def test_pi_packages_declare_only_self_improve_extension():
-    for root in (ROOT, PLUGIN):
-        manifest = json.loads((root / "package.json").read_text())
-        assert list(manifest["pi"]) == ["extensions"]
-        entries = manifest["pi"]["extensions"]
-        assert len(entries) == 1
-        assert (root / entries[0]).resolve() == PLUGIN / "extensions/index.ts"
+def test_self_improve_has_no_automatic_plugin_wiring():
+    assert not (ROOT / "plugins/self-improve").exists()
+    config = json.loads((ROOT / "scripts/marketplace.config.json").read_text())
+    assert all(plugin["name"] != "self-improve" for plugin in config.get("plugins", []))
+    package = json.loads((ROOT / "package.json").read_text())
+    assert not package.get("pi", {}).get("extensions")
+
+
+def test_self_improve_is_distributed_as_a_skill_not_a_hook():
+    for relative in (".claude-plugin/marketplace.json", ".github/plugin/marketplace.json"):
+        catalog = json.loads((ROOT / relative).read_text())
+        single = next(plugin for plugin in catalog["plugins"] if plugin["name"] == "self-improve")
+        bundle = next(plugin for plugin in catalog["plugins"] if plugin["name"] == "killall-skills")
+        assert single["skills"] == ["./skills/self-improve"]
+        assert "./skills/self-improve" in bundle["skills"]
+        assert "hooks" not in single

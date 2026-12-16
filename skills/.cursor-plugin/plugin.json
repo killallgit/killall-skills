@@ -9,6 +9,7 @@
     "./independent-review",
     "./kustomize",
     "./lets-finish",
+    "./self-improve",
     "./wait-for-action"
   ]
 }
