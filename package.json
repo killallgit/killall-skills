@@ -1,9 +1,6 @@
 {
   "name": "killall-skills-tooling",
   "private": true,
-  "pi": {
-    "extensions": ["./plugins/self-improve/extensions/index.ts"]
-  },
   "scripts": {
     "release": "release-it --ci --config .release-it.mjs"
   },

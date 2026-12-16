@@ -1,7 +1,7 @@
 # killall-skills
 
-Workflow skills and an opt-in coding agent for Claude Code and Codex,
-plus an opt-in completion plugin for Claude Code, Codex, and Pi.
+Workflow skills for coding agents, plus predefined agents for Claude Code,
+Codex, and Pi.
 Claude Code and Codex are the supported skill harnesses. Cursor and GitHub Copilot CLI catalogs are
 provided on a best-effort basis; their installation and runtime behavior are
 not covered by our harness checks.
@@ -52,119 +52,61 @@ Any host, skills only, through the skills CLI:
 npx skills add killallgit/killall-skills
 ```
 
-Claude Code runs a skill as `/name`; Codex runs it as `$name`.
+Claude Code runs a skill as `/name`; Codex runs it as `$name`; Pi uses
+`/skill:name` when the skill is installed in its skill directories.
 
-### Self-improve completion hook
+### Manual session review
 
-`self-improve` is a separate, opt-in plugin, not a skill or part of the
-`killall-skills` bundle. For now it only runs a shared shell script that prints:
+`self-improve` is a manual-only skill, included in the bundle or available
+individually. Run `/self-improve` in Claude Code, `$self-improve` in Codex, or
+`/skill:self-improve` in Pi. It reviews visible session activity for preventable
+friction in used skills, failed commands, repeated work, and user corrections.
 
-```text
-[IMPROVE]: hook ok
-```
+It recommends at most three evidence-backed improvements, ignoring expected
+failures and previously addressed findings. A `Reviewed through` receipt in the
+response is the next invocation's checkpoint. Missing history limits coverage;
+there is no persistent log, background capture, or automatic review. It does not
+apply recommendations or save memories.
 
-After adding the marketplace above, install it with:
+For local Pi testing, link `skills/self-improve` into
+`${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/skills/self-improve`, then `/reload`.
+This is a skill, not a Pi extension package.
 
-```text
-# Claude Code
-/plugin install self-improve@killallgit
+The experimental hook plugin has been removed. If you installed it, uninstall
+that version before installing the skill, then reload or restart the host.
+For Pi, use `pi list` and `pi remove <source>` with the diagnostic package's listed
+source. Removing repository files alone does not unload an active extension.
 
-# Codex
-codex plugin add self-improve@killallgit
-```
+### Agents
 
-In Codex, use `/hooks` to review and trust the installed hook. Restart the
-session after installation. Both hosts use `Stop`: it runs after the agent
-finishes responding, not a guarantee that the overall task succeeded. Script
-stdout is captured by the host's hook system; it is not necessarily displayed
-as a chat message.
-
-Pi uses a TypeScript extension (requires `agent_settled`, tested with Pi 1.10.0):
-
-```sh
-pi install git:github.com/killallgit/killall-skills
-# Or from a local checkout:
-pi install ./plugins/self-improve
-```
-
-Choose one Pi installation source, then `/reload` or start a new session.
-The root Pi package exposes only this extension, not the skill bundle.
-It runs after automatic retries and queued follow-ups settle, skips aborted
-runs, and shows the script output as a UI notification (stderr in non-UI modes).
-It does not call a model, change files, or request another agent turn.
-The script requires `sh` on PATH.
-
-New non-skill plugins live under `plugins/<name>/` with their own manifests,
-hooks, scripts, and Pi entry points. Register Claude/Codex plugins in
-`scripts/marketplace.config.json` under `plugins`; declare Pi entry points in
-`package.json`. These are intentionally not added to best-effort host catalogs.
-
-### Shared agent instructions
-
-Copy [templates/AGENTS.md](templates/AGENTS.md) directly, read it
-[raw](https://raw.githubusercontent.com/killallgit/killall-skills/main/templates/AGENTS.md),
-or run the installer from a local checkout:
+The 24 predefined engineering agents live in [agents/](agents/README.md).
+From a local checkout, run:
 
 ```sh
-./scripts/install-agents-md.sh                           # Global, both agents
-./scripts/install-agents-md.sh --agent codex             # Global, Codex only
-/path/to/killall-skills/scripts/install-agents-md.sh --scope project --agent all
+./scripts/install-agents.sh
 ```
 
-`--agent` accepts `claude`, `codex`, `all`, or `claude,codex`; `--scope` accepts
-`global` (default) or `project`. Global installation targets
-`${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md` and
-`${CODEX_HOME:-$HOME/.codex}/AGENTS.md`: unset or empty overrides use the default
-home directories. Project installation ignores these overrides and targets
-`CLAUDE.md` and `AGENTS.md` in the current directory.
+The script asks **“Install globally or for this project?”** and symlinks the
+Claude Code, Codex, and Pi definitions into their respective agent directories:
 
-The installer replaces only the block between `<!-- BEGIN KILLALL AGENTS.md -->`
-and `<!-- END KILLALL AGENTS.md -->`, appending it if absent. Keep local rules
-outside that block. Duplicate or unbalanced markers stop installation before
-any destinations are changed. Installation is explicit; plugin installation
-does not install these instructions.
+| Host | Global directory | Project directory |
+| --- | --- | --- |
+| Claude Code | `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents` | `.claude/agents` |
+| Codex | `${CODEX_HOME:-$HOME/.codex}/agents` | `.codex/agents` |
+| Pi | `${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/agents` | `.pi/agents` |
 
-### Project instruction setup
+Unset or empty overrides use the defaults. Project installation uses the current
+working directory and ignores global overrides. To install into another project,
+run `/path/to/killall-skills/scripts/install-agents.sh` from that directory.
+Use `--scope global` or `--scope project` to skip the question.
 
-The former `setup-agents-md` skill is now an on-demand script. From any Git
-checkout, run:
-
-```sh
-/path/to/killall-skills/scripts/setup-agents-md.sh --agent claude
-# Or: --agent codex
-```
-
-This starts the chosen coding CLI to reconcile root `AGENTS.md` and `CLAUDE.md`,
-refresh the canonical managed block, and establish the `@AGENTS.md` import without
-losing unique instructions. It uses the review workflow in
-[docs/setup-agents-md.md](docs/setup-agents-md.md), not blind template replacement.
-It requires an authenticated CLI and may incur model usage. Review its diff;
-changes remain uncommitted. The block installer above remains available when
-only a managed-block refresh is needed.
-
-### Coding agent
-
-Start a dedicated coding session from the checkout you want to change:
-
-```sh
-uv run --no-project --no-python-downloads --no-sync /path/to/killall-skills/scripts/coding-agent.py --agent claude 'Fix the failing pagination test'
-uv run --no-project --no-python-downloads --no-sync /path/to/killall-skills/scripts/coding-agent.py --agent codex 'Fix the failing pagination test'
-```
-
-The launcher reads [templates/AGENTS.md](templates/AGENTS.md) fresh every time,
-combines it with the thin [coding workflow](templates/coder.md), and supplies it
-to the chosen CLI. Claude receives appended system instructions; Codex receives
-the rules and task together in its initial prompt, without replacing developer
-instructions from its configuration. Both retain the host's normal project-rule
-loading. Missing or malformed canonical rules stop launch. Use `--print-context`
-to inspect the injected instructions without starting a model session.
-
-This is an explicit launcher, not another globally installed persona, skill, or
-plugin hook. It does not update installed global agents or guarantee compliance
-or persistence after context compaction; verify behavior through tests and
-independent review. It replaces the need for the `make-the-change-easy` and
-`parse-dont-validate` skills as separate catalog entries. Those detailed essays
-are not injected automatically; canonical policy stays in one template.
+Identical installed copies become symlinks; differing files or unrelated links
+stop installation before any agents are changed. Unrelated files are left alone.
+Keep this checkout in place: the links point here and edits take effect without
+reinstalling. Rerun after adding agents; restart the host session to reload them.
+Plugin installation does not install these agents or alter `AGENTS.md`/`CLAUDE.md`.
+Pi requires a subagent extension that reads these directories; project agents
+must be enabled with `agentScope: "project"` or `"both"`.
 
 ## Skills
 
@@ -178,14 +120,20 @@ are not injected automatically; canonical policy stays in one template.
 | `/independent-review` | user or model | Get the current branch reviewed by someone who did not write it. |
 | `/kustomize` | user or model | Kustomize conventions for writing or changing kustomization.yaml and the Kubernetes manifests in a kustomize layout, and the checks to run before applying them to a cluster. |
 | `/lets-finish` | user or model | Land finished work. |
+| `/self-improve` | user only | Review this session for evidence-backed workflow improvements, only when the user explicitly requests self-improve. |
 | `/wait-for-action` | user or model | Wait for observable GitHub PR activity to settle in one read-only call. |
 <!-- skills:end -->
 
 Each skill's `SKILL.md` documents how it works. `architectural-review` is retained
-for comparison with an alternative; the other seven are the core workflow set.
+for comparison with an alternative; `self-improve` is a manual session-review
+experiment alongside the seven core workflow skills.
 The unused `end-session`, `session-eject`, and `restate` skills have been removed.
 Users of individual removed plugins should uninstall them; updating the bundle
 loads the reduced set.
+
+Use `/git-janitor audit-only` to inspect without removing anything. If a command
+name collides with another plugin's, use the plugin-qualified form, e.g.
+`/killall-skills:git-janitor`.
 
 ## Development
 
@@ -204,8 +152,7 @@ Codex policy field.
 
 The bundle is listed last so the skills CLI groups all skills under
 `Killall Skills` instead of repeating each skill name as a group heading.
-Skills do not register hooks. Standalone hook plugins own their hook files
-under `plugins/`; the generator only registers their marketplace entries.
+Skills do not register hooks.
 
 Run the default tests:
 
@@ -215,13 +162,14 @@ uv run --python 3.12 --with pytest --with pyyaml pytest
 
 `task test:install` runs the separate installation and release checks. Run
 `npm ci --ignore-scripts` first with Node 24.15+; the harness checks also need
-`claude`, `codex`, and `pi` on PATH. These checks validate Claude's marketplace,
-install the Codex bundle and a single skill, install `self-improve` for all three
-hosts using temporary configuration, exercise the Pi callback without a model,
-and exercise release-it against disposable local Git repositories. Claude/Codex
-installation tests export tracked distribution files only; stage new plugin files
-before running them locally. They do not call models, use account credentials, publish to
-GitHub/npm, or exercise skill workflows. CI runs both suites.
+`claude` and `codex` on PATH. These checks validate Claude's marketplace,
+install the Codex bundle and individual skills, verify the manual `self-improve`
+skill installs without hooks, and exercise release-it against disposable local
+Git repositories. Installation tests use temporary configuration and export
+tracked distribution files only; stage new skill files before running them
+locally. They do not call models, use account credentials, publish to GitHub/npm,
+or evaluate skill behavior. Pi, Cursor, and Copilot runtime behavior is not
+covered. CI runs both suites.
 
 ## Releases
 
@@ -256,13 +204,3 @@ To retry against the latest `main`, use `task release` (requires authenticated
 If the tag was pushed but GitHub Release creation failed, repair that same tag
 with `gh release create vX.Y.Z --verify-tag --generate-notes --title vX.Y.Z`
 rather than bumping again. Normal releases need no manual version edit or command.
-
-## Agents
-
-Agent definitions and project setup live in [killall-agents](https://github.com/killallgit/killall-agents).
-For a git-janitor run in a separate context, mention
-`@agent-killall-agents:git-janitor` in Claude Code with the repository path.
-That needs the agents plugin.
-
-Add `audit-only` (`/git-janitor audit-only`) to inspect without removing anything.
-If a command name collides with another plugin's, use the plugin-qualified form, e.g. `/killall-skills:git-janitor`.

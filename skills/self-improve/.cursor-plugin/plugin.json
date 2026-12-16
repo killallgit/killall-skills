@@ -1,0 +1,4 @@
+{
+  "name": "self-improve",
+  "description": "Review this session for evidence-backed workflow improvements, only when the user explicitly requests self-improve. Identify preventable friction in skills, commands, repeated work, and user corrections; recommend changes without applying them."
+}
