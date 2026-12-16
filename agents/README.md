@@ -3,7 +3,7 @@
 These are the 24 engineering agents, tracked in each host's native format:
 
 - `claude/*.md`: Claude Code instructions, model, effort, and tool settings.
-- `codex/*.toml`: Codex instructions, model, reasoning effort, and sandbox settings.
+- `codex/*.toml`: Codex instructions, model, reasoning effort, and requested sandbox metadata.
 - `pi/*.md`: Pi subagent instructions and tool settings.
 
 Install with `../scripts/install-agents.sh` from this directory, or see the
@@ -14,8 +14,22 @@ separately. Host runtime behavior is not exercised by the installer tests.
 
 Edit the native definitions here, not the installed paths. Keep shared
 instructions in sync across the three hosts; retain host-specific metadata.
-Models and tool restrictions remain as defined in each file. Removing a definition
-does not remove installed links: delete the corresponding links manually.
+Removing a definition does not remove installed links: delete the corresponding
+links manually. Updated definitions that differ from an installed regular copy
+must be reconciled or moved aside before installation; the installer never
+silently overwrites them.
+
+## Permission boundaries
+
+An agent's read-only instructions are not a security boundary. Tool lists that
+include Bash can still run commands that write files.
+
+Codex 0.170.0, the version pinned in CI, does not apply `sandbox_mode` from agent
+role files: its [role overrides](https://github.com/openai/codex/blob/rust-v0.170.0/codex-rs/core/src/agent/role.rs)
+inherit the parent session's sandbox. The `read-only` metadata in these files
+expresses intent, not an enforced restriction in that version. Use an enforced
+read-only parent session or an external sandbox when writes must be prevented;
+verify effective permissions in the host you run.
 
 ## Roster
 

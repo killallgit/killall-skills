@@ -92,7 +92,7 @@ for index in "${!sources[@]}"; do
     source=${sources[$index]}
     target=${targets[$index]}
     if [[ -e "$target" || -L "$target" ]]; then
-        if [[ -L "$target" && "$target" -ef "$source" ]]; then
+        if [[ "$target" -ef "$source" ]]; then
             continue
         fi
         if [[ -f "$target" && ! -L "$target" ]] && cmp -s -- "$source" "$target"; then
@@ -105,7 +105,8 @@ done
 for index in "${!sources[@]}"; do
     source=${sources[$index]}
     target=${targets[$index]}
-    if [[ -L "$target" && "$target" -ef "$source" ]]; then
+    # A linked destination directory can expose the source file itself.
+    if [[ "$target" -ef "$source" ]]; then
         continue
     fi
     mkdir -p -- "$(dirname -- "$target")"

@@ -103,14 +103,12 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Blue-Green Deploy
+      - name: Rolling Deploy
         run: |
-          # Deploy to green environment
+          # Update the existing workload; keep its Service selector unchanged.
           kubectl set image deployment/app app=registry/app:${{ github.sha }}
-          # Health check
+          # Wait for the updated workload to become ready.
           kubectl rollout status deployment/app
-          # Switch traffic
-          kubectl patch svc app -p '{"spec":{"selector":{"version":"green"}}}'
 ```
 
 ### Infrastructure as Code Template

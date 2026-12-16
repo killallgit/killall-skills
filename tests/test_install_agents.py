@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tomllib
 
@@ -50,24 +51,28 @@ def assert_links(directory, host):
 
 def test_agent_definitions_are_valid_and_cover_the_same_roster():
     rosters = []
+    instructions = {}
     for host in HOSTS:
         files = sources(host)
         assert len(files) == 24
         rosters.append({path.stem for path in files})
         names = []
+        instructions[host] = {}
         for path in files:
             if host == "codex":
                 data = tomllib.loads(path.read_text())
-                assert data["developer_instructions"].strip()
+                body = data["developer_instructions"]
             else:
                 _, frontmatter, body = path.read_text().split("---", 2)
                 data = yaml.safe_load(frontmatter)
-                assert body.strip()
+            assert body.strip()
+            instructions[host][path.stem] = body.strip()
             assert data["name"]
             assert data["description"]
             names.append(data["name"])
         assert len(set(names)) == len(names)
     assert rosters[0] == rosters[1] == rosters[2]
+    assert instructions["claude"] == instructions["codex"] == instructions["pi"]
 
 
 def test_prompt_installs_globally(workspace):
@@ -135,6 +140,28 @@ def test_identical_copies_become_links_and_reinstall_preserves_other_files(works
         for host, (_, default, _) in HOSTS.items():
             assert_links(home / default / "agents", host)
             assert (home / default / "agents" / "unrelated.txt").read_text() == "Keep me\n"
+
+
+def test_existing_directory_link_to_sources_does_not_replace_source_files(workspace, tmp_path):
+    home, project = workspace
+    checkout = tmp_path / "checkout"
+    (checkout / "scripts").mkdir(parents=True)
+    script = checkout / "scripts/install-agents.sh"
+    shutil.copy2(SCRIPT, script)
+    shutil.copytree(ROOT / "agents", checkout / "agents")
+    config = home / ".claude"
+    config.mkdir()
+    (config / "agents").symlink_to(checkout / "agents/claude", target_is_directory=True)
+    result = subprocess.run(
+        [str(script), "--scope", "global"], cwd=project,
+        capture_output=True, text=True, env=os.environ.copy(),
+    )
+    assert result.returncode == 0, result.stderr
+    assert (config / "agents").is_symlink()
+    for source in sources("claude"):
+        definition = checkout / "agents/claude" / source.name
+        assert not definition.is_symlink()
+        assert definition.read_bytes() == source.read_bytes()
 
 
 @pytest.mark.parametrize("kind", ["file", "directory", "symlink", "broken-symlink"])
