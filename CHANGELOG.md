@@ -1,5 +1,53 @@
 # Changelog
 
+## [10.0.0](https://github.com/killallgit/killall-skills/compare/v9.1.0...v10.0.0) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+* remove install-agents-md.sh, setup-agents-md.sh,
+  coding-agent.py, their instruction templates, and the automatic
+  self-improve hook plugin. Use scripts/install-agents.sh for agents
+  and invoke the self-improve skill manually.
+
+  * fix: guard agent recipes and source aliases
+
+  Publish merged work before deleting branches and keep rolling deployments
+  on their existing service selectors. Document Codex sandbox inheritance
+  instead of implying role metadata enforces read-only access.
+
+  Skip destination files that already reference the source inode so existing
+  directory symlinks cannot turn definitions into self-referential links.
+  Cover failure paths with disposable Git repositories and a cluster stub.
+
+  * fix(agents): make project guidance optional
+
+  * fix: preserve remote work and isolate manual agents
+
+  Inspect the remote feature tip before merging, and publish the merge
+  and leased branch deletion as one atomic push. Preserve both branches
+  when remote-only commits or concurrent updates prevent safe cleanup.
+
+  Keep manual native definitions outside Claude's reserved agents directory.
+  Initialize the complete installed distribution without a model to verify
+  skill installation does not implicitly expose those definitions.
+
+  * docs(agents): retain upstream MIT notice
+
+  Credit Agency Agents and ship its copyright and permission notice
+  with the adapted engineering prompts.
+
+  * fix(agents): preserve claims and enforce trust boundaries
+
+  Do not treat schema-valid JSON as proof of trusted instructions or
+  authorized actions. Require downstream authorization checks instead.
+
+  Include claim text in relationship identity so distinct statements from
+  the same source are retained while repeated ingestion remains idempotent.
+
+### Features
+
+* replace legacy agent setup and review hooks ([#63](https://github.com/killallgit/killall-skills/issues/63)) ([a404c7c](https://github.com/killallgit/killall-skills/commit/a404c7c676a8675d161615f476569576ac72f2a8))
+
 ## [9.1.0](https://github.com/killallgit/killall-skills/compare/v9.0.2...v9.1.0) (2026-12-14)
 
 ### Features
