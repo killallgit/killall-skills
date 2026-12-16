@@ -21,6 +21,14 @@ links manually. Updated definitions that differ from an installed regular copy
 must be reconciled or moved aside before installation; the installer never
 silently overwrites them.
 
+## Attribution
+
+The engineering agent prompts are adapted from
+[Agency Agents](https://github.com/msitarzewski/agency-agents), under its
+[MIT license](LICENSE), copyright 2025 AgentLand Contributors. This repository
+adds host-specific metadata, installation support, and reviewed instruction
+changes. Keep the copyright and permission notice when redistributing the prompts.
+
 ## Permission boundaries
 
 An agent's read-only instructions are not a security boundary. Tool lists that

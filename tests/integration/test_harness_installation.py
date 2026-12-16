@@ -60,6 +60,7 @@ def test_claude_installs_manual_self_improve_skill(distribution, tmp_path):
     assert not (installed / "hooks/hooks.json").exists()
     assert not (installed / "plugins/self-improve").exists()
     assert (installed / "agent-definitions/claude/engineering-code-reviewer.md").is_file()
+    assert (installed / "agent-definitions/LICENSE").is_file()
     # Initialize the complete installed plugin without any prompt/model request.
     request = {"type": "control_request", "request_id": "init",
                "request": {"subtype": "initialize"}}
