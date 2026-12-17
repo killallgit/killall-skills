@@ -1,8 +1,10 @@
 """Exercise prompt-owned conflict logic and Cypher contracts, not a live database."""
 from pathlib import Path
 import re
+import tomllib
 
 import pytest
+import yaml
 
 
 AGENT = Path(__file__).resolve().parents[1] / "agent-definitions/claude/engineering-knowledge-graph-engineer.md"
@@ -84,3 +86,77 @@ def test_a_claim_cannot_contradict_itself(conflict_logic):
     claim = {"source_sha": "same-source", "claim": "Required"}
     assert verified_conflict("A", "B", "DEPENDS_ON", claim, claim,
                              verified_incompatible=True) is None
+
+
+@pytest.fixture(params=("claude", "pi", "codex"))
+def prompt(request):
+    path = AGENT.parents[1] / request.param / AGENT.name
+    if request.param == "codex":
+        return tomllib.loads(path.with_suffix(".toml").read_text())["developer_instructions"]
+    _, metadata, body = path.read_text().split("---\n", 2)
+    assert yaml.safe_load(metadata)["name"] == "Knowledge Graph Engineer"
+    return body.strip()
+
+
+def prompt_section(prompt, heading):
+    return re.split(r"\n#{2,3} ", prompt.split(heading, 1)[1], maxsplit=1)[0]
+
+
+def test_prompt_bodies_remain_mirrored(prompt):
+    assert prompt == AGENT.read_text().split("---\n", 2)[2].strip()
+
+
+def test_verifier_persists_eligibility_before_navigation(prompt):
+    phase = prompt_section(prompt, "### Phase 4 — Verify")
+    assert "verifier owns and persists" in phase
+    assert "SET e.needs_review = false" in phase
+    for gate in ("integrity gates pass", "source hashes match", "drift/conflict",
+                 "domain scope", "two independent sources", "e.contested = false"):
+        assert gate in phase
+    assert "Unverified or ineligible entities stay fail-closed" in phase
+    workflow = prompt_section(prompt, "### Ingest — Full Pipeline")
+    verify = next(line for line in workflow.splitlines() if "6. Verify" in line)
+    for gate in ("Verifier", "Phase 4", "integrity", "source-hash", "drift/conflict",
+                 "scope", ">=2 independent-source", "persist `needs_review = false`",
+                 "all others stay `needs_review = true`"):
+        assert gate in verify
+    assert "all-pass = done" not in prompt
+    for heading in ("### Phase 5 — Navigate", "### Ingest — Full Pipeline"):
+        assert "decisions are persisted" in prompt_section(prompt, heading)
+    assert "Phase 4 gates + persist eligibility before END" in prompt
+
+
+def test_impact_clear_sets_explicit_false_only_after_verification(prompt):
+    for heading in ("## 🌊 Impact Analysis", "### Change Impact — Full Pipeline"):
+        clear = next(line for line in prompt_section(prompt, heading).splitlines()
+                     if "Clear" in line)
+        for requirement in ("verifier", "Phase 4", "independent corroborating sources",
+                            "source-hash", "drift", "conflict", "integrity", "scope",
+                            "SET affected.needs_review = false", "eligible",
+                            "needs_review = true", "refresh navigation", "persisting"):
+            assert requirement.lower() in clear.lower()
+    # Whole-document guard: no prose, workflow, or code may remove the property.
+    assert not re.search(r"(?:remove|clear)\s+`needs_review`|REMOVE\s+\w+\.needs_review",
+                         prompt, re.I)
+    ingestion = prompt_section(prompt, "### MERGE Ingestion")
+    assert "must persist `needs_review = false`" in ingestion
+    assert "all\nPhase 4 integrity and scope checks pass" in ingestion
+
+
+def test_all_query_paths_keep_review_material_out_of_normal_answers(prompt):
+    query = prompt_section(prompt, "## 🔎 Query & Retrieval")
+    for predicate in ("source_count >= 2", "needs_review = false", "contested = false"):
+        assert predicate in query
+    assert "every entity and path node" in query
+    fallback = prompt_section(prompt, "### Fallback Strategy")
+    assert "List only eligible entity matches" in fallback
+    assert "Exclude from normal answers" in fallback
+    for text in (fallback, prompt_section(prompt, "### Query — Full Pipeline"),
+                 prompt.split("- **Vector index on source nodes**:", 1)[1].split("\n", 1)[0]):
+        assert "only eligible entities" in text
+        assert "explicitly requested review mode" in text
+        assert "unverified evidence" in text
+    # Scan the entire source, including advanced examples, for the old bypasses.
+    assert not re.search(r"(?:No match[^\n]*|fallback[^\n]*)→ scan", prompt, re.I)
+    assert "then promote hits into the graph on demand" not in prompt
+    assert "In explicitly requested review mode only:" in prompt
