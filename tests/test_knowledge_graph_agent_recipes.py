@@ -108,6 +108,23 @@ def test_prompt_bodies_remain_mirrored(prompt):
     assert prompt == AGENT.read_text().split("---\n", 2)[2].strip()
 
 
+def test_existing_graph_adoption_boundary_contract():
+    warning = section("### Applicability & Adoption Boundary")
+    for requirement in (
+        "prompt/reference recipes", "fresh graph", "do not upgrade an existing graph",
+        "No automatic migration or compatibility guarantee",
+        "project-specific audited reversible migration", "snapshot and rollback",
+        "Quarantine and reverify existing entities and claims under all new gates",
+        "old `needs_review = false` is not proof of new verification",
+        "legacy `CONTRADICTS` source/claim arrays lack canonical identity",
+        "trusted reconciliation of every legacy conflict", "preserving original evidence",
+        "canonical pair mapping", "semantic incompatibility adjudication, not wording-only flags",
+        "Do not leave an old unresolved edge alongside a resolved canonical duplicate",
+        "Keep the normal retrieval reader disabled until preservation and lifecycle checks pass",
+    ):
+        assert requirement in warning
+
+
 def test_new_evidence_is_quarantined_in_the_ingest_transaction_contract(prompt):
     # Static recipe contract only: no Neo4j execution or transaction simulation.
     ingestion = ast.parse(block(prompt_section(prompt, "### MERGE Ingestion"), "python"))

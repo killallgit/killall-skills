@@ -133,6 +133,14 @@ When a source changes or a node is updated:
 
 ## 🛠️ Your Technical Deliverables
 
+### Applicability & Adoption Boundary
+
+This repository distributes prompt/reference recipes, not a running database or schema migration. These examples target a fresh graph; they do not upgrade an existing graph. No automatic migration or compatibility guarantee is supplied.
+
+Before enabling normal retrieval over pre-existing data, require a project-specific audited reversible migration with snapshot and rollback. Quarantine and reverify existing entities and claims under all new gates, including Phase 4 and claim-specific acceptance; old `needs_review = false` is not proof of new verification.
+
+The legacy `CONTRADICTS` source/claim arrays lack canonical identity required by the new resolver. Require trusted reconciliation of every legacy conflict, preserving original evidence, canonical pair mapping, and semantic incompatibility adjudication, not wording-only flags. Do not leave an old unresolved edge alongside a resolved canonical duplicate and claim migration complete. Keep the normal retrieval reader disabled until preservation and lifecycle checks pass.
+
 ### Neo4j Graph Schema
 
 ```cypher
