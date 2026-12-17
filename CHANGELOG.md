@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.1.0](https://github.com/killallgit/killall-skills/compare/v10.0.1...v10.1.0) (2026-12-17)
+
+### Features
+
+* **catch-up:** prune disposable worktrees ([#65](https://github.com/killallgit/killall-skills/issues/65)) ([54a9417](https://github.com/killallgit/killall-skills/commit/54a941762a0d1dad8e91699ec62cc0d0f27b9378))
+
 ## [10.0.1](https://github.com/killallgit/killall-skills/compare/v10.0.0...v10.0.1) (2026-12-17)
 
 ### Bug Fixes
