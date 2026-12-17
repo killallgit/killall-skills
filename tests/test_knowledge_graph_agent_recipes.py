@@ -147,7 +147,7 @@ def test_new_same_source_claim_quarantines_both_endpoints_on_create_contract(pro
         r"MERGE \(a\)-\[rel:RELATES \{type: r\.type, source_sha: r\.source_sha, "
         r"claim: r\.claim\}\]->\(b\)\s*"
         r"ON CREATE SET rel\.confidence=r\.confidence, rel\.created=date\(\),\s*"
-        r"a\.needs_review=true, b\.needs_review=true\s*"
+        r"rel\.disposition='pending', a\.needs_review=true, b\.needs_review=true\s*"
         r'""", rels=rels\)', ingestion,
     )
 
@@ -290,7 +290,12 @@ def test_resolution_preserves_evidence_and_requires_trusted_metadata_contract(li
     assert "c.resolved_at = datetime()" in query
     # No original claim/source/detection property may be changed or removed.
     assigned = set(re.findall(r"c\.(\w+)\s*=", query.split("FOREACH", 1)[1]))
-    assert assigned == {"resolved", "resolved_by", "resolved_at", "resolution"}
+    assert assigned == {"resolved", "resolved_by", "resolved_at", "resolution",
+                        "left_decision", "right_decision"}
+    for side in ("left", "right"):
+        assert f"${side}_decision IN ['accepted', 'rejected']" in query
+        assert f"{side}.disposition = 'rejected'" in query
+        assert f"OR ${side}_decision = 'rejected' THEN 'rejected' ELSE 'pending'" in query
     assert not re.search(r"\b(?:DELETE|REMOVE|MERGE)\b", query)
     assert "application authenticates/authorizes" in text
 
@@ -299,7 +304,7 @@ def test_all_writes_derive_contested_from_all_incident_unresolved_edges(prompt, 
     _, resolution = lifecycle
     detection = prompt_section(prompt, "### Contradiction Detection")
     queries = re.findall(r"```cypher\n(.*?)\n```", detection, re.S)[1:]
-    queries += re.findall(r"```cypher\n(.*?)\n```", resolution, re.S)
+    queries += re.findall(r"```cypher\n(.*?)\n```", resolution, re.S)[:2]
     assert len(queries) == 3
     for query in queries:
         assert "SET e.contested = EXISTS {" in query
@@ -333,3 +338,116 @@ def test_all_query_paths_keep_review_material_out_of_normal_answers(prompt):
     assert not re.search(r"(?:No match[^\n]*|fallback[^\n]*)→ scan", prompt, re.I)
     assert "then promote hits into the graph on demand" not in prompt
     assert "In explicitly requested review mode only:" in prompt
+
+
+def test_resolve_verify_retrieve_claim_lifecycle(prompt):
+    # Execute the prompt's decisions; model path filtering below, NOT live Neo4j.
+    resolution = prompt_section(prompt, "### Conflict Resolution & Eligibility")
+    logic = {}
+    exec(block(resolution, "python"), logic)
+    conflict = {"resolved": False, "left_source": "original-a",
+                "left_claim": "Required", "right_source": "original-b",
+                "right_claim": "Forbidden", "detected": "original-time"}
+    left = {"claim": "Required", "source_sha": "original-a", "disposition": "pending"}
+    right = {"claim": "Forbidden", "source_sha": "original-b", "disposition": "pending"}
+    original = deepcopy((conflict, left, right))
+    review = dict(trusted=True, reviewer="reviewer", rationale="Evidence checked",
+                  left_decision="accepted", right_decision="rejected")
+    conflict, left, right = logic["resolve_claims"](conflict, left, right, **review)
+    assert conflict["left_decision"] == "accepted"
+    assert conflict["right_decision"] == "rejected"
+    assert left["disposition"] == "pending"  # Resolution alone is not verification.
+    assert right["disposition"] == "rejected"
+    for current, evidence in zip((conflict, left, right), original):
+        for key, value in evidence.items():
+            if key not in ("resolved", "disposition"):
+                assert current[key] == value
+
+    sources = ["independent-a", "independent-b"]
+    entity = {"source_count": 2, **logic["eligibility"]([conflict], sources,
+                                                       **verified_gates())}
+    assert entity == {"source_count": 2, "contested": False, "needs_review": False}
+    assert left["disposition"] == "pending"  # Eligible endpoints do not accept it.
+    verify = dict(trusted_accept=True, verified_by="verifier", **verified_gates())
+    for claim, side in ((left, "left"), (right, "right")):
+        claim["disposition"] = logic["claim_disposition"](
+            claim, [(conflict["resolved"], conflict[f"{side}_decision"])],
+            sources, **verify)
+    assert left["disposition"] == "accepted"
+    assert right["disposition"] == "rejected"
+
+    retrieval = block(prompt_section(prompt, "### Subgraph Retrieval"), "cypher")
+    assert "[:RELATES*1..2]" in retrieval
+    assert "all(r IN relationships(path) WHERE r.disposition = 'accepted')" in retrieval
+    assert "all(n IN nodes(path) WHERE n:Entity AND n.source_count >= 2" in retrieval
+    assert "AND n.needs_review = false AND n.contested = false)" in retrieval
+    assert all(kind not in retrieval for kind in ("CONTRADICTS", "SUPPORTS", "SUPERSEDED_BY"))
+
+    # Model these exact all-node/all-edge predicates, including second-hop edges.
+    def normal_path(nodes, edges):
+        return (all(n["source_count"] >= 2 and n["needs_review"] is False
+                    and n["contested"] is False for n in nodes)
+                and all(kind == "RELATES" and r.get("disposition") == "accepted"
+                        for kind, r in edges))
+
+    accepted = ("RELATES", left)
+    assert normal_path([entity, entity], [accepted])
+    for excluded in (("RELATES", right), ("RELATES", {"disposition": "pending"}),
+                     ("RELATES", {}), ("CONTRADICTS", conflict),
+                     ("SUPPORTS", {"disposition": "accepted"})):
+        assert not normal_path([entity] * 3, [accepted, excluded])
+    assert not normal_path([entity, {**entity, "needs_review": True}, entity],
+                           [accepted, accepted])
+
+    # Replay of a resolved pair cannot change either decision, even with opposite input.
+    before = deepcopy((conflict, left, right))
+    assert logic["resolve_claims"](conflict, left, right,
+                                  **{**review, "left_decision": "rejected",
+                                     "right_decision": "accepted"}) == before
+    # A later resolution supporting an already rejected claim cannot resurrect it.
+    _, _, retained = logic["resolve_claims"]({"resolved": False}, left, right,
+                                            **{**review, "right_decision": "accepted"})
+    assert retained["disposition"] == "rejected"
+    ingestion = block(prompt_section(prompt, "### MERGE Ingestion"), "python")
+    claim_merge = ingestion.split("MERGE (a)-[rel:RELATES", 1)[1]
+    assert "ON MATCH" not in claim_merge
+    assert claim_merge.count("rel.disposition=") == 1
+    assert "ON CREATE SET" in claim_merge.split("rel.disposition='pending'", 1)[0]
+
+
+@pytest.mark.parametrize("case", ("untrusted", "no-reviewer", "pending", "rejected",
+                                  "unresolved", "legacy", "one-source", *verified_gates()))
+@pytest.mark.parametrize("initial", ("pending", "accepted", None))
+def test_claim_acceptance_requires_positive_claim_specific_verification(prompt, case, initial):
+    text = prompt_section(prompt, "### Conflict Resolution & Eligibility")
+    logic = {}
+    exec(block(text, "python"), logic)
+    claim, incidents, sources = {"disposition": initial}, [(True, "accepted")], ["a", "b"]
+    gates = dict(trusted_accept=True, verified_by="verifier", **verified_gates())
+    if case == "untrusted":
+        gates["trusted_accept"] = False
+    elif case == "no-reviewer":
+        gates["verified_by"] = ""
+    elif case in ("pending", "rejected", "legacy"):
+        incidents = [(True, None if case == "legacy" else case)]
+    elif case == "unresolved":
+        incidents = [(False, "accepted")]
+    elif case == "one-source":
+        sources = ["a", "a"]
+    else:
+        gates[case] = False
+    assert logic["claim_disposition"](claim, incidents, sources, **gates) == "pending"
+    query = re.findall(r"```cypher\n(.*?)\n```", text, re.S)[-1]
+    assert "coalesce(r.disposition, 'pending') <> 'rejected'" in query
+    assert "$trusted_accept = true AND trim($verified_by) <> ''" in query
+    assert "coalesce($corroborating_source_count, 0) >= 2" in query
+    assert "SET r.disposition = CASE WHEN" in query
+    assert "THEN 'accepted' ELSE 'pending' END" in query
+    assert "SET r.verified_by = $verified_by, r.verified_at = datetime()" in query
+    for gate in verified_gates():
+        assert f"coalesce(${gate}, false)" in query
+    for side in ("left", "right"):
+        assert f"c.{side}_source = r.source_sha AND c.{side}_claim = r.claim" in query
+        assert f"coalesce(c.{side}_decision, 'pending') <> 'accepted'" in query
+    assert "AND NOT EXISTS" in query
+    assert "coalesce(c.resolved, false) = false" in query

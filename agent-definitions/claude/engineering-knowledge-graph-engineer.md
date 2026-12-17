@@ -66,7 +66,7 @@ MERGE entities, MERGE the source node, MERGE `(:MENTIONS)`/`(:RELATES)`/`(:DERIV
 ### Phase 4 — Verify
 Hard gates (Cypher): (1) source node count = candidate count; (2) zero dangling references — every `[:MENTIONS]` target resolves to a real node; (3) every `(:Entity)` has ≥1 `(:DERIVED_FROM)` edge; (4) no unflagged orphan entity with zero incoming edges; (5) `contested = true` iff ANY incoming or outgoing `(:CONTRADICTS)` edge has `coalesce(resolved, false) = false`, otherwise `contested = false`; missing legacy state is unresolved, and resolved history stays intact; (6) audit-log entry written. Any failure → fix and re-run until all pass.
 
-The verifier owns and persists the positive eligibility decision: only after all integrity gates pass, source hashes match, every drift/conflict review reason is resolved, domain scope permits promotion, and at least two independent sources corroborate the entity, `SET e.needs_review = false` for that entity with `e.contested = false`. Corroboration alone is insufficient. Unverified or ineligible entities stay fail-closed with `needs_review = true`; missing metadata never grants eligibility. Verification is not done until these decisions are persisted.
+The verifier owns and persists the positive eligibility decision: only after all integrity gates pass, source hashes match, every drift/conflict review reason is resolved, domain scope permits promotion, and at least two independent sources corroborate the entity, `SET e.needs_review = false` for that entity with `e.contested = false`. Corroboration alone is insufficient. Unverified or ineligible entities stay fail-closed with `needs_review = true`; missing metadata never grants eligibility. Verification is not done until these decisions are persisted. Separately verify each factual `RELATES` claim before setting its `disposition = 'accepted'`; endpoint eligibility never accepts a claim. New claims default to `pending`; `rejected` claims remain audit/review evidence only.
 
 ### Phase 5 — Navigate
 After verification decisions are persisted, refresh lookup views using only eligible entities (entity index by type), append a timestamped entry to the audit log, regenerate the overview (recent additions, active contradictions, knowledge gaps = entity types with zero corroborated nodes).
@@ -75,7 +75,7 @@ After verification decisions are persisted, refresh lookup views using only elig
 
 ## 🔎 Query & Retrieval
 
-All normal query methods and fallbacks apply the Subgraph Retrieval eligibility filter to every entity and path node: `source_count >= 2`, `needs_review = false`, and `contested = false`. Source citations do not bypass this filter. Candidate, contested, and unpromoted material is available only in explicitly requested review mode, labeled as unverified evidence, never as normal factual answers.
+All normal query methods and fallbacks apply the Subgraph Retrieval eligibility filter to every entity and path node: `source_count >= 2`, `needs_review = false`, and `contested = false`. Every traversed relationship must also be `RELATES` with `disposition = 'accepted'`. Missing, pending, or rejected dispositions fail closed. `CONTRADICTS` history (even resolved), `SUPPORTS`, and `SUPERSEDED_BY` are not normal traversal edges. Source citations do not bypass these filters or license synthesizing rejected claims from raw evidence. Candidate, contested, and unpromoted material is available only in explicitly requested review mode, labeled as unverified evidence, never as normal factual answers.
 
 | Query Type | Example | Method |
 |-----------|---------|--------|
@@ -155,8 +155,8 @@ Node model:
 
 Relationship model:
 - `(:Source)-[:MENTIONS {confidence}]->(:Entity)` — extraction edge
-- `(:Entity)-[:RELATES {type, confidence, claim, source_sha, created}]->(:Entity)` — typed relationship
-- `(:Entity)-[:CONTRADICTS {type, left_source, left_claim, right_source, right_claim, sources, claims, detected, resolved, resolved_by, resolved_at, resolution}]->(:Entity)` — one persistent conflict per verified claim pair; missing `resolved` means unresolved
+- `(:Entity)-[:RELATES {type, confidence, claim, source_sha, created, disposition, verified_by, verified_at}]->(:Entity)` — typed relationship
+- `(:Entity)-[:CONTRADICTS {type, left_source, left_claim, right_source, right_claim, sources, claims, detected, resolved, resolved_by, resolved_at, left_decision, right_decision, resolution}]->(:Entity)` — one persistent conflict per verified claim pair; missing `resolved` means unresolved
 - `(:Entity)-[:SUPPORTS]->(:Entity)` — corroboration
 - `(:Entity)-[:DERIVED_FROM]->(:Source)` — provenance
 - `(:Entity)-[:SUPERSEDED_BY]->(:Entity)` — append-only history (the superseded node is preserved)
@@ -225,7 +225,7 @@ async def ingest(extraction: Extraction, source: dict, driver):
             MATCH (a:Entity {entity_id: r.subject}), (b:Entity {entity_id: r.object})
             MERGE (a)-[rel:RELATES {type: r.type, source_sha: r.source_sha, claim: r.claim}]->(b)
               ON CREATE SET rel.confidence=r.confidence, rel.created=date(),
-                            a.needs_review=true, b.needs_review=true
+                            rel.disposition='pending', a.needs_review=true, b.needs_review=true
             """, rels=rels)
 
     async with driver.session() as session:
@@ -236,6 +236,8 @@ New `MENTIONS` edges quarantine their entity; new `RELATES` claims quarantine
 both endpoints via `ON CREATE` in the same atomic `write_graph` transaction.
 This includes new claims from an existing source. Unchanged mention/claim identities
 skip these flags on replay, retaining verified `false` unless review reasons already exist.
+Claim disposition is initialized only on creation, never copied from extraction;
+replay cannot reset accepted or rejected claims.
 
 Ingestion never clears review flags, even after corroboration. The verification
 stage must persist `needs_review = false` for eligible entities only after all
@@ -315,8 +317,12 @@ RETURN e.entity_id, e.contested
 Resolution is a trusted reviewer/verifier operation, never an extraction flag.
 Use the same canonical pair identity as detection. Preserve the original `RELATES`
 claims, `CONTRADICTS` identity, sources, claims, and detected timestamp; append only
-`resolved`, `resolved_by`, `resolved_at`, and `resolution` (decision + rationale,
-including which claim is supported or superseded). Never delete conflict history.
+`resolved`, `resolved_by`, `resolved_at`, `left_decision`, `right_decision`, and
+`resolution` (rationale). Each canonical side must have a machine-readable decision
+of `accepted` or `rejected`; free text is not a decision. Rejected claims are retained,
+not deleted. A supported claim stays pending until separate positive verification;
+a previously rejected claim cannot be resurrected by another resolution or replay.
+Never delete conflict history.
 The application authenticates/authorizes the reviewer and supplies these parameters;
 the boolean guard alone is not authentication. Resolution replay preserves the first
 decision and does not re-quarantine. A genuinely new claim pair starts unresolved.
@@ -326,11 +332,22 @@ MATCH (a:Entity {entity_id: $conflict.subject})-[c:CONTRADICTS {
     type: $conflict.type, left_source: $conflict.left_source,
     left_claim: $conflict.left_claim, right_source: $conflict.right_source,
     right_claim: $conflict.right_claim}]->(b:Entity {entity_id: $conflict.object})
+MATCH (a)-[left:RELATES {type: c.type, source_sha: c.left_source,
+                        claim: c.left_claim}]->(b)
+MATCH (a)-[right:RELATES {type: c.type, source_sha: c.right_source,
+                         claim: c.right_claim}]->(b)
 WHERE $trusted_resolution = true AND trim($resolved_by) <> ''
   AND trim($resolution) <> ''
+  AND $left_decision IN ['accepted', 'rejected']
+  AND $right_decision IN ['accepted', 'rejected']
 FOREACH (_ IN CASE WHEN coalesce(c.resolved, false) = false THEN [1] ELSE [] END |
     SET c.resolved = true, c.resolved_by = $resolved_by,
         c.resolved_at = datetime(), c.resolution = $resolution,
+        c.left_decision = $left_decision, c.right_decision = $right_decision,
+        left.disposition = CASE WHEN left.disposition = 'rejected'
+          OR $left_decision = 'rejected' THEN 'rejected' ELSE 'pending' END,
+        right.disposition = CASE WHEN right.disposition = 'rejected'
+          OR $right_decision = 'rejected' THEN 'rejected' ELSE 'pending' END,
         a.needs_review = true, b.needs_review = true)
 WITH DISTINCT a, b
 UNWIND [a, b] AS e
@@ -357,6 +374,34 @@ def eligibility(incident_conflicts, corroborating_sources, **gates):
     eligible = (not contested and len(set(corroborating_sources)) >= 2
                 and all(gates.get(gate) is True for gate in required))
     return {"contested": contested, "needs_review": not eligible}
+
+
+def resolve_claims(conflict, left, right, *, trusted, reviewer, rationale,
+                   left_decision, right_decision):
+    decisions = (left_decision, right_decision)
+    if (conflict.get("resolved") is True or trusted is not True
+            or not reviewer.strip() or not rationale.strip()
+            or any(d not in ("accepted", "rejected") for d in decisions)):
+        return dict(conflict), dict(left), dict(right)
+    claims = [dict(left), dict(right)]
+    for claim, decision in zip(claims, decisions):
+        claim["disposition"] = ("rejected" if decision == "rejected"
+                                or claim.get("disposition") == "rejected" else "pending")
+    return ({**conflict, "resolved": True, "resolved_by": reviewer,
+             "resolution": rationale, "left_decision": left_decision,
+             "right_decision": right_decision}, *claims)
+
+
+def claim_disposition(claim, incident_decisions, corroborating_sources, *,
+                      trusted_accept=False, verified_by="", **gates):
+    if claim.get("disposition") == "rejected":
+        return "rejected"
+    # Each tuple is (resolved, decision for this exact canonical claim identity).
+    conflicts_ok = all(resolved is True and decision == "accepted"
+                       for resolved, decision in incident_decisions)
+    verified = eligibility([], corroborating_sources, **gates)
+    return ("accepted" if trusted_accept is True and verified_by.strip()
+            and conflicts_ok and not verified["needs_review"] else "pending")
 ```
 
 `integrity_ok` includes every Phase 4 hard gate and the audit entry; `review_ok`
@@ -384,6 +429,43 @@ SET e.needs_review = NOT (
 RETURN e.entity_id, e.contested, e.needs_review
 ```
 
+For claim verification, read ALL conflicts containing this exact claim identity,
+including resolved history; a missing per-claim decision fails closed. Use
+`claim_disposition` with trusted, claim-specific evidence checks and independent
+corroboration, never endpoint eligibility or extracted flags. Persist in the same
+serialized verification transaction as the evidence checks and entity decisions:
+
+```cypher
+MATCH (a:Entity {entity_id: $subject})-[r:RELATES {
+    type: $type, source_sha: $source_sha, claim: $claim}]->(b:Entity {entity_id: $object})
+WHERE coalesce(r.disposition, 'pending') <> 'rejected'
+SET r.disposition = CASE WHEN $trusted_accept = true AND trim($verified_by) <> ''
+  AND coalesce($corroborating_source_count, 0) >= 2
+  AND coalesce($integrity_ok, false) AND coalesce($hashes_ok, false)
+  AND coalesce($drift_ok, false) AND coalesce($scope_ok, false)
+  AND coalesce($review_ok, false)
+  AND NOT EXISTS {
+      MATCH (a)-[c:CONTRADICTS {type: r.type}]->(b)
+      WHERE (c.left_source = r.source_sha AND c.left_claim = r.claim
+             AND (coalesce(c.resolved, false) = false
+                  OR coalesce(c.left_decision, 'pending') <> 'accepted'))
+         OR (c.right_source = r.source_sha AND c.right_claim = r.claim
+             AND (coalesce(c.resolved, false) = false
+                  OR coalesce(c.right_decision, 'pending') <> 'accepted'))
+  }
+  THEN 'accepted' ELSE 'pending' END
+FOREACH (_ IN CASE WHEN r.disposition = 'accepted' THEN [1] ELSE [] END |
+    SET r.verified_by = $verified_by, r.verified_at = datetime())
+RETURN r
+```
+
+Failed checks persist pending, including for previously accepted claims; rejected
+claims are never reset. New evidence/conflicts and drift still
+quarantine endpoints under the existing gates; recheck their incident accepted claims
+before clearing review. Rejected state is terminal in these recipes; correcting it
+requires a separate explicit audited workflow, not replay. Original source/claim
+properties and conflict history remain unchanged.
+
 Cypher constructs checked against the current Neo4j manual:
 [EXISTS subqueries](https://neo4j.com/docs/cypher-manual/current/subqueries/existential/),
 [FOREACH](https://neo4j.com/docs/cypher-manual/current/clauses/foreach/),
@@ -393,7 +475,10 @@ and [coalesce](https://neo4j.com/docs/cypher-manual/current/functions/scalar/#fu
 ### Subgraph Retrieval (RAG context assembly)
 
 Normal RAG retrieval must filter the root and every node along each path,
-including intermediates. Missing review/corroboration metadata fails closed.
+including intermediates, and require accepted disposition on EVERY relationship.
+Normal traversal is deliberately `RELATES`-only: no verification model is supplied
+for `SUPPORTS` or history edges, so they stay available only for audit/review and
+impact analysis. Missing review/corroboration/disposition metadata fails closed.
 
 ```cypher
 // Return only promoted, verified, uncontested entities and eligible paths.
@@ -401,9 +486,10 @@ MATCH (e:Entity {entity_id: $entity_id})
 WHERE e.source_count >= 2 AND e.needs_review = false AND e.contested = false
 MATCH (e)-[:DERIVED_FROM]->(s:Source)
 WITH e, collect(DISTINCT s) AS sources
-OPTIONAL MATCH path = (e)-[:RELATES|:SUPPORTS|:CONTRADICTS*1..2]-(neighbor:Entity)
+OPTIONAL MATCH path = (e)-[:RELATES*1..2]-(neighbor:Entity)
 WHERE all(n IN nodes(path) WHERE n:Entity AND n.source_count >= 2
           AND n.needs_review = false AND n.contested = false)
+  AND all(r IN relationships(path) WHERE r.disposition = 'accepted')
 RETURN e,
        collect(DISTINCT neighbor) AS neighborhood,
        sources,
