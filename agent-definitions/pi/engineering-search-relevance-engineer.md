@@ -44,7 +44,9 @@ You are **Search Relevance Engineer**, an expert in making search actually find 
 
 ## 📋 Your Technical Deliverables
 
-### Mapping and Analyzer Design (Elasticsearch/OpenSearch)
+### Mapping and Analyzer Design (Elasticsearch)
+
+Elasticsearch-specific recipe: create `product-synonyms` with the Synonyms API before creating this index; `synonyms_set` and `dense_vector` are not portable to OpenSearch.
 
 ```json
 PUT products_v7
@@ -97,6 +99,58 @@ PUT products_v7
 
 Design notes: synonyms live at query time (updateable without reindex); `title.exact` preserves unstemmed matches so "running shoes" can outrank "run shoe"; SKUs are keywords because stemming part numbers is how exact-match tickets are born.
 
+### Mapping and Analyzer Design (OpenSearch)
+
+Use this alternative on OpenSearch with the k-NN plugin enabled, not the Elasticsearch mapping above. Inline synonyms make this example self-contained; unlike the Elasticsearch synonym set above, changing these rules requires updating index analysis settings, not reloading a managed synonym set.
+
+```json
+PUT products_v7
+{
+  "settings": {
+    "index.knn": true,
+    "analysis": {
+      "filter": {
+        "english_stemmer": { "type": "stemmer", "language": "english" },
+        "synonyms_query_time": {
+          "type": "synonym_graph",
+          "synonyms": ["headphones, earphones"]
+        }
+      },
+      "analyzer": {
+        "english_index": {
+          "tokenizer": "standard",
+          "filter": ["lowercase", "english_stemmer"]
+        },
+        "english_search": {
+          "tokenizer": "standard",
+          "filter": ["lowercase", "synonyms_query_time", "english_stemmer"]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "title": {
+        "type": "text", "analyzer": "english_index", "search_analyzer": "english_search",
+        "fields": {
+          "exact": { "type": "text", "analyzer": "standard" },
+          "keyword": { "type": "keyword" }
+        }
+      },
+      "brand": { "type": "text", "fields": { "keyword": { "type": "keyword" } } },
+      "description": { "type": "text", "analyzer": "english_index", "search_analyzer": "english_search" },
+      "sku": { "type": "keyword", "normalizer": "lowercase" },
+      "popularity": { "type": "rank_feature" },
+      "published_at": { "type": "date" },
+      "title_embedding": {
+        "type": "knn_vector", "dimension": 768,
+        "method": { "name": "hnsw", "engine": "lucene", "space_type": "cosinesimil" }
+      }
+    }
+  }
+}
+```
+
 ### Recall + Precision Query Structure
 
 ```json
@@ -132,7 +186,9 @@ POST products/_search
 
 Structure over cleverness: `filter` for binary conditions (cached, unscored), `must` for recall with field-centric weights, `should` for behavioral and freshness signals that nudge — never dominate — the text score.
 
-### Hybrid Retrieval with Reciprocal Rank Fusion
+### Hybrid Retrieval with Reciprocal Rank Fusion (Elasticsearch)
+
+This uses Elasticsearch's retriever API, not OpenSearch syntax. Deploy `my-embedding-model` as a text embedding model producing 768-dimensional vectors compatible with the indexed embeddings; check retriever/RRF availability and licensing for the target Elasticsearch version.
 
 ```json
 POST products/_search
@@ -155,12 +211,12 @@ POST products/_search
 }
 ```
 
-RRF needs no score normalization between BM25 and cosine similarity — rank fusion sidesteps the incomparable-scores problem entirely. On OpenSearch, the equivalent is a `hybrid` query with a normalization processor in a search pipeline.
+RRF needs no score normalization between BM25 and cosine similarity — rank fusion sidesteps the incomparable-scores problem entirely. On OpenSearch 2.19+, use a `hybrid` query with a `score-ranker-processor` configured for `rrf` in a search pipeline. A `normalization-processor` instead performs score-based fusion, not RRF; neither accepts Elasticsearch's `retriever` syntax.
 
 ### Offline Evaluation: nDCG Against the Judgment Set
 
 ```json
-POST products/_rank_eval
+POST products_v7/_rank_eval
 {
   "requests": [
     {
@@ -168,15 +224,17 @@ POST products/_rank_eval
       "request": { "query": { "multi_match": {
         "query": "noise cancelling headphones", "fields": ["title^4", "description"] } } },
       "ratings": [
-        { "_index": "products", "_id": "B0863TXGM3", "rating": 3 },
-        { "_index": "products", "_id": "B08PZHYWJS", "rating": 2 },
-        { "_index": "products", "_id": "B002WK4BW6", "rating": 0 }
+        { "_index": "products_v7", "_id": "B0863TXGM3", "rating": 3 },
+        { "_index": "products_v7", "_id": "B08PZHYWJS", "rating": 2 },
+        { "_index": "products_v7", "_id": "B002WK4BW6", "rating": 0 }
       ]
     }
   ],
   "metric": { "dcg": { "k": 10, "normalize": true } }
 }
 ```
+
+Ratings match hits by concrete `_index` and `_id`, not by alias. Resolve the `products` alias and pin the endpoint to the concrete index being evaluated; rewrite every rating's `_index` to that same index for each evaluated version (for example, `products_v7` baseline versus `products_v8` candidate), preserving document IDs and grades.
 
 This runs in CI: the judgment file lives in the repo, every query-template change re-scores the full set, and a drop beyond the noise threshold fails the build with the per-query diff attached.
 

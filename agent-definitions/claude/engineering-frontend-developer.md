@@ -105,20 +105,25 @@ export const DataTable = memo<DataTableProps>(({ data, columns, onRowClick }) =>
           return (
             <div
               key={virtualItem.key}
-              className="flex items-center border-b hover:bg-gray-50 cursor-pointer"
+              className="flex items-center border-b hover:bg-gray-50"
               style={{
                 position: 'absolute', top: 0, left: 0, width: '100%',
                 height: virtualItem.size, transform: `translateY(${virtualItem.start}px)`,
               }}
-              onClick={() => handleRowClick(row)}
               role="row"
-              tabIndex={0}
             >
               {columns.map((column) => (
                 <div key={column.key} className="px-4 py-2 flex-1" role="cell">
                   {row[column.key]}
                 </div>
               ))}
+              {onRowClick && (
+                <div className="px-4 py-2" role="cell">
+                  <button type="button" onClick={() => handleRowClick(row)}>
+                    Open row
+                  </button>
+                </div>
+              )}
             </div>
           );
         })}
