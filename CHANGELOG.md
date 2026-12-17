@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.0.1](https://github.com/killallgit/killall-skills/compare/v10.0.0...v10.0.1) (2026-12-17)
+
+### Bug Fixes
+
+* **agents:** repair unsafe recipe examples ([#64](https://github.com/killallgit/killall-skills/issues/64)) ([f6506e2](https://github.com/killallgit/killall-skills/commit/f6506e2957571a68b80a9f312e785cdaeeab206a))
+
 ## [10.0.0](https://github.com/killallgit/killall-skills/compare/v9.1.0...v10.0.0) (2026-12-16)
 
 ### ⚠ BREAKING CHANGES
