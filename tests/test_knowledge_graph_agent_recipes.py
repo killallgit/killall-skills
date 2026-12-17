@@ -1,4 +1,5 @@
 """Exercise prompt-owned conflict logic and Cypher contracts, not a live database."""
+import ast
 from pathlib import Path
 import re
 import tomllib
@@ -104,6 +105,50 @@ def prompt_section(prompt, heading):
 
 def test_prompt_bodies_remain_mirrored(prompt):
     assert prompt == AGENT.read_text().split("---\n", 2)[2].strip()
+
+
+def test_new_evidence_is_quarantined_in_the_ingest_transaction_contract(prompt):
+    # Static recipe contract only: no Neo4j execution or transaction simulation.
+    ingestion = ast.parse(block(prompt_section(prompt, "### MERGE Ingestion"), "python"))
+    ingest = next(node for node in ingestion.body if isinstance(node, ast.AsyncFunctionDef))
+    write_graph = next(node for node in ingest.body if isinstance(node, ast.AsyncFunctionDef))
+    assert write_graph.name == "write_graph"
+    queries = [node.value.args[0].value for node in ast.walk(write_graph)
+               if isinstance(node, ast.Await) and isinstance(node.value, ast.Call)
+               and isinstance(node.value.func, ast.Attribute)
+               and node.value.func.attr == "run"]
+    assert len(queries) == 2
+    assert "MENTIONS" in queries[0] and "RELATES" in queries[1]
+    assert "await session.execute_write(write_graph)" in ast.unparse(ingest)
+
+
+def test_new_source_mention_quarantines_entity_on_create_contract(prompt):
+    ingestion = block(prompt_section(prompt, "### MERGE Ingestion"), "python")
+    # A new source gives a new mention identity; matching replay must not SET true.
+    assert "MERGE (src:Source {sha256: $source.sha256})" in ingestion
+    assert re.search(
+        r"MERGE \(src\)-\[:MENTIONS \{confidence: ent\.confidence\}\]->\(e\)\s*"
+        r"ON CREATE SET e\.needs_review\s*=\s*true\s*"
+        r"MERGE \(e\)-\[:DERIVED_FROM\]->\(src\)", ingestion,
+    )
+    # Existing false survives unchanged replay; existing true stays true.
+    assert re.search(
+        r"e\.needs_review\s*=\s*CASE WHEN source_count < 2 THEN true\s*"
+        r"ELSE coalesce\(e\.needs_review, true\) END", ingestion,
+    )
+
+
+def test_new_same_source_claim_quarantines_both_endpoints_on_create_contract(prompt):
+    ingestion = block(prompt_section(prompt, "### MERGE Ingestion"), "python")
+    # Claim is part of identity even for the same source/type/endpoints. Only
+    # creation flags endpoints; unchanged replay cannot re-quarantine either one.
+    assert re.search(
+        r"MERGE \(a\)-\[rel:RELATES \{type: r\.type, source_sha: r\.source_sha, "
+        r"claim: r\.claim\}\]->\(b\)\s*"
+        r"ON CREATE SET rel\.confidence=r\.confidence, rel\.created=date\(\),\s*"
+        r"a\.needs_review=true, b\.needs_review=true\s*"
+        r'""", rels=rels\)', ingestion,
+    )
 
 
 def test_verifier_persists_eligibility_before_navigation(prompt):

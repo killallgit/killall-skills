@@ -208,6 +208,7 @@ async def ingest(extraction: Extraction, source: dict, driver):
                                               THEN ent.confidence ELSE e.confidence END,
                             e.updated=date()
             MERGE (src)-[:MENTIONS {confidence: ent.confidence}]->(e)
+              ON CREATE SET e.needs_review=true
             MERGE (e)-[:DERIVED_FROM]->(src)
             // Single-source entities are flagged for review, not promoted as standalone
             WITH e, src
@@ -223,12 +224,18 @@ async def ingest(extraction: Extraction, source: dict, driver):
             UNWIND $rels AS r
             MATCH (a:Entity {entity_id: r.subject}), (b:Entity {entity_id: r.object})
             MERGE (a)-[rel:RELATES {type: r.type, source_sha: r.source_sha, claim: r.claim}]->(b)
-              ON CREATE SET rel.confidence=r.confidence, rel.created=date()
+              ON CREATE SET rel.confidence=r.confidence, rel.created=date(),
+                            a.needs_review=true, b.needs_review=true
             """, rels=rels)
 
     async with driver.session() as session:
         await session.execute_write(write_graph)
 ```
+
+New `MENTIONS` edges quarantine their entity; new `RELATES` claims quarantine
+both endpoints via `ON CREATE` in the same atomic `write_graph` transaction.
+This includes new claims from an existing source. Unchanged mention/claim identities
+skip these flags on replay, retaining verified `false` unless review reasons already exist.
 
 Ingestion never clears review flags, even after corroboration. The verification
 stage must persist `needs_review = false` for eligible entities only after all
