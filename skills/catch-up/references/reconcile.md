@@ -5,8 +5,9 @@ written, so the user resumes from a clean, true state. A **dangling** change is
 anything not yet on the default branch or an open PR: staged, unstaged, and
 untracked files (ignored files excluded), plus local commits the upstream lacks.
 
-Scope is this checkout and its branch. Other worktrees and stale branches belong
-to `git-janitor`.
+Reconciliation covers this checkout and its branch. Afterwards, follow
+[worktrees.md](worktrees.md) for basic linked-worktree pruning. Age-based deletion
+and repository-wide branch cleanup belong to `git-janitor`.
 
 ## 1. Fetch and resolve the default branch
 

@@ -1,13 +1,13 @@
 ---
 name: catch-up
-description: Rebuild a human's lost context on the work in flight after reconciling the current checkout's dangling changes — commit what belongs to an open PR, discard what already landed, sync the branch — then summarize the state of play, decisions, live PRs and tickets, and the single next step. Use when the user says "catch me up", "where were we", "what's the state of this", "get back on track", or invokes `/catch-up` after time away.
+description: Rebuild a human's lost context on the work in flight after reconciling the current checkout's dangling changes and pruning disposable linked worktrees — commit what belongs to an open PR, discard what already landed, sync the branch, keep active or uncertain work — then summarize the state of play, decisions, live PRs and tickets, and the single next step. Use when the user says "catch me up", "where were we", "what's the state of this", "get back on track", or invokes `/catch-up` after time away.
 ---
 
 # Catch Up
 
 Time has passed and the user has lost the thread — an interrupted session, a
-weekend, a compaction. Reconcile the dangling work, then rebuild the context
-for them.
+weekend, a compaction. Reconcile the dangling work, prune disposable linked
+worktrees, then rebuild the context for them.
 
 They are asking precisely because re-reading the whole chain is expensive. Do
 that reading yourself and hand back the conclusion. A summary that requires
@@ -49,6 +49,14 @@ It commits and pushes changes that belong to an open PR, discards changes that
 already landed or are scratch, syncs the branch, and leaves everything else
 untouched. Then gather the working tree again, since reconcile changed it.
 
+## Prune worktrees
+
+Even when the current checkout is clean and synchronized, inspect linked
+worktrees using [references/worktrees.md](references/worktrees.md). Make the
+high-level keep/remove decisions yourself: remove landed or clearly disposable
+work, keep active or uncertain work, and report why. This is basic worktree
+housekeeping, not `git-janitor`'s age-based or repository-wide branch cleanup.
+
 ## Write
 
 The user reads this at a **glance**: eyes jump from heading to heading, take the
@@ -70,10 +78,11 @@ what landed or shipped.
 
 ### Reconciled
 
-Only when reconcile acted or left changes unclaimed. The bold line counts what
-happened (committed, discarded, left). One bullet per change group: the paths,
-the action, the evidence. Unclaimed changes appear here too, so the user sees
-them before picking the next step.
+Only when reconcile acted, left changes unclaimed, or linked worktrees exist.
+The bold line counts what happened (committed, discarded, removed, kept). One
+bullet per change group or worktree: the paths, the action, the evidence. Group
+related kept worktrees by purpose to stay concise. Unclaimed changes and reasons
+for retaining worktrees appear here before the user picks the next step.
 
 ### Decisions
 
@@ -120,5 +129,5 @@ detail. When nothing rises to that level, drop the section.
   If you cannot check it, say so plainly rather than smoothing it over.
 - **Do not re-litigate.** Settled decisions are reported, not reopened, even
   where you would have chosen differently.
-- **Reconcile is the only work.** This skill ends at the summary. Wait for the
-  user to pick the next step, even when it is obvious.
+- **Reconcile and basic worktree pruning are the only work.** This skill ends
+  at the summary. Wait for the user to pick the next step, even when obvious.

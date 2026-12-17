@@ -116,7 +116,7 @@ must be enabled with `agentScope: "project"` or `"both"`.
 | Skill | Invoked by | What it does |
 | --- | --- | --- |
 | `/architectural-review` | user only | Review a codebase's architecture. |
-| `/catch-up` | user or model | Rebuild a human's lost context on the work in flight after reconciling the current checkout's dangling changes — commit what belongs to an open PR, discard what already landed, sync the branch — then summarize the state of play, decisions, live PRs and tickets, and the single next step. |
+| `/catch-up` | user or model | Rebuild a human's lost context on the work in flight after reconciling the current checkout's dangling changes and pruning disposable linked worktrees — commit what belongs to an open PR, discard what already landed, sync the branch, keep active or uncertain work — then summarize the state of play, decisions, live PRs and tickets, and the single next step. |
 | `/clean-tree` | user only | Bring the current checkout onto origin's latest default branch while preserving local work, then concisely summarize any leftovers. |
 | `/git-janitor` | user only | Clean up local Git, only when the user runs /git-janitor. |
 | `/independent-review` | user or model | Get the current branch reviewed by someone who did not write it. |
