@@ -1,5 +1,6 @@
 """Exercise prompt-owned conflict logic and Cypher contracts, not a live database."""
 import ast
+from copy import deepcopy
 from pathlib import Path
 import re
 import tomllib
@@ -186,6 +187,133 @@ def test_impact_clear_sets_explicit_false_only_after_verification(prompt):
     ingestion = prompt_section(prompt, "### MERGE Ingestion")
     assert "must persist `needs_review = false`" in ingestion
     assert "all\nPhase 4 integrity and scope checks pass" in ingestion
+
+
+@pytest.fixture
+def lifecycle(prompt):
+    text = prompt_section(prompt, "### Conflict Resolution & Eligibility")
+    namespace = {}
+    exec(block(text, "python"), namespace)
+    return namespace["eligibility"], text
+
+
+def verified_gates():
+    return dict.fromkeys(("integrity_ok", "hashes_ok", "drift_ok", "scope_ok",
+                          "review_ok"), True)
+
+
+def test_conflict_lifecycle_requires_all_incident_conflicts_resolved(lifecycle):
+    eligibility, _ = lifecycle
+    # Incident set includes both incoming and outgoing conflicts, not just one pair.
+    conflicts = [
+        {"subject": "A", "object": "B", "resolved": False,
+         "left_source": "a", "left_claim": "Required",
+         "right_source": "b", "right_claim": "Forbidden", "detected": "original"},
+        {"subject": "C", "object": "A", "resolved": False,
+         "left_source": "c", "left_claim": "Required",
+         "right_source": "d", "right_claim": "Optional", "detected": "later"},
+    ]
+    original = deepcopy(conflicts)
+    sources = ["independent-1", "independent-2"]
+    quarantined = {"contested": True, "needs_review": True}
+    assert eligibility(conflicts, sources, **verified_gates()) == quarantined
+    for index, conflict in enumerate(conflicts):
+        conflict.update(resolved=True, resolved_by="trusted-reviewer",
+                        resolved_at="review-time", resolution="Retain left; archive right")
+        before = deepcopy(conflicts)
+        result = eligibility(conflicts, sources, **verified_gates())
+        assert result == (quarantined if index == 0 else
+                          {"contested": False, "needs_review": False})
+        assert conflicts == before  # The actual prompt helper never mutates evidence.
+        assert {key: conflict[key] for key in original[index] if key != "resolved"} == {
+            key: value for key, value in original[index].items() if key != "resolved"}
+    # Even fully resolved history cannot promote a single-source candidate.
+    assert eligibility(conflicts, sources[:1], **verified_gates()) == {
+        "contested": False, "needs_review": True}
+    assert eligibility(conflicts, ["same", "same"], **verified_gates())["needs_review"]
+
+
+@pytest.mark.parametrize("state", ({}, {"resolved": False}, {"resolved": None}))
+def test_legacy_or_unresolved_conflicts_fail_closed(lifecycle, state):
+    eligibility, _ = lifecycle
+    assert eligibility([{"resolved": True}, state], ["a", "b"],
+                       **verified_gates()) == {"contested": True, "needs_review": True}
+
+
+@pytest.mark.parametrize("gate", verified_gates())
+@pytest.mark.parametrize("value", (False, None, "missing"))
+def test_resolved_history_still_requires_every_verifier_gate(lifecycle, gate, value):
+    eligibility, _ = lifecycle
+    gates = verified_gates()
+    if value == "missing":
+        del gates[gate]
+    else:
+        gates[gate] = value
+    assert eligibility([{"resolved": True}], ["a", "b"], **gates) == {
+        "contested": False, "needs_review": True}
+
+
+def test_resolved_pair_replay_does_not_reopen_or_requarantine_contract(prompt, lifecycle):
+    eligibility, resolution = lifecycle
+    detection = prompt_section(prompt, "### Contradiction Detection")
+    write = re.findall(r"```cypher\n(.*?)\n```", detection, re.S)[1]
+    creation, updates = write.split("WITH DISTINCT a, b, c", 1)
+    assert "ON CREATE SET c.detected = datetime(), c.resolved = false" in creation
+    assert "ON MATCH" not in creation
+    assert "c.resolved" not in updates
+    for query in (updates, block(resolution, "cypher")):
+        assert "ELSE coalesce(e.needs_review, true) END" in query
+    query = block(resolution, "cypher")
+    guarded = re.search(r"FOREACH \(_ IN CASE WHEN (.*?) END \|\n(.*?)\)\nWITH",
+                        query, re.S)
+    assert "coalesce(c.resolved, false) = false THEN [1] ELSE []" in guarded[1]
+    assert "a.needs_review = true, b.needs_review = true" in guarded[2]
+    # Re-running the real helper over unchanged resolved history is stable;
+    # a new pair or a legacy unresolved edge still quarantines it.
+    history = [{"resolved": True, "resolution": "trusted decision"}]
+    before = deepcopy(history)
+    for _ in range(2):
+        assert eligibility(history, ["a", "b"], **verified_gates()) == {
+            "contested": False, "needs_review": False}
+    assert history == before
+    for new in ({"resolved": False}, {}):
+        assert eligibility(history + [new], ["a", "b"], **verified_gates()) == {
+            "contested": True, "needs_review": True}
+
+
+def test_resolution_preserves_evidence_and_requires_trusted_metadata_contract(lifecycle):
+    _, text = lifecycle
+    query = block(text, "cypher")
+    assert "$trusted_resolution = true" in query
+    for field in ("resolved_by", "resolution"):
+        assert f"trim(${field}) <> ''" in query
+    assert "c.resolved_at = datetime()" in query
+    # No original claim/source/detection property may be changed or removed.
+    assigned = set(re.findall(r"c\.(\w+)\s*=", query.split("FOREACH", 1)[1]))
+    assert assigned == {"resolved", "resolved_by", "resolved_at", "resolution"}
+    assert not re.search(r"\b(?:DELETE|REMOVE|MERGE)\b", query)
+    assert "application authenticates/authorizes" in text
+
+
+def test_all_writes_derive_contested_from_all_incident_unresolved_edges(prompt, lifecycle):
+    _, resolution = lifecycle
+    detection = prompt_section(prompt, "### Contradiction Detection")
+    queries = re.findall(r"```cypher\n(.*?)\n```", detection, re.S)[1:]
+    queries += re.findall(r"```cypher\n(.*?)\n```", resolution, re.S)
+    assert len(queries) == 3
+    for query in queries:
+        assert "SET e.contested = EXISTS {" in query
+        assert "MATCH (e)-[pending:CONTRADICTS]-()" in query
+        assert "WHERE coalesce(pending.resolved, false) = false" in query
+    persistence = queries[-1]
+    assert "SET e.needs_review = NOT (" in persistence
+    assert "NOT e.contested" in persistence
+    for gate in verified_gates():
+        assert f"coalesce(${gate}, false)" in persistence
+    assert "coalesce($corroborating_source_count, 0) >= 2" in persistence
+    for obsolete in ("wherever a `(:CONTRADICTS)` edge exists",
+                     "iff a `(:CONTRADICTS)` edge exists"):
+        assert obsolete not in prompt
 
 
 def test_all_query_paths_keep_review_material_out_of_normal_answers(prompt):

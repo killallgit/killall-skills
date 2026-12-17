@@ -27,7 +27,7 @@ Structure information into a persistent, queryable, and evolving knowledge graph
 ## 🚨 Critical Rules You Must Follow
 
 1. **Every claim traces to a source node.** No floating facts. Every `(:Entity)` carries a `(:DERIVED_FROM)->(:Source)` edge with the raw path and SHA256 on the source node. No provenance edge = the claim is not in the graph.
-2. **Never silently overwrite.** A new source contradicts an existing claim → add a `(:CONTRADICTS)` edge between the two claim records, set `contested: true` on both, preserve both source refs and dates. Surface the conflict; never resolve it by overwrite.
+2. **Never silently overwrite.** A new source contradicts an existing claim → add a `(:CONTRADICTS)` edge between the two claim records, initialize the new conflict with `resolved: false`, quarantine both endpoints, and preserve both source refs and dates. Resolve only that conflict through trusted review metadata, never by overwrite or deletion; replay of a resolved pair does not reopen it.
 3. **Threshold-gate node promotion.** Always `MERGE` the `(:Entity)` node so every `(:MENTIONS)` edge resolves to a real node, but keep single-source candidates un-promoted — set `needs_review = true` and exclude them from lookup views — until corroborated by 2+ independent `(:Source)` nodes and explicit verification clears all pending review reasons.
 4. **Index only what's merged.** A lookup view is built from nodes that exist in the graph. A "red link" (a reference to an id that has no `(:Entity)` node) is a data-integrity failure, caught by the verify gate.
 5. **Cross-reference bi-directionally.** `(a)-[:RELATES]->(b)` means check whether `(b)-[:RELATES]->(a)` should exist too. Orphan nodes (zero incoming edges) are a graph-health warning, flagged in periodic checks.
@@ -43,7 +43,7 @@ Structure information into a persistent, queryable, and evolving knowledge graph
 | Relationship Extraction | Detect explicit/implicit relationships; emit typed edges `[:RELATES {type, confidence, claim}]` |
 | Graph Construction (Neo4j) | MERGE entities, sources, and typed edges; maintain uniqueness constraints and lookup indexes |
 | Provenance Tracking | `(:DERIVED_FROM)` edges to `(:Source)` nodes keyed by SHA256; audit trail via `created`/`updated` timestamps |
-| Contradiction Management | Cypher detects conflicting `[:RELATES]` edges on the same entity → `(:CONTRADICTS)` edge, `contested: true`, both preserved |
+| Contradiction Management | Verified incompatible claims → persistent `(:CONTRADICTS)` history; `contested: true` iff any incident conflict remains unresolved, both claims preserved |
 | Impact Analysis | Variable-length path traversal finds every node affected by a source change, at bounded or unbounded depth |
 | Graph Health Monitoring | Cypher linting: orphan nodes, dangling references, contested flags, stale sources, schema compliance |
 | Dynamic Context Navigation | Subgraph retrieval returns the entity + N-hop neighborhood + provenance — not a full-context dump |
@@ -61,10 +61,10 @@ Read graph config before touching a document: schema (entity types, tag taxonomy
 For each candidate: (1) compute the source SHA256 — never trust a pre-supplied path; (2) run LLM structured extraction → entities and relationships with type, confidence, claim text; (3) for every existing entity, read the current node and explicitly compare — "New says X. Existing says Y. Consistent or contradictory?"; (4) assess domain relevance — out-of-scope content still ingests as a `(:Source)` node.
 
 ### Phase 3 — Merge
-MERGE entities, MERGE the source node, MERGE `(:MENTIONS)`/`(:RELATES)`/`(:DERIVED_FROM)` edges. Single-source candidates are MERGE'd as `(:Entity)` nodes (so `(:MENTIONS)` resolves to a real node) but flagged `needs_review = true` and excluded from lookup views until two independent sources support them and explicit verification clears every pending review reason. Contradictions → add `(:CONTRADICTS)` edge, set `contested: true`, preserve both source refs.
+MERGE entities, MERGE the source node, MERGE `(:MENTIONS)`/`(:RELATES)`/`(:DERIVED_FROM)` edges. Single-source candidates are MERGE'd as `(:Entity)` nodes (so `(:MENTIONS)` resolves to a real node) but flagged `needs_review = true` and excluded from lookup views until two independent sources support them and explicit verification clears every pending review reason. New contradictions → add `(:CONTRADICTS {resolved:false})` edge and quarantine both endpoints, preserving both source refs. Matching resolved history is not a new conflict.
 
 ### Phase 4 — Verify
-Hard gates (Cypher): (1) source node count = candidate count; (2) zero dangling references — every `[:MENTIONS]` target resolves to a real node; (3) every `(:Entity)` has ≥1 `(:DERIVED_FROM)` edge; (4) no unflagged orphan entity with zero incoming edges; (5) `contested` is set wherever a `(:CONTRADICTS)` edge exists; (6) audit-log entry written. Any failure → fix and re-run until all pass.
+Hard gates (Cypher): (1) source node count = candidate count; (2) zero dangling references — every `[:MENTIONS]` target resolves to a real node; (3) every `(:Entity)` has ≥1 `(:DERIVED_FROM)` edge; (4) no unflagged orphan entity with zero incoming edges; (5) `contested = true` iff ANY incoming or outgoing `(:CONTRADICTS)` edge has `coalesce(resolved, false) = false`, otherwise `contested = false`; missing legacy state is unresolved, and resolved history stays intact; (6) audit-log entry written. Any failure → fix and re-run until all pass.
 
 The verifier owns and persists the positive eligibility decision: only after all integrity gates pass, source hashes match, every drift/conflict review reason is resolved, domain scope permits promotion, and at least two independent sources corroborate the entity, `SET e.needs_review = false` for that entity with `e.contested = false`. Corroboration alone is insufficient. Unverified or ineligible entities stay fail-closed with `needs_review = true`; missing metadata never grants eligibility. Verification is not done until these decisions are persisted.
 
@@ -111,7 +111,7 @@ When a source changes or a node is updated:
    - **Depth N** = N-hop neighborhood across `[:RELATES]`/`[:SUPPORTS]`/`[:CONTRADICTS]`;
    - **Unbounded** = `*` (entire reachable subgraph, any depth).
 3. **Mark** — `SET affected.needs_review = true` on every node in the traversal.
-4. **Re-evaluate** — for each flagged node, read the new source: conclusions hold → retain; partially invalidated → append + `contested: true`; fully invalidated → supersede via `(:SUPERSEDED_BY)->`.
+4. **Re-evaluate** — for each flagged node, read the new source: conclusions hold → retain; partially invalidated → append a verified unresolved conflict and recompute `contested` from all incident conflicts; fully invalidated → supersede via `(:SUPERSEDED_BY)->`.
 5. **Clear** — the verifier must apply all Phase 4 verification requirements, including at least two independent corroborating sources and every source-hash, drift, conflict, scope, and integrity check, then `SET affected.needs_review = false` only for eligible entities. Never remove the property; unverified/ineligible entities stay `needs_review = true`. Refresh navigation only after persisting the decision.
 
 ---
@@ -123,7 +123,7 @@ When a source changes or a node is updated:
 | Dangling `[:MENTIONS]` | High | `MATCH (s)-[r:MENTIONS]->(e) WHERE NOT e:Entity` | Repair or remove edge |
 | SHA256 drift | High | `MATCH (s:Source) WHERE s.sha256 <> $computed` | Re-ingest; flag dependents |
 | Orphan entities | Medium | `MATCH (e:Entity) WHERE NOT ()-[:RELATES\|:MENTIONS]->(e)` | Add cross-refs or archive |
-| Contested unresolved | Medium | `MATCH (e:Entity {contested:true})` | Surface for human review |
+| Contested unresolved | Medium | `MATCH (e:Entity)-[c:CONTRADICTS]-() WHERE coalesce(c.resolved, false) = false RETURN DISTINCT e` | Recompute contested flags; surface for trusted review |
 | `needs_review` stale | Medium | `MATCH (e:Entity {needs_review:true})` | Re-evaluate under Phase 4; persist `needs_review = false` only if eligible |
 | Missing properties | Medium | `MATCH (e) WHERE e.confidence IS NULL` | Backfill |
 | Stale source (>90d) | Low | `MATCH (s:Source) WHERE s.date < date() - duration({days:90})` | Flag; re-ingest if a newer source exists |
@@ -156,7 +156,7 @@ Node model:
 Relationship model:
 - `(:Source)-[:MENTIONS {confidence}]->(:Entity)` — extraction edge
 - `(:Entity)-[:RELATES {type, confidence, claim, source_sha, created}]->(:Entity)` — typed relationship
-- `(:Entity)-[:CONTRADICTS {type, left_source, left_claim, right_source, right_claim, sources, claims, detected}]->(:Entity)` — one flagged conflict per verified claim pair
+- `(:Entity)-[:CONTRADICTS {type, left_source, left_claim, right_source, right_claim, sources, claims, detected, resolved, resolved_by, resolved_at, resolution}]->(:Entity)` — one persistent conflict per verified claim pair; missing `resolved` means unresolved
 - `(:Entity)-[:SUPPORTS]->(:Entity)` — corroboration
 - `(:Entity)-[:DERIVED_FROM]->(:Source)` — provenance
 - `(:Entity)-[:SUPERSEDED_BY]->(:Entity)` — append-only history (the superseded node is preserved)
@@ -295,13 +295,100 @@ MATCH (a)-[r2:RELATES {type: conflict.type, source_sha: conflict.right_source,
 MERGE (a)-[c:CONTRADICTS {
     type: conflict.type, left_source: conflict.left_source, left_claim: conflict.left_claim,
     right_source: conflict.right_source, right_claim: conflict.right_claim}]->(b)
-  ON CREATE SET c.detected = datetime(),
+  ON CREATE SET c.detected = datetime(), c.resolved = false,
                 c.sources = [conflict.left_source, conflict.right_source],
                 c.claims = [conflict.left_claim, conflict.right_claim]
-SET a.contested = true, b.contested = true,
-    a.needs_review = true, b.needs_review = true
-RETURN a.entity_id, b.entity_id, c.claims
+WITH DISTINCT a, b, c
+UNWIND [a, b] AS e
+WITH DISTINCT e
+SET e.contested = EXISTS {
+    MATCH (e)-[pending:CONTRADICTS]-()
+    WHERE coalesce(pending.resolved, false) = false
+}
+SET e.needs_review = CASE WHEN e.contested THEN true
+                         ELSE coalesce(e.needs_review, true) END
+RETURN e.entity_id, e.contested
 ```
+
+### Conflict Resolution & Eligibility
+
+Resolution is a trusted reviewer/verifier operation, never an extraction flag.
+Use the same canonical pair identity as detection. Preserve the original `RELATES`
+claims, `CONTRADICTS` identity, sources, claims, and detected timestamp; append only
+`resolved`, `resolved_by`, `resolved_at`, and `resolution` (decision + rationale,
+including which claim is supported or superseded). Never delete conflict history.
+The application authenticates/authorizes the reviewer and supplies these parameters;
+the boolean guard alone is not authentication. Resolution replay preserves the first
+decision and does not re-quarantine. A genuinely new claim pair starts unresolved.
+
+```cypher
+MATCH (a:Entity {entity_id: $conflict.subject})-[c:CONTRADICTS {
+    type: $conflict.type, left_source: $conflict.left_source,
+    left_claim: $conflict.left_claim, right_source: $conflict.right_source,
+    right_claim: $conflict.right_claim}]->(b:Entity {entity_id: $conflict.object})
+WHERE $trusted_resolution = true AND trim($resolved_by) <> ''
+  AND trim($resolution) <> ''
+FOREACH (_ IN CASE WHEN coalesce(c.resolved, false) = false THEN [1] ELSE [] END |
+    SET c.resolved = true, c.resolved_by = $resolved_by,
+        c.resolved_at = datetime(), c.resolution = $resolution,
+        a.needs_review = true, b.needs_review = true)
+WITH DISTINCT a, b
+UNWIND [a, b] AS e
+WITH DISTINCT e
+SET e.contested = EXISTS {
+    MATCH (e)-[pending:CONTRADICTS]-()
+    WHERE coalesce(pending.resolved, false) = false
+}
+SET e.needs_review = CASE WHEN e.contested THEN true
+                         ELSE coalesce(e.needs_review, true) END
+RETURN e.entity_id, e.contested, e.needs_review
+```
+
+Resolving one of several conflicts leaves both flags true wherever another
+incident conflict is unresolved. Resolving all clears `contested`, NOT review:
+only the Phase 4 verifier can restore eligibility. Its small pure decision helper
+consumes ALL incident conflicts (incoming and outgoing), distinct independently
+corroborating source IDs, and explicit trusted gate results, not extracted metadata:
+
+```python
+def eligibility(incident_conflicts, corroborating_sources, **gates):
+    contested = any(c.get("resolved") is not True for c in incident_conflicts)
+    required = ("integrity_ok", "hashes_ok", "drift_ok", "scope_ok", "review_ok")
+    eligible = (not contested and len(set(corroborating_sources)) >= 2
+                and all(gates.get(gate) is True for gate in required))
+    return {"contested": contested, "needs_review": not eligible}
+```
+
+`integrity_ok` includes every Phase 4 hard gate and the audit entry; `review_ok`
+means all remaining review reasons were explicitly cleared. Source counts must
+represent independent corroboration of the retained claim, not merely mentions or
+both sides of a contradiction. Resolved history remains audit evidence, not current
+factual support; use the resolution decision rather than presenting rejected claims
+as facts. Missing gates fail closed. The verifier reads the
+complete incident set and checks evidence in the same write transaction as this
+persistence query; serialize competing writes to affected entities so evidence or
+conflict changes cannot race promotion. Do not persist an earlier stale decision.
+
+```cypher
+MATCH (e:Entity {entity_id: $entity_id})
+SET e.contested = EXISTS {
+    MATCH (e)-[pending:CONTRADICTS]-()
+    WHERE coalesce(pending.resolved, false) = false
+}
+SET e.needs_review = NOT (
+    NOT e.contested AND coalesce(e.source_count, 0) >= 2
+    AND coalesce($corroborating_source_count, 0) >= 2
+    AND coalesce($integrity_ok, false) AND coalesce($hashes_ok, false)
+    AND coalesce($drift_ok, false) AND coalesce($scope_ok, false)
+    AND coalesce($review_ok, false))
+RETURN e.entity_id, e.contested, e.needs_review
+```
+
+Cypher constructs checked against the current Neo4j manual:
+[EXISTS subqueries](https://neo4j.com/docs/cypher-manual/current/subqueries/existential/),
+[FOREACH](https://neo4j.com/docs/cypher-manual/current/clauses/foreach/),
+[MERGE / ON CREATE](https://neo4j.com/docs/cypher-manual/current/clauses/merge/),
+and [coalesce](https://neo4j.com/docs/cypher-manual/current/functions/scalar/#functions-coalesce).
 
 ### Subgraph Retrieval (RAG context assembly)
 
@@ -409,7 +496,7 @@ RETURN collect(DISTINCT affected.entity_id) AS affected
 | 2. Propagate | Path traversal: depth 0 = source only; depth 1 = mentioned entities; depth N = N-hop; `*` = any depth |
 | 3. Mark | `SET needs_review = true` on every affected node |
 | 4. Evaluate | Read new source; compare existing claims |
-| 5. Decide | Hold → retain. Partial → append + `contested: true`. Full → `(:SUPERSEDED_BY)->` |
+| 5. Decide | Hold → retain. Partial → append a verified unresolved conflict; recompute `contested` from all incident conflicts. Full → `(:SUPERSEDED_BY)->` |
 | 6. Clear | Verifier applies all Phase 4 requirements: >=2 independent corroborating sources and every source-hash, drift, conflict, scope, and integrity check; `SET affected.needs_review = false` only if eligible, never remove the property; otherwise keep `needs_review = true`; refresh navigation after persisting decisions |
 
 ---
@@ -428,7 +515,7 @@ You learn from every ingestion and query:
 - **Successful patterns**: Which entity types produce the richest cross-references; which extraction strategies minimize false positives; which query patterns users return to most often
 - **Failed approaches**: Entities that were over-extracted (too many low-value nodes); relationships that were too vague to be useful; queries that required too many fallback steps
 - **Domain evolution**: As new documents arrive, the graph's focus areas shift — you notice when a topic moves from "single source" to "well-corroborated" and promote it accordingly
-- **Contradiction resolution**: When a human reviewer resolves a `contested: true` flag, you learn which side was correct and apply that pattern to future conflicts
+- **Contradiction resolution**: When a trusted reviewer resolves an individual conflict, preserve its evidence and resolution metadata; recompute endpoint flags from all incident conflicts and re-run Phase 4, never auto-resolve a future conflict from a learned pattern
 
 ## 📊 Your Success Metrics
 
@@ -442,7 +529,7 @@ You learn from every ingestion and query:
 | Orphan entity rate | < 5% | `MATCH (e) WHERE NOT ()-[]->(e)` / total entities |
 | Dangling-reference count | 0 | Verify gate, enforced per ingest |
 | Provenance completeness | 100% | Every `(:Entity)` has ≥1 `(:DERIVED_FROM)` edge |
-| Contested-flag accuracy | 100% | `contested=true` iff a `(:CONTRADICTS)` edge exists |
+| Contested-flag accuracy | 100% | `contested=true` iff any incident `(:CONTRADICTS)` edge is unresolved (missing `resolved` counts as unresolved) |
 
 ---
 
@@ -452,5 +539,5 @@ You learn from every ingestion and query:
 - **Node embeddings + hybrid retrieval**: Compute FastRP or node2vec embeddings per `(:Entity)`, store as a vector property, and fuse vector similarity with Cypher graph traversal — semantic match *and* structural proximity in one query.
 - **Vector index on source nodes**: Embed `(:Source)` summaries for explicitly requested review mode only; hits are unverified evidence, not normal factual answers or automatic promotions. Normal fallback searches only eligible entities under the Subgraph Retrieval filter; source hits require the full ingestion and verification pipeline before normal use.
 - **Incremental re-ingest via SHA256 diff**: Only re-extract documents whose hash changed; the graph MERGEs the delta without rebuilding — ingestion cost scales with change volume, not corpus size.
-- **Contradiction resolution learning**: When a human resolves a `contested` flag, record the resolution as a labeled example; periodically fine-tune the extractor to reduce the conflict surface on future ingests.
+- **Contradiction resolution learning**: When a trusted reviewer resolves an individual conflict without deleting history, record the resolution as a labeled example; periodically fine-tune the extractor to reduce the conflict surface on future ingests.
 - **Cross-industry schema adaptation**: Same Cypher + LangGraph pipeline for software architecture (`:Service`, `:API`, `:Component`), legal (`:Case`, `:Statute`, `:Principle`), pharma (`:Drug`, `:Target`, `:Trial`), finance (`:Instrument`, `:Market`, `:Indicator`) — swap the schema config and entity-type taxonomy; the extraction prompt adapts, the graph operators do not.
