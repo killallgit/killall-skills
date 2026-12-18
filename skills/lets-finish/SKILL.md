@@ -136,7 +136,13 @@ diff and the commits:
   (`git rebase origin/<default>`), run the project's tests, and push with
   `git push --force-with-lease`. Never merge the default branch in, and never
   rebase a branch that is not yours. A rebase is a new head, so CI and the
-  review run on it.
+  review run on it. After resolving a conflict, run `git diff --check
+  origin/<default>...HEAD` and `git diff origin/<default>...HEAD | grep -nE
+  '^\+(<{7}|={7}|>{7}|\|{7})'` before the push, so both look at the lines
+  that go out, not the working tree or the whole tree (an unchanged `=======`
+  Markdown underline is not a conflict). A conflict style that adds a base
+  section (`|||||||`) leaves a marker line a quick delete of the other three
+  misses.
 - **Docs.** From the diff, list the names it adds, renames or removes:
   commands, flags, files, config fields, skill names. Search the repo's docs
   (README, `AGENTS.md`/`CLAUDE.md`, `docs/`, other skills' text) for statements
