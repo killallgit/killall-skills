@@ -79,15 +79,15 @@ landing first (such as publication or cleanup), record the authorized later
 step and keep them pending until verified there; they are not done or deferred.
 Missing authority or an absent plan for those outcomes also blocks merge.
 
-Check the repository's publishing behavior before any merge. If merging
-triggers an automatic release or deployment, state that boundary and apply
-step 6's explicit release-authorization rule **before merging**. Without that
-authority, stop and ask; a request to merge alone is not a request to publish.
-A `no release` or `stop before release` override therefore stops before an
-auto-publishing merge unless the user explicitly authorizes that publication.
-Compare the automatic version, release level, or deployment target with any
-requested one before merging. If they differ or compatibility is unknown,
-stop and ask; do not substitute automatic publication for the requested result.
+Check the repository's publishing behavior before any merge. A request to
+finish or merge authorizes the repository's normal automatic release or
+deployment; state that consequence and proceed without a separate approval.
+Step 6's explicit authorization rule applies to manually starting or retrying
+publication, not publication triggered by the requested merge. Honor an explicit
+`no release` or `stop before release` override by stopping before an
+auto-publishing merge. If the user requested a particular version, release
+level, or deployment target, compare it with the automatic result before
+merging; ask only when they differ or compatibility is unknown.
 
 ## PRs
 
@@ -338,10 +338,11 @@ explicit keyword:
 `[+] updated <id>: <title>` and the new state. A failed update is `[x]` for that
 ticket; carry on with the rest and list the failures at the end.
 
-## 6. releasing... (only when the user's words ask for it)
+## 6. releasing... (observe automatic publication; start manually only when requested)
 
-Starting a release publishes or deploys, so do so only when the user named it.
-Never infer authority from a merged PR. Do not start a new release or retry
+Manually start or retry a release or deployment only when the user named it.
+A requested merge authorizes its normal automatic publication, not a separate
+manual publication. Do not start a new release or retry
 when any PR failed or stopped before merging, so a release never publishes part
 of the requested work; steps 4, 5 and 7 still run for the PRs that merged.
 Always observe publication already triggered by an authorized merge, even if
