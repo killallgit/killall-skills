@@ -70,7 +70,7 @@
       "description": "Read and write Logseq graphs. Use when asked to find or read Logseq notes, add pages or outlines, or update blocks, tasks, tags, or properties.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.1.0"
+      "version": "10.1.1"
     },
     {
       "name": "self-improve",
