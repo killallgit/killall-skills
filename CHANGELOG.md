@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.2.0](https://github.com/killallgit/killall-skills/compare/v10.1.1...v10.2.0) (2026-12-18)
+
+### Features
+
+* add Logseq skill and streamline finishing ([#67](https://github.com/killallgit/killall-skills/issues/67)) ([59c2b39](https://github.com/killallgit/killall-skills/commit/59c2b39c6e1b5618506c8bdef1377931255de4a6))
+
 ## [10.1.1](https://github.com/killallgit/killall-skills/compare/v10.1.0...v10.1.1) (2026-12-18)
 
 ## [10.1.0](https://github.com/killallgit/killall-skills/compare/v10.0.1...v10.1.0) (2026-12-17)
