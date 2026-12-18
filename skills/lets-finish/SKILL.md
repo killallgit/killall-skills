@@ -22,8 +22,9 @@ Read the words after the command as plain-language overrides. Skip the step the
 user names (`don't review` skips step 2, `no tickets` skips steps 4 and 5 and
 the gate's ticket check, `don't clean up` skips step 7, `clean` explicitly
 requests step 7's default automatic cleanup) and stop after the step they name (`stop after CI`, `don't
-merge`). Run every other step, except release (step 6), which runs only when the
-user's words name it (`and release`, `and deploy`, `release minor`, `deploy to
+merge`). Run every other step. In step 6, always observe automatic publication
+triggered by the requested merge; manually start or retry publication only when
+the user's words name it (`and release`, `and deploy`, `release minor`, `deploy to
 staging`). An override covers step 0 too: `don't review` skips the review step 0
 would run, and `stop after CI` stops after step 0's CI wait. PR numbers pick the
 PRs. When an override is unclear, ask once.
@@ -85,7 +86,8 @@ deployment; state that consequence and proceed without a separate approval.
 Step 6's explicit authorization rule applies to manually starting or retrying
 publication, not publication triggered by the requested merge. Honor an explicit
 `no release` or `stop before release` override by stopping before an
-auto-publishing merge. If the user requested a particular version, release
+auto-publishing merge. Under either override, if publishing behavior cannot be
+determined, stop before merge. If the user requested a particular version, release
 level, or deployment target, compare it with the automatic result before
 merging; ask only when they differ or compatibility is unknown.
 
