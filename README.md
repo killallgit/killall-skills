@@ -122,13 +122,16 @@ must be enabled with `agentScope: "project"` or `"both"`.
 | `/independent-review` | user or model | Get the current branch reviewed by someone who did not write it. |
 | `/kustomize` | user or model | Kustomize conventions for writing or changing kustomization.yaml and the Kubernetes manifests in a kustomize layout, and the checks to run before applying them to a cluster. |
 | `/lets-finish` | user or model | Land finished work. |
+| `/logseq` | user or model | Read and write Logseq graphs. |
 | `/self-improve` | user only | Review this session for evidence-backed workflow improvements, only when the user explicitly requests self-improve. |
 | `/wait-for-action` | user or model | Wait for observable GitHub PR activity to settle in one read-only call. |
 <!-- skills:end -->
 
 Each skill's `SKILL.md` documents how it works. `architectural-review` is retained
 for comparison with an alternative; `self-improve` is a manual session-review
-experiment alongside the seven core workflow skills.
+experiment alongside the core workflow skills. `logseq` reads and writes Logseq
+database graphs through the installed Logseq CLI, preserving outline structure
+and verifying changes by reading them back.
 The unused `end-session`, `session-eject`, and `restate` skills have been removed.
 Users of individual removed plugins should uninstall them; updating the bundle
 loads the reduced set.

@@ -9,6 +9,7 @@
     "./independent-review",
     "./kustomize",
     "./lets-finish",
+    "./logseq",
     "./self-improve",
     "./wait-for-action"
   ]

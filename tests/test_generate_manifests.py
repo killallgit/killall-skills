@@ -96,7 +96,7 @@ def test_repository_catalogs_publish_only_retained_skills():
     root = Path(__file__).resolve().parents[1]
     expected = [
         "architectural-review", "catch-up", "clean-tree", "git-janitor",
-        "independent-review", "kustomize", "lets-finish", "self-improve", "wait-for-action",
+        "independent-review", "kustomize", "lets-finish", "logseq", "self-improve", "wait-for-action",
     ]
     assert [skill.name for skill in read_skills(root / "skills")] == expected
     files = generated_files(root)
