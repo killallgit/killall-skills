@@ -1,0 +1,4 @@
+{
+  "name": "logseq",
+  "description": "Read and write Logseq graphs. Use when asked to find or read Logseq notes, add pages or outlines, or update blocks, tasks, tags, or properties."
+}

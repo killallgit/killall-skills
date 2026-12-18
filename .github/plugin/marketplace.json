@@ -93,6 +93,18 @@
       "version": "10.1.1"
     },
     {
+      "name": "logseq",
+      "source": "./",
+      "description": "Read and write Logseq graphs. Use when asked to find or read Logseq notes, add pages or outlines, or update blocks, tasks, tags, or properties.",
+      "strict": false,
+      "skills": [
+        "./skills/logseq"
+      ],
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "10.1.0"
+    },
+    {
       "name": "self-improve",
       "source": "./",
       "description": "Review this session for evidence-backed workflow improvements, only when the user explicitly requests self-improve. Identify preventable friction in skills, commands, repeated work, and user corrections; recommend changes without applying them.",
@@ -129,6 +141,7 @@
         "./skills/independent-review",
         "./skills/kustomize",
         "./skills/lets-finish",
+        "./skills/logseq",
         "./skills/self-improve",
         "./skills/wait-for-action"
       ],
