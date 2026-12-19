@@ -12,6 +12,10 @@ Resolve the running checkout with `git rev-parse --show-toplevel` and record
 running checkout, the main worktree, any worktree on the default branch, and
 locked worktrees. Keep local branches; branch cleanup belongs to `git-janitor`.
 
+Worktrees belong at `.claude/worktrees/<branch-slug>` under the main checkout.
+Report any linked worktree elsewhere in the **Reconciled** section, and when
+it is kept, say where it would move with `git worktree move`.
+
 Use the freshly fetched `origin/<default>` from reconciliation. If that step
 was skipped, fetch and resolve the default as described in
 [reconcile.md](reconcile.md) before judging whether work landed. If the fetch
@@ -63,6 +67,20 @@ worktree. On failure, keep it and report the blocker.
 Run `git worktree prune --dry-run -v`. Prune stale metadata only when every
 entry it would remove is confirmed abandoned; preserve locked or temporarily
 unavailable worktrees. Otherwise skip pruning and report the uncertain entries.
+
+For empty-folder cleanup, use this repository's registered paths recorded before
+remove/prune as ownership evidence, limited to worktrees confirmed abandoned.
+Check `.claude/worktrees/` under the main checkout and legacy sibling locations
+only for those exact paths. Skip missing roots; report permission, enumeration,
+and removal errors rather than suppressing stderr. Compare literal absolute
+paths, not `find -path` patterns containing checkout names.
+
+Refresh `git worktree list --porcelain -z` before cleanup and compare each
+candidate against every registered path, including locked entries. Only `rmdir`
+a proven abandoned path when its registration is gone and it is an empty,
+non-symlink directory; report failures and preserve it. Names (`<repo>-*`,
+`wt-*`) and emptiness do not prove ownership. Report and preserve ambiguous
+leftovers, including folders absent from the recorded inventory.
 
 Re-read `git worktree list --porcelain` and the running checkout's status.
 Carry removed and retained worktrees, reasons, and any failures into the
