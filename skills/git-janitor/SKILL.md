@@ -111,7 +111,10 @@ locations. Skip missing roots but report other errors. Compare literal absolute
 paths with a fresh `git worktree list --porcelain -z`, including locked entries;
 use `rmdir` only after registration is gone and the proven path is an empty,
 non-symlink directory. Preserve and report ambiguous leftovers; names or
-emptiness alone do not prove ownership. Report dirty and unpublished work first: what was discarded,
+emptiness alone do not prove ownership.
+
+For the receipt, invoke `caveman` if available in this session; otherwise continue.
+Report dirty and unpublished work first: what was discarded,
 what was kept, and the evidence. Then list worktrees, branches, and stale
 metadata removed, with exact names and paths. State any remaining decisions
 or failures plainly.

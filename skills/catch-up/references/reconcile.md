@@ -18,8 +18,9 @@ the local copy, which may be behind.
 ## 2. Classify each dangling change
 
 Group changes by purpose, not by file: one fix spread across three files is one
-group. Read the content of every group before classifying it. Each group lands
-in exactly one bucket, with the evidence noted:
+group. Read `git diff --cached` (staged) and `git diff` (unstaged) separately,
+plus untracked file contents, before classifying. Each group lands in exactly
+one bucket, with the evidence noted:
 
 - **Landed**: the result is already on `origin/<default>`. Evidence is content:
   the file matches `git show origin/<default>:<path>`, the hunk already appears
@@ -35,19 +36,43 @@ in exactly one bucket, with the evidence noted:
 
 ## 3. Act on each bucket
 
-- **Landed** and **Scratch**: discard with `git restore --staged --worktree`
-  and `git clean` on exactly those paths. This cannot be undone, so the evidence
-  from step 2 must be content you read, never a name or a timestamp alone.
-- **PR work** on the current branch: commit it with a message describing the
-  change.
-- **PR work** for another PR: export the group with `git diff` (add untracked
-  files with `git add -N` first), apply it in a worktree checked out on that
-  PR's branch (reuse an existing one, else `git worktree add` a temporary one
-  and remove it afterwards), commit, and push. Once the push succeeds, discard
-  the group here.
+Act only on wholly owned paths: every staged and unstaged change on a path
+must belong to the same action. Leave mixed or ambiguous paths untouched;
+if separating them would leave a PR group incomplete, retain the whole group.
+
+- **Landed** and **Scratch**: discard only with the content evidence from
+  step 2, never a name or a timestamp alone. Use `git restore --source=HEAD
+  --staged --worktree` for tracked paths and `git clean -f` for untracked files,
+  using `git --literal-pathspecs` with exact file paths after `--`, never
+  directories or globs.
+- **PR work** on the current branch: commit only the group's paths with a
+  message describing the change; leave unrelated staged work staged.
+- **PR work** for another PR:
+  1. Record source `HEAD`, both source diffs (`--binary`), and the group's
+     untracked path list, contents and modes. With `GIT_OPTIONAL_LOCKS=0`,
+     export the net tracked delta with `git diff HEAD --binary -- <paths>`
+     using exact literal paths; copy untracked files separately. Use the same
+     setting for source diff reads. Never stage in the source, even with
+     `git add -N`. Retain paths whose staged and unstaged work cancels out or
+     cannot be represented unambiguously in the transfer.
+  2. Apply in a clean worktree at the destination PR head. Compute the expected
+     tree independently by applying the full capture to that parent in a
+     temporary index, including the captured untracked files. Verify the
+     destination commit has that parent and exactly that tree (including
+     deletions, binary data and modes), then push. Read and fetch the published
+     PR head; prove the verified commit is its ancestor (or equal) and its
+     transferred paths still match there.
+  3. Immediately before discarding, match source `HEAD`, both diffs, and the
+     untracked path list, contents and modes to the snapshot. Only then discard
+     the exact transferred paths as above. If any step fails or evidence is
+     uncertain, preserve the source and report the blocker; retain any dirty
+     destination worktree too.
 - **Unclaimed**: leave in place, untouched.
 
 ## 4. Sync the branch
+
+Skip sync if it would disturb retained paths or their staging. If a transfer
+failed or mixed ownership remains, leave the source checkout as is and report it.
 
 - **On the default branch**: `git merge --ff-only origin/<default>`.
 - **On a branch whose PR merged**: leave it; report that it landed.
@@ -59,8 +84,8 @@ in exactly one bucket, with the evidence noted:
 Push the branch with `--force-with-lease` when it has an open PR and gained a
 commit or a rebase.
 
-Reconcile is done when every dangling change sits in one bucket with its action
-taken, and `git status` shows only unclaimed changes.
+Reconcile is done when every dangling change has a recorded disposition and
+`git status` shows only changes deliberately retained.
 
 ## 5. Record
 
