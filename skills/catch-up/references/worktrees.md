@@ -68,17 +68,19 @@ Run `git worktree prune --dry-run -v`. Prune stale metadata only when every
 entry it would remove is confirmed abandoned; preserve locked or temporarily
 unavailable worktrees. Otherwise skip pruning and report the uncertain entries.
 
-Remove empty leftover worktree folders that git no longer tracks: those under
-`.claude/worktrees/`, and the main checkout's siblings named `<repo>-*` or
-`wt-*` from older layouts. `-empty` matches only empty folders, and a
-registered worktree always holds a `.git` file, so nothing with content goes:
+For empty-folder cleanup, use this repository's registered paths recorded before
+remove/prune as ownership evidence, limited to worktrees confirmed abandoned.
+Check `.claude/worktrees/` under the main checkout and legacy sibling locations
+only for those exact paths. Skip missing roots; report permission, enumeration,
+and removal errors rather than suppressing stderr. Compare literal absolute
+paths, not `find -path` patterns containing checkout names.
 
-```sh
-top=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-find "$top/.claude/worktrees" "$(dirname "$top")" -mindepth 1 -maxdepth 1 \
-  -type d -empty \( -path "$top/.claude/worktrees/*" \
-  -o -name "$(basename "$top")-*" -o -name 'wt-*' \) -print -delete 2>/dev/null
-```
+Refresh `git worktree list --porcelain -z` before cleanup and compare each
+candidate against every registered path, including locked entries. Only `rmdir`
+a proven abandoned path when its registration is gone and it is an empty,
+non-symlink directory; report failures and preserve it. Names (`<repo>-*`,
+`wt-*`) and emptiness do not prove ownership. Report and preserve ambiguous
+leftovers, including folders absent from the recorded inventory.
 
 Re-read `git worktree list --porcelain` and the running checkout's status.
 Carry removed and retained worktrees, reasons, and any failures into the

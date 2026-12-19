@@ -106,9 +106,10 @@ work automatically without asking — never pause to ask whether to create one,
 and never push to the default branch. Create a linked worktree at
 `.claude/worktrees/<branch-slug>` under the main checkout (the first entry of
 `git worktree list`), the folder Claude Code's own worktree commands use, so
-all of a repository's worktrees sit in one place. If
-`git check-ignore -q .claude/worktrees/` fails, add `.claude/worktrees/` to
-`.git/info/exclude` rather than the shared `.gitignore`. When using a linked
+all of a repository's worktrees sit in one place. From the main checkout, if
+`git check-ignore -q .claude/worktrees/` fails, add `.claude/worktrees/` to the
+file resolved by `git rev-parse --git-path info/exclude` rather than the shared
+`.gitignore` (a linked checkout's `.git` is a file). When using a linked
 worktree, transfer only this work's uncommitted changes into it (e.g., via patch or stash) and
 verify they are present there before continuing; when branching in place,
 `git switch -c <branch>` carries them directly. Inspect any local commits ahead
@@ -371,9 +372,13 @@ release is authorized and unblocked, find the project's own way, first match win
 
 Run it on the default branch at the merge commit: in the worktree that has the
 default branch checked out (`git worktree list`), after `git pull --ff-only`; if
-none has it, in a detached
-`git worktree add --detach .claude/worktrees/release origin/<default>` that you
-remove afterwards. A level (`patch`, `minor`,
+none has it, resolve the main checkout's absolute path from the first entry of
+`git worktree list --porcelain`. Choose `<main>/.claude/worktrees/release`, or an
+unused numbered suffix if occupied. Check both filesystem entries (including
+symlinks) and registered worktree paths; never reuse or overwrite an occupied
+path. Run `git worktree add --detach "<absolute-release-path>" origin/<default>`
+without force, and remove only that newly created worktree afterwards.
+A level (`patch`, `minor`,
 `major`) or a target (`staging`, `production`) comes from the user's words. When
 the process needs one and they gave none, ask once. `[+] released <version or
 target>`. A failure is `[x]` with the command's last lines; step 7 still runs,
