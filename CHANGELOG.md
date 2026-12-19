@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.3.5](https://github.com/killallgit/killall-skills/compare/v10.3.4...v10.3.5) (2026-12-19)
+
+### Bug Fixes
+
+* **skills:** preserve transferred work and pin merge checks ([#74](https://github.com/killallgit/killall-skills/issues/74)) ([c1fa2f7](https://github.com/killallgit/killall-skills/commit/c1fa2f786ffb6050b2f884aa7a6be8f643d2aa89))
+
 ## [10.3.4](https://github.com/killallgit/killall-skills/compare/v10.3.3...v10.3.4) (2026-12-19)
 
 ### Bug Fixes
