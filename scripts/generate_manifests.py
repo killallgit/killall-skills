@@ -24,6 +24,7 @@ class Skill:
     name: str
     description: str
     user_only: bool = False
+    model_only: bool = False
 
 
 def parse_skill(text: str) -> Skill:
@@ -39,7 +40,12 @@ def parse_skill(text: str) -> Skill:
         raise ValueError(f"{name}: name must be hyphen-case, at most {MAX_NAME} characters")
     if len(description) > MAX_DESCRIPTION:
         raise ValueError(f"{name}: description is over {MAX_DESCRIPTION} characters")
-    return Skill(name, description, user_only=bool(fields.get("disable-model-invocation")))
+    return Skill(
+        name,
+        description,
+        user_only=bool(fields.get("disable-model-invocation")),
+        model_only=fields.get("user-invocable") is False,
+    )
 
 
 def read_skills(skills_dir: Path) -> tuple[Skill, ...]:
@@ -153,11 +159,16 @@ def build_cursor_marketplace(config: dict, skills: tuple[Skill, ...]) -> dict:
     }
 
 
+def invoked_by(skill: Skill) -> str:
+    if skill.user_only:
+        return "user only"
+    return "model only" if skill.model_only else "user or model"
+
+
 def skill_row(skill: Skill) -> str:
     first = FIRST_SENTENCE.match(skill.description)
     summary = (first.group(1) if first else skill.description).replace("|", "\\|")
-    invoked = "user only" if skill.user_only else "user or model"
-    return f"| `/{skill.name}` | {invoked} | {summary} |"
+    return f"| `/{skill.name}` | {invoked_by(skill)} | {summary} |"
 
 
 def render_readme(readme: str, skills: tuple[Skill, ...]) -> str:

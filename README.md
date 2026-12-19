@@ -152,6 +152,7 @@ exercise agent runtime behavior.
 | `/kustomize` | user or model | Kustomize conventions for writing or changing kustomization.yaml and the Kubernetes manifests in a kustomize layout, and the checks to run before applying them to a cluster. |
 | `/lets-finish` | user or model | Land finished work. |
 | `/logseq` | user or model | Read and write Logseq graphs. |
+| `/rust-app` | model only | House defaults for Rust applications - project layout, dependency injection, clap arguments, config files, env vars, .env and secrets, logging, errors, tests, and clean shutdown. |
 | `/self-improve` | user only | Review this session for evidence-backed workflow improvements, only when the user explicitly requests self-improve. |
 | `/wait-for-action` | user or model | Wait for observable GitHub PR activity to settle in one read-only call. |
 <!-- skills:end -->

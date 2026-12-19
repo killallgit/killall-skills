@@ -96,7 +96,7 @@ def test_repository_catalogs_publish_only_retained_skills():
     root = Path(__file__).resolve().parents[1]
     expected = [
         "architectural-review", "catch-up", "clean-tree", "git-janitor",
-        "independent-review", "kustomize", "lets-finish", "logseq", "self-improve", "wait-for-action",
+        "independent-review", "kustomize", "lets-finish", "logseq", "rust-app", "self-improve", "wait-for-action",
     ]
     assert [skill.name for skill in read_skills(root / "skills")] == expected
     files = generated_files(root)
@@ -280,6 +280,15 @@ def test_readme_index_has_a_row_per_skill_with_its_first_sentence_and_invoker(tm
         "| `/alpha` | user only | Does the first thing. |",
         "| `/beta` | user or model | second |",
     ]
+
+
+def test_readme_index_marks_a_skill_hidden_from_users_as_model_only(tmp_path):
+    write_repo(tmp_path)
+    write_skill(tmp_path, "alpha", "name: alpha\ndescription: first\nuser-invocable: false")
+
+    readme = generated_files(tmp_path)[tmp_path / "README.md"]
+
+    assert "| `/alpha` | model only | first |" in readme
 
 
 def test_readme_text_outside_the_markers_is_untouched(tmp_path):
