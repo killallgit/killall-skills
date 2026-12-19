@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.3.1](https://github.com/killallgit/killall-skills/compare/v10.3.0...v10.3.1) (2026-12-19)
+
+### Bug Fixes
+
+* centralize agent definitions and finish cleanup ([#70](https://github.com/killallgit/killall-skills/issues/70)) ([fe87e89](https://github.com/killallgit/killall-skills/commit/fe87e8935091b1c1f1967e7078c1340a0a202206))
+
 ## [10.3.0](https://github.com/killallgit/killall-skills/compare/v10.2.1...v10.3.0) (2026-12-19)
 
 ### Features
