@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.2.1](https://github.com/killallgit/killall-skills/compare/v10.2.0...v10.2.1) (2026-12-19)
+
+### Bug Fixes
+
+* **lets-finish:** confirm the branch after gh pr checkout ([#68](https://github.com/killallgit/killall-skills/issues/68)) ([2a21a4d](https://github.com/killallgit/killall-skills/commit/2a21a4d05cb056e0b17d09000920acb5bc5d4009))
+
 ## [10.2.0](https://github.com/killallgit/killall-skills/compare/v10.1.1...v10.2.0) (2026-12-18)
 
 ### Features
