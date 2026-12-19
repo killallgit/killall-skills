@@ -103,8 +103,13 @@ When on the default branch (or detached `HEAD`): if there are no uncommitted
 changes and no commits ahead of `origin/<default>`, stop and say there is
 nothing to finish. Otherwise, create a new branch or linked worktree for the
 work automatically without asking — never pause to ask whether to create one,
-and never push to the default branch. When using a linked worktree, transfer
-only this work's uncommitted changes into it (e.g., via patch or stash) and
+and never push to the default branch. Create a linked worktree at
+`.claude/worktrees/<branch-slug>` under the main checkout (the first entry of
+`git worktree list`), the folder Claude Code's own worktree commands use, so
+all of a repository's worktrees sit in one place. If
+`git check-ignore -q .claude/worktrees/` fails, add `.claude/worktrees/` to
+`.git/info/exclude` rather than the shared `.gitignore`. When using a linked
+worktree, transfer only this work's uncommitted changes into it (e.g., via patch or stash) and
 verify they are present there before continuing; when branching in place,
 `git switch -c <branch>` carries them directly. Inspect any local commits ahead
 of `origin/<default>` so only commits belonging to this work land on the PR
@@ -366,8 +371,9 @@ release is authorized and unblocked, find the project's own way, first match win
 
 Run it on the default branch at the merge commit: in the worktree that has the
 default branch checked out (`git worktree list`), after `git pull --ff-only`; if
-none has it, in a detached `git worktree add --detach <dir> origin/<default>`
-that you remove afterwards. A level (`patch`, `minor`,
+none has it, in a detached
+`git worktree add --detach .claude/worktrees/release origin/<default>` that you
+remove afterwards. A level (`patch`, `minor`,
 `major`) or a target (`staging`, `production`) comes from the user's words. When
 the process needs one and they gave none, ask once. `[+] released <version or
 target>`. A failure is `[x]` with the command's last lines; step 7 still runs,

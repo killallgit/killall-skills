@@ -103,7 +103,10 @@ not a reason to silently widen the force.
 
 Run `git worktree prune --dry-run -v`, then prune stale metadata that is
 clearly abandoned; preserve entries that may represent temporarily missing
-worktrees. Report dirty and unpublished work first: what was discarded,
+worktrees. Then remove empty leftover worktree folders, as in
+[catch-up's worktree reference](../catch-up/references/worktrees.md): empty
+folders under `.claude/worktrees/`, and the main checkout's empty siblings
+named `<repo>-*` or `wt-*`. Report dirty and unpublished work first: what was discarded,
 what was kept, and the evidence. Then list worktrees, branches, and stale
 metadata removed, with exact names and paths. State any remaining decisions
 or failures plainly.

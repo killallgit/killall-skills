@@ -12,6 +12,10 @@ Resolve the running checkout with `git rev-parse --show-toplevel` and record
 running checkout, the main worktree, any worktree on the default branch, and
 locked worktrees. Keep local branches; branch cleanup belongs to `git-janitor`.
 
+Worktrees belong at `.claude/worktrees/<branch-slug>` under the main checkout.
+Report any linked worktree elsewhere in the **Reconciled** section, and when
+it is kept, say where it would move with `git worktree move`.
+
 Use the freshly fetched `origin/<default>` from reconciliation. If that step
 was skipped, fetch and resolve the default as described in
 [reconcile.md](reconcile.md) before judging whether work landed. If the fetch
@@ -63,6 +67,18 @@ worktree. On failure, keep it and report the blocker.
 Run `git worktree prune --dry-run -v`. Prune stale metadata only when every
 entry it would remove is confirmed abandoned; preserve locked or temporarily
 unavailable worktrees. Otherwise skip pruning and report the uncertain entries.
+
+Remove empty leftover worktree folders that git no longer tracks: those under
+`.claude/worktrees/`, and the main checkout's siblings named `<repo>-*` or
+`wt-*` from older layouts. `-empty` matches only empty folders, and a
+registered worktree always holds a `.git` file, so nothing with content goes:
+
+```sh
+top=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+find "$top/.claude/worktrees" "$(dirname "$top")" -mindepth 1 -maxdepth 1 \
+  -type d -empty \( -path "$top/.claude/worktrees/*" \
+  -o -name "$(basename "$top")-*" -o -name 'wt-*' \) -print -delete 2>/dev/null
+```
 
 Re-read `git worktree list --porcelain` and the running checkout's status.
 Carry removed and retained worktrees, reasons, and any failures into the
