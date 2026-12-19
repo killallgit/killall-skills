@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.3.3](https://github.com/killallgit/killall-skills/compare/v10.3.2...v10.3.3) (2026-12-19)
+
+### Bug Fixes
+
+* **self-improve:** recommend general rules, not one-incident fixes ([#71](https://github.com/killallgit/killall-skills/issues/71)) ([0238862](https://github.com/killallgit/killall-skills/commit/02388622c2043dd60a99d9f7d9d8d8f4b405bf7b))
+
 ## [10.3.2](https://github.com/killallgit/killall-skills/compare/v10.3.1...v10.3.2) (2026-12-19)
 
 ### Bug Fixes
