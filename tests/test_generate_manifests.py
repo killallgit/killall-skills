@@ -30,7 +30,6 @@ CONFIG = {
     "bundle": {"name": "bundle", "description": "all"},
 }
 SKILLS = (Skill("alpha", "first"), Skill("beta", "second"))
-README = "# title\n\nbefore\n\n<!-- skills:start -->\n<!-- skills:end -->\n\nafter\n"
 USER_ONLY = "name: alpha\ndescription: first\ndisable-model-invocation: true"
 IMPLICIT = "name: alpha\ndescription: first"
 
@@ -49,13 +48,12 @@ def write_codex_policy(root: Path, allow_implicit: bool) -> None:
     )
 
 
-def write_repo(root: Path, config: dict = CONFIG, readme: str = README) -> None:
+def write_repo(root: Path, config: dict = CONFIG) -> None:
     write_skill(root, "alpha", IMPLICIT)
     write_skill(root, "beta", "name: beta\ndescription: second")
     scripts = root / "scripts"
     scripts.mkdir()
     (scripts / "marketplace.config.json").write_text(json.dumps(config))
-    (root / "README.md").write_text(readme)
 
 
 def catalog(root: Path, relative: str) -> dict:
@@ -236,7 +234,7 @@ def test_copilot_catalog_selects_skills_from_the_repo_root(tmp_path):
     assert {(p["source"], p["strict"]) for p in marketplace["plugins"]} == {("./", False)}
 
 
-def test_generated_files_cover_claude_cursor_copilot_and_readme(tmp_path):
+def test_generated_files_cover_claude_cursor_and_copilot(tmp_path):
     write_repo(tmp_path)
 
     assert set(generated_files(tmp_path)) == {
@@ -246,11 +244,10 @@ def test_generated_files_cover_claude_cursor_copilot_and_readme(tmp_path):
         tmp_path / "skills" / "alpha" / ".cursor-plugin" / "plugin.json",
         tmp_path / "skills" / "beta" / ".cursor-plugin" / "plugin.json",
         tmp_path / "skills" / ".cursor-plugin" / "plugin.json",
-        tmp_path / "README.md",
     }
 
 
-def test_drifted_files_reports_missing_and_stale_files_including_the_readme_index(tmp_path):
+def test_drifted_files_reports_missing_and_stale_files(tmp_path):
     write_repo(tmp_path)
     files = generated_files(tmp_path)
     assert drifted_files(files) == list(files)
@@ -259,60 +256,8 @@ def test_drifted_files_reports_missing_and_stale_files_including_the_readme_inde
     assert drifted_files(files) == []
 
     marketplace = tmp_path / ".claude-plugin" / "marketplace.json"
-    readme = tmp_path / "README.md"
     marketplace.write_text("{}")
-    readme.write_text(readme.read_text().replace("| `/alpha`", "| `/gone`"))
-    assert set(drifted_files(generated_files(tmp_path))) == {marketplace, readme}
-
-
-def test_readme_index_has_a_row_per_skill_with_its_first_sentence_and_invoker(tmp_path):
-    write_repo(tmp_path)
-    write_skill(tmp_path, "alpha", USER_ONLY.replace("first", "Does the first thing. Then more."))
-    write_codex_policy(tmp_path, False)
-
-    rows = [
-        line
-        for line in generated_files(tmp_path)[tmp_path / "README.md"].splitlines()
-        if line.startswith("| `/")
-    ]
-
-    assert rows == [
-        "| `/alpha` | user only | Does the first thing. |",
-        "| `/beta` | user or model | second |",
-    ]
-
-
-def test_readme_index_marks_a_skill_hidden_from_users_as_model_only(tmp_path):
-    write_repo(tmp_path)
-    write_skill(tmp_path, "alpha", "name: alpha\ndescription: first\nuser-invocable: false")
-
-    readme = generated_files(tmp_path)[tmp_path / "README.md"]
-
-    assert "| `/alpha` | model only | first |" in readme
-
-
-def test_readme_text_outside_the_markers_is_untouched(tmp_path):
-    write_repo(tmp_path)
-
-    readme = generated_files(tmp_path)[tmp_path / "README.md"]
-
-    assert readme.startswith("# title\n\nbefore\n\n<!-- skills:start -->\n")
-    assert readme.endswith("<!-- skills:end -->\n\nafter\n")
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        "no markers\n",
-        "<!-- skills:start -->\nonly a start\n",
-        "<!-- skills:end -->\n<!-- skills:start -->\n",
-    ],
-)
-def test_a_readme_without_both_markers_in_order_is_an_error(tmp_path, text):
-    write_repo(tmp_path, readme=text)
-
-    with pytest.raises(ValueError):
-        generated_files(tmp_path)
+    assert set(drifted_files(generated_files(tmp_path))) == {marketplace}
 
 
 @pytest.mark.parametrize("change", ["delete", "rename"])
