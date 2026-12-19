@@ -357,9 +357,9 @@ instead; do not name a reviewer that never completed a review.
 Check the requested-outcome list, publishing authority, and PR title and body
 once more against the pinned diff and default base. The merge command's head
 CAS is not a base CAS: a fresh PR read cannot prevent a concurrent retarget.
-If a retarget could trigger an unauthorized release or deploy, require an
-enforceable server-side guard restricting the actual merge to the pinned
-default branch, or print `[x]` and stop for manual merge.
+Automated merge requires a server-side guard that enforces the pinned default
+branch as the merge target, regardless of publication risk. If no such guard
+is available, print `[x]` and stop for manual merge.
 
 Confirm local `HEAD` still matches the head pin. Resolve the default branch
 fresh from GitHub and fetch its tip as above. Immediately before `gh pr merge
