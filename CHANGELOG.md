@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.3.4](https://github.com/killallgit/killall-skills/compare/v10.3.3...v10.3.4) (2026-12-19)
+
+### Bug Fixes
+
+* **independent-review:** verify the last round's fixes instead of stopping with an unreviewed head ([#72](https://github.com/killallgit/killall-skills/issues/72)) ([a005051](https://github.com/killallgit/killall-skills/commit/a005051f7283b80ef3d1d226e9dc8746a7f3bc75))
+
 ## [10.3.3](https://github.com/killallgit/killall-skills/compare/v10.3.2...v10.3.3) (2026-12-19)
 
 ### Bug Fixes
