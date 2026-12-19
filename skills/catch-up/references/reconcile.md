@@ -18,8 +18,11 @@ the local copy, which may be behind.
 ## 2. Classify each dangling change
 
 Group changes by purpose, not by file: one fix spread across three files is one
-group. Read `git diff --cached` (staged) and `git diff` (unstaged) separately,
-plus untracked file contents, before classifying. Each group lands in exactly
+group. For each group, record `HEAD`, separate staged (`git diff --cached`) and
+unstaged (`git diff`) diffs, and the untracked path list, types, contents (or
+link targets) and modes. For all classification, capture and comparison diff
+reads, use `GIT_OPTIONAL_LOCKS=0`, `--no-textconv --no-ext-diff --binary` and
+exact literal paths. Classify from that snapshot; each group lands in exactly
 one bucket, with the evidence noted:
 
 - **Landed**: the result is already on `origin/<default>`. Evidence is content:
@@ -49,24 +52,27 @@ matches and ancestor/descendant conflicts on path-component boundaries. A
 staged deletion can leave an ignored replacement at the same path. On a
 conflict or uncertain check, retain the group and report the blocker.
 
+Before each discard command, also match current `HEAD`, both diffs, and the
+untracked entries for the whole group against its classification snapshot. On
+any mismatch or uncertainty, retain the group and report why. If restore and
+clean are both needed, repeat the whole-group check before the second command,
+allowing only the expected effects of the first.
+
 - **Landed** and **Scratch**: discard only with the content evidence from
   step 2, never a name or a timestamp alone. Use `git --literal-pathspecs
   restore --source=HEAD --staged --worktree -- <paths>` for tracked paths.
-  For untracked cleanup, immediately verify each exact path is still an
-  untracked, non-ignored file (or symlink), with the type, contents (or link
-  target) and mode recorded at classification or capture. Only then use
-  `git --literal-pathspecs clean -f -- <paths>` on those files, never on
-  directories or globs. Retain the group if verification fails.
+  For untracked cleanup, also verify each exact path is still a non-ignored
+  untracked file or symlink. Only then use `git --literal-pathspecs clean -f --
+  <paths>` on those files, never on directories or globs.
 - **PR work** on the current branch: commit only the group's paths with a
   message describing the change; leave unrelated staged work staged.
 - **PR work** for another PR:
-  1. Record source `HEAD`, both source diffs (`--binary`), and the group's
-     untracked path list, types, contents (or link targets) and modes. With
-     `GIT_OPTIONAL_LOCKS=0`, export the net tracked delta with `git diff HEAD
-     --binary -- <paths>` using exact literal paths; copy untracked files
-     separately. Use the same setting for source diff reads. Never stage in the
-     source, even with `git add -N`. Retain paths whose staged and unstaged work
-     cancels out or cannot be represented unambiguously in the transfer.
+  1. Capture only work that still matches the classification snapshot. Export
+     the net tracked delta with `GIT_OPTIONAL_LOCKS=0 git --literal-pathspecs
+     diff --no-textconv --no-ext-diff --binary HEAD -- <paths>`; copy untracked
+     files separately. Never stage in the source, even with `git add -N`. Retain paths
+     whose staged and unstaged work cancels out or cannot be represented
+     unambiguously in the transfer.
   2. Apply in a clean worktree at the destination PR head. Compute the expected
      tree independently by applying the full capture to that parent in a
      temporary index, including the captured untracked files. Verify the
@@ -74,11 +80,10 @@ conflict or uncertain check, retain the group and report the blocker.
      deletions, binary data and modes), then push. Read and fetch the published
      PR head; prove the verified commit is its ancestor (or equal) and its
      transferred paths still match there.
-  3. Immediately before discarding, match source `HEAD`, both diffs, and the
-     untracked entries to the snapshot. Apply the discard checks above before
-     discarding only the exact transferred paths. If any step fails or evidence
-     is uncertain, preserve the source and report the blocker; retain any dirty
-     destination worktree too.
+  3. Apply the whole-group discard checks above before discarding only the
+     exact transferred paths. If any step fails or evidence is uncertain,
+     preserve the source and report the blocker; retain any dirty destination
+     worktree too.
 - **Unclaimed**: leave in place, untouched.
 
 ## 4. Sync the branch

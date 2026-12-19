@@ -80,10 +80,10 @@ landing first (such as publication or cleanup), record the authorized later
 step and keep them pending until verified there; they are not done or deferred.
 Missing authority or an absent plan for those outcomes also blocks merge.
 
-Check the repository's publishing behavior for the expected PR base before
-any merge. A request to finish or merge authorizes the normal automatic
-release or deployment for that target, not a different target; state the
-consequence and proceed without a separate approval.
+Land PRs and publish only from the repository's default branch. Check its
+publishing behavior before any merge. A request to finish or merge authorizes
+normal automatic publication from that branch, not from another base; state
+the consequence without asking for separate approval.
 Step 6's explicit authorization rule applies to manually starting or retrying
 publication, not publication triggered by the requested merge. Honor an explicit
 `no release` or `stop before release` override by stopping before an
@@ -177,21 +177,22 @@ diff and the commits:
   Record what was tested and what was not. A statement the repository requires
   (client impact, migration, linked issue) is present and still true after the
   review fixes.
-- **Rebased.** The branch contains the default branch's latest commit:
-  `git fetch origin <default>`, then `git merge-base --is-ancestor
-  origin/<default> HEAD`. When it does not, record `git rev-parse HEAD` as
+- **Rebased.** Fetch the verified default base from the PR's base repository
+  (`git fetch origin refs/heads/<default>` when `origin` is that repository).
+  Resolve `FETCH_HEAD` to `<base-sha>` and run `git merge-base --is-ancestor
+  <base-sha> HEAD`. When it is not an ancestor, record `git rev-parse HEAD` as
   `<pre-rebase-local-sha>` and require a fresh PR read to show that exact
-  `headRefOid` and the expected `baseRefName`. Confirm local `HEAD` still equals
-  `<pre-rebase-local-sha>` immediately before `git rebase origin/<default>`.
+  `headRefOid` and the verified default `baseRefName`. Confirm local `HEAD` still
+  equals `<pre-rebase-local-sha>` immediately before `git rebase <base-sha>`.
   On a PR head mismatch, follow the head-change rule below without rebasing;
-  if local `HEAD` changed, stop. Run the project's tests, recheck the expected
-  base, and push to the PR branch with
+  if local `HEAD` changed, stop. Run the project's tests, recheck that the PR
+  still targets the verified default branch, and push to the PR branch with
   `--force-with-lease=refs/heads/<headRefName>:<pre-rebase-local-sha>`.
   Never substitute a newer remote head for that lease expectation. If the
   lease fails because the PR head moved, preserve the local rebase and follow
   the head-change rule below. Never merge the default branch in or rebase a
   branch that is not yours. After resolving a conflict, run
-  `git diff --check origin/<default>...HEAD` and `git diff origin/<default>...HEAD | grep -nE
+  `git diff --check <base-sha>...HEAD` and `git diff <base-sha>...HEAD | grep -nE
   '^\+(<{7}|={7}|>{7}|\|{7})'` before the push, so both look at the lines
   that go out, not the working tree or the whole tree (an unchanged `=======`
   Markdown underline is not a conflict). A conflict style that adds a base
@@ -232,15 +233,18 @@ approval.
 
 ## Pin the base and head before verification
 
-Read `gh pr view <n> --json headRefOid,baseRefName` before the PR check above.
-Pin `baseRefName` as the expected target for this run; stop if it differs from
-any target the user specified. Evaluate publishing against the pin. Safely
-update the PR checkout to the reported head and verify local
+Before the PR check above, resolve the current default branch of the PR's base
+repository from GitHub (`gh repo view <base-repo> --json defaultBranchRef`). Read
+`gh pr view <n> --json headRefOid,baseRefName` and require `baseRefName` to equal
+that default. Pin the default branch name; stop if the PR or user asks for any
+other base. Safely update the PR checkout to the reported head and verify local
 `HEAD`; keep uncommitted or unpublished work out of verification (use a clean
 checkout or stop, never drop the work). Run the PR check above. After any fixes
-and pushes, check the resulting diff again. Before step 1, pin the exact checked
-SHA: the PR head and local `HEAD` must both match it and the base must still
-match the expected target.
+and pushes, check the resulting diff again. Before step 1, verify GitHub still
+reports the pinned default name and fetch its tip again as above. If the tip
+moved, repeat the PR check (rebase if needed). Pin the verified base SHA and
+checked head SHA. The PR head and local `HEAD` must match the head pin, and
+`baseRefName` must still equal the pinned default.
 
 Use SHA-specific evidence where available. At each gate, bracket verification
 (including PR-number-based waits, check/status reads, review calls and
@@ -256,11 +260,12 @@ against the pinned SHA.
 
 ## 0. opening PR... (only when the branch has no open PR)
 
-Stage and commit only this work, leaving unrelated staged work out of the
-commit. Push the branch with `-u` and `gh pr create` with a title and body in
-the repository's convention. `[+] opened <PR title>`. Pin and verify it as
-above, then proceed to steps 1 and 2 with the same overrides as for an
-existing PR.
+Resolve the repository's current default branch; stop if the user requested a
+different base. Stage and commit only this work, leaving unrelated staged work
+out of the commit. Push with `-u` and open the PR with `gh pr create --base
+<default>` and a title and body in the repository's convention. `[+] opened
+<PR title>`. Pin and verify it as above, then use the same CI and review gates
+(and overrides) as for an existing PR.
 
 ## 1. confirming ci...
 
@@ -271,80 +276,73 @@ every check on the pinned head. Checks register a few seconds after a push,
 and an early look can show none.
 
 Use the first waiter that exists. An error from the one you chose (`ERROR`,
-exit 3) is `[x]` with its message. Stop.
+exit 3) is `[x]` with its message. Stop. Keep the head/base bracketing above,
+but require CI evidence fetched by the pinned SHA or explicitly tied to that
+SHA for every result. A PR-number read can report B while both reads see A;
+`gh pr checks <n>` alone cannot establish any outcome for A.
 
 1. **`wait-for-action`**, when that skill is available in this session. Read
    it, resolve its absolute directory, and run
    `python3 "<wait-for-action-dir>/scripts/wait_for_action.py" --pr <n>`
    with the target checkout as the working directory, not the skill directory.
    Outside a checkout, also pass `--repo OWNER/REPO` explicitly.
-   It discovers running checks, workflows, statuses, and bot-review activity
-   without triggering anything. Use a background call when needed. Its `DONE`
-   means activity settled, not CI approval: require the saved `summary.json`
-   `head` to match the pin, then read `gh pr checks <n> --json name,state,bucket`
-   and enforce the outcomes below. An empty
-   check list is still no checks started, even if a submitted review made the
-   monitor return 0. Step 2 independently decides whether review is required.
+   Use a background call when needed. Require `summary.json` `head` and
+   `activity.json` `head.headRefOid` to match the pin before using the
+   SHA-scoped results. Use the summary's pending and failed results and the
+   activity's check runs and commit statuses to enforce the outcomes below.
+   `DONE` alone is not CI approval: a bot review can settle the wait without
+   any checks. Step 2 independently decides whether review is required.
 2. **Another preferred waiter**, when that skill is not available. Look for a
    skill or tool in this session whose job is waiting for GitHub Actions or
-   CI checks to finish, and use it for this PR. Map its result onto the
-   outcomes below.
-3. **`gh`**, when neither exists.
-   - Poll `gh pr checks <n> --json name,state,bucket` every 5 seconds, up to
-     2 minutes, until the array is non-empty. An empty rollup makes the
-     command exit 1 and print `no checks reported`. That is an empty list, so
-     keep polling. `--json` cannot be combined with `--watch` or
-     `--fail-fast`.
-   - Still empty after 2 minutes: `[x] no checks started`. Tell the user a
-     path-filtered workflow is a valid reason, and whether to merge is theirs
-     to decide. Stop.
-   - Wait 10 more seconds for the rest to register, then run
-     `gh pr checks <n> --watch --fail-fast` as one blocking call. If the host
-     will cut a foreground command short of a long CI run, run it in the
-     background and continue when it finishes.
-   - `--watch` exits 0 when every check is successful, skipped, neutral, or
-     cancelled. It exits 1 for `FAILURE`, `ERROR`, `TIMED_OUT`, or
-     `ACTION_REQUIRED`. It exits 8 while any check is still pending.
-     `STARTUP_FAILURE` and `STALE` stay in the pending bucket, so `--watch`
-     keeps waiting on them. After `--watch` returns, read
-     `gh pr checks <n> --json name,state,bucket` once and apply the outcomes
-     below. If it is still running well after the checks should have
-     finished, read that JSON and stop when a check is `STARTUP_FAILURE` or
-     `STALE`.
+   CI checks to finish. If its evidence is not complete and SHA-bound, use it
+   only to wait, then read the pinned results as below.
+3. **`gh`**, when neither exists or to get pinned results after another waiter.
+   Read all pages with `gh api --paginate` from
+   `repos/<base-repo>/commits/<pinned-sha>/check-runs?per_page=100` and
+   `repos/<base-repo>/commits/<pinned-sha>/statuses?per_page=100`. Use the latest
+   status per context and keep distinct check runs unless superseded.
+   Poll every 5 seconds for up to 2 minutes for a nonempty list of check runs
+   or statuses. Wait 10 more seconds for the rest to register, then read both
+   sources again and keep polling pending checks within the CI wait budget.
+   Run a long wait in the background if the host limits foreground calls.
 
-Outcomes:
+Outcomes for the pinned SHA:
 
-- No checks appeared (the script prints `NONE` and exits 5, or the `gh` poll
-  stayed empty): `[x] no checks started`, with the path-filter note, and stop.
-- Exit 0, and every check is `SUCCESS`, `SKIPPED`, or `NEUTRAL`:
-  `[+] ci passed`.
-- Exit 1, or any check is `FAILURE`, `ERROR`, `TIMED_OUT`, `ACTION_REQUIRED`,
-  `STARTUP_FAILURE`, `STALE`, or `CANCELLED`: `[x]` with those check names,
-  and stop.
-- Exit 2, or checks still pending when the wait ends: `[x]` with the pending
-  check names, and stop.
+- An unreadable or mismatched result is `[x] ci unverified`; stop.
+- No check runs or statuses registered: `[x] no checks started`. Note that a
+  path filter can explain this; whether to merge is the user's decision. Stop.
+- Any `FAILURE`, `ERROR`, `TIMED_OUT`, `ACTION_REQUIRED`, `STARTUP_FAILURE`,
+  `STALE`, or `CANCELLED`: `[x]` with those check names, and stop.
+- A timeout, pending checks, or known required checks missing at the end of
+  the wait: `[x]` with the timeout or affected check names, and stop.
+- A nonempty list, all expected checks registered, and every result is
+  `SUCCESS`, `SKIPPED`, or `NEUTRAL`: `[+] ci passed`.
 
 ## 2. confirming review...
 
 Decide for the pinned SHA. A review is needed when explicitly requested, when
-the diff touches executable code (scripts, hooks, CI config), or when
-`reviewDecision` is `REVIEW_REQUIRED` or `CHANGES_REQUESTED`. Otherwise a PR of
-docs and skill text alone needs none: `[-] no review needed`.
+the diff touches executable code (scripts, hooks, CI config), when
+`reviewDecision` is `REVIEW_REQUIRED` or `CHANGES_REQUESTED`, or when a review
+has unaddressed findings that still apply. Otherwise a PR of docs and skill
+text alone needs none: `[-] no review needed`.
 
 When one is needed:
 
 - **Explicitly waived**: honor a user waiver only within its authorized scope;
   confirm it still applies to the pinned diff. Print `[+] review waived`, not
   reviewed. This does not bypass required human approval.
-- **Already reviewed**: accept only a completed review demonstrably covering
+- **Already reviewed**: accept only a completed independent verdict covering
   the pinned SHA (e.g. a review's commit OID or a local verdict on that exact
-  checkout). An aggregate `reviewDecision`, a blocked attempt, or an older
-  verdict does not prove coverage. Name the reviewer.
-- **Otherwise** invoke the `independent-review` skill. It tries CI reviewers
-  and viable fresh-context local alternatives. Accept its verdict only for the
-  pin. If all routes fail, print `[x] review blocked` with the failures and
-  stop; self-review and passing tests cannot substitute. Findings still open
-  on the pin are `[x] review not done`; stop.
+  checkout). Check inline and review-body findings: every applicable finding
+  must be fixed on the pin or declined with a recorded reason. An aggregate
+  `reviewDecision`, a blocked attempt, or an older verdict does not prove
+  coverage. Name the reviewer.
+- **Otherwise**, including when findings remain open, invoke the
+  `independent-review` skill. It tries CI reviewers and viable fresh-context
+  local alternatives. Accept its verdict only for the pin and only when its
+  findings meet the same resolution rule. If all routes fail, print `[x]
+  review blocked` with the failures and stop; self-review and passing tests
+  cannot substitute. Findings still open are `[x] review not done`; stop.
 
 If human approval is required, verify `APPROVED` and approval covering the
 pinned SHA, including when independent review is waived; otherwise print
@@ -357,17 +355,20 @@ instead; do not name a reviewer that never completed a review.
 ## 3. merging <PR title>...
 
 Check the requested-outcome list, publishing authority, and PR title and body
-once more against the pinned diff and expected base. Confirm local `HEAD`, PR
-head and base still match their pins, and fetch the default branch to check
-its latest commit is an ancestor of the pinned head. If a final rebase is
-needed, use the rebase check above and restart verification after the push.
-Never update either pin in this step.
+once more against the pinned diff and default base. The merge command's head
+CAS is not a base CAS: a fresh PR read cannot prevent a concurrent retarget.
+If a retarget could trigger an unauthorized release or deploy, require an
+enforceable server-side guard restricting the actual merge to the pinned
+default branch, or print `[x]` and stop for manual merge.
 
-Immediately before `gh pr merge <n> --squash --match-head-commit <pinned-sha>`,
-read `headRefOid,baseRefName` again and require both pins to match. The merge
-command guards only the head atomically; the separate base read cannot prevent
-a retarget between the read and the merge. If only the head moved, restart
-verification; never retry against an unverified SHA. A conflict,
+Confirm local `HEAD` still matches the head pin. Resolve the default branch
+fresh from GitHub and fetch its tip as above. Immediately before `gh pr merge
+<n> --squash --match-head-commit <pinned-sha>`, re-read `headRefOid,baseRefName`.
+Stop on a changed default name or PR base. If the head changed, follow the
+head-change rule above. If the default SHA differs from the base pin or is not
+an ancestor of the pinned head, rerun the PR check (rebase if needed) and restart
+at step 1 even if the head did not move. Never update a pin in this step or
+retry against an unverified SHA. A conflict,
 squash refusal or branch-protection refusal is `[x]` with gh's message. Keep the
 merged pin as `headRefOid` for step 7. Delete the branch there, not here, because
 a worktree holding it blocks the local delete.
@@ -424,8 +425,10 @@ Always observe publication already triggered by an authorized merge, even if
 a later PR fails. Verify its published version or target against the authorized
 outcome, report failures, and do not start a duplicate release. If that run
 failed, use only the repository's documented recovery when the gate above
-allows it. If no automatic run fulfilled the requested outcome and starting a
-release is authorized and unblocked, find the project's own way, first match wins:
+allows it. Before any manual start or retry, verify all PRs merged into the
+still-current default branch; stop if that cannot be verified. If no automatic
+run fulfilled the requested outcome and starting a release is authorized and
+unblocked, find the project's own way, first match wins:
 
 1. A skill or agent for it available in this session (`release`, `deploy`).
    Invoke it.
