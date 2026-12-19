@@ -54,9 +54,9 @@ in the transcript, so the finished run reads top to bottom:
   to 7 still run for the ones already merged.
 
 No other narration between lines, except the closing session retrospective
-(step 8). Before ending the run, including an early stop or skipped cleanup,
-run step 8 unless the user explicitly skipped it. This does not resume any
-stopped landing steps.
+(step 8) and the opening summary (below). Before ending the run, including an
+early stop or skipped cleanup, run step 8 unless the user explicitly skipped it.
+This does not resume any stopped landing steps.
 
 ## Scope and publishing boundary
 
@@ -91,13 +91,46 @@ determined, stop before merge. If the user requested a particular version, relea
 level, or deployment target, compare it with the automatic result before
 merging; ask only when they differ or compatibility is unknown.
 
+## What is here
+
+When the user gave no PR numbers and this session has not been working on
+anything, survey the repository before any other step, without changing
+anything but remote refs:
+
+- `git fetch --prune`
+- `git status --short`, here and in each `git worktree list` entry
+- `git for-each-ref refs/heads --format='%(refname:short) %(upstream:track)'`
+- `gh pr list --author @me --json number,title,headRefName,isDraft,reviewDecision,statusCheckRollup`
+
+Print a very short summary, one line per item that is unfinished: an open PR
+(with draft, failing CI or requested changes when true), a branch with commits
+that are neither in a PR nor merged, and uncommitted changes. For normal merges,
+use ancestry against the default branch. For squash merges, retrieve merged PR
+`headRefOid` values with `gh pr list --head <branch> --state merged --json headRefOid`
+and compare the branch tip: exclude it only if equal to or an ancestor of a
+merged PR head. A branch-name match alone is insufficient; report later or
+divergent commits, or ambiguous/unavailable coverage proof, as unfinished.
+No diffs or history.
+
+```
+PR #12 fix/login: Handle expired tokens (CI failing)
+branch feat/export: 2 commits, no PR
+main: 3 uncommitted files under docs/
+```
+
+What to finish is clear when the only item is one non-draft PR or one branch:
+continue with it. With no items, say there is nothing to finish and stop.
+Otherwise ask which to finish and wait.
+
 ## PRs
 
 Use the PR numbers in the argument, each from a checkout of its branch
 (`gh pr checkout <n>`), since the CI reviewer waits watch the local `HEAD`. After
 each checkout, confirm `git branch --show-current` names the PR's `headRefName`;
 when it does not, print `[x]` and stop, because every later check would run on
-the wrong branch and pass for the wrong reason. With none, use the open PR for the current branch
+the wrong branch and pass for the wrong reason. With none, use the item chosen
+above, from the checkout that holds its branch (`gh pr checkout <n>` or
+`git switch <branch>` when none does), or else the open PR for the current branch
 (`gh pr view --json number,title,url,headRefName,reviewDecision,body,isCrossRepository`).
 When on the default branch (or detached `HEAD`): if there are no uncommitted
 changes and no commits ahead of `origin/<default>`, stop and say there is

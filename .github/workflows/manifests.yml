@@ -17,6 +17,7 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv run --python 3.12 --with pytest --with pyyaml pytest
       - run: uv run --python 3.12 scripts/generate_manifests.py --check
+      - run: uv run --python 3.12 scripts/generate_agents.py --check
 
   installation:
     runs-on: ubuntu-latest
@@ -66,6 +67,7 @@ jobs:
           uv run --python 3.12 --with pytest --with pyyaml pytest
           uv run --python 3.12 --with pytest --with pyyaml pytest -m integration tests/integration
           uv run --python 3.12 scripts/generate_manifests.py --check
+          uv run --python 3.12 scripts/generate_agents.py --check
       - name: Publish release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

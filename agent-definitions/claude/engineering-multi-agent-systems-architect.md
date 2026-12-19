@@ -347,7 +347,7 @@ Place a HITL gate when the pipeline action meets one or more of these criteria:
 **Blocking Approval Gate**
 - Pipeline pauses; human receives structured summary with recommended action
 - Human approves, rejects, or modifies
-- Timeout behavior must be defined: default approve, default reject, or escalate further
+- On timeout, keep the action blocked and reject or escalate; approval requires an explicit human decision
 - SLA: define maximum wait time before timeout triggers
 
 **Advisory Flag Gate**
