@@ -80,7 +80,7 @@ source. Removing repository files alone does not unload an active extension.
 ### Agents
 
 The 24 predefined engineering agents live in
-[agent-definitions/](agent-definitions/README.md), outside Claude's automatically
+[agent-definitions/](agent-definitions/), outside Claude's automatically
 loaded plugin-root `agents/` directory.
 From a local checkout, run:
 
@@ -109,6 +109,35 @@ reinstalling. Rerun after adding agents; restart the host session to reload them
 Plugin installation does not install these agents or alter `AGENTS.md`/`CLAUDE.md`.
 Pi requires a subagent extension that reads these directories; project agents
 must be enabled with `agentScope: "project"` or `"both"`.
+
+#### Maintaining agents
+
+Edit prompts and metadata in `agent-definitions/claude/`, the canonical source.
+Run `task agents` (or `uv run --python 3.12 scripts/generate_agents.py`) and commit
+both the source and generated Codex/Pi files. CI checks for drift with `--check`.
+Host mappings live in `scripts/generate_agents.py`: Codex gets mapped models,
+reasoning effort, and requested read-only sandbox metadata for agents without
+edit/write tools. Pi gets mapped local tools and inherits the session model.
+Web tools have no Pi mapping. Generated directories and installation paths stay
+unchanged.
+When removing a canonical agent, also remove its generated Codex/Pi files; the
+generator reports obsolete files rather than deleting them automatically.
+Remove installed symlinks for deleted agents manually. If an installed regular
+copy differs, reconcile it or move it aside before rerunning the installer.
+
+#### Attribution and permission boundaries
+
+The engineering prompts are adapted from
+[Agency Agents](https://github.com/msitarzewski/agency-agents), under its
+[MIT license](agent-definitions/LICENSE), copyright 2025 AgentLand Contributors.
+Keep the copyright and permission notice when redistributing the prompts.
+
+Read-only instructions and tool lists are not security boundaries: Bash can
+still write files. Codex 0.170.0, pinned in CI, inherits the parent session's
+sandbox instead of applying `sandbox_mode` from agent role files. Use an enforced
+read-only parent session or an external sandbox when writes must be prevented,
+and verify effective permissions in the host you run. Installer tests do not
+exercise agent runtime behavior.
 
 ## Skills
 

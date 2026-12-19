@@ -6,6 +6,11 @@ tasks:
     cmds:
       - uv run --python 3.12 scripts/generate_manifests.py
 
+  agents:
+    desc: Generate Codex and Pi agents from the Claude definitions
+    cmds:
+      - uv run --python 3.12 scripts/generate_agents.py
+
   test:install:
     desc: Check harness installation and releases (npm ci and CLIs required)
     cmds:
