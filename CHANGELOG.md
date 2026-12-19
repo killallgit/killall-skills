@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.3.0](https://github.com/killallgit/killall-skills/compare/v10.2.1...v10.3.0) (2026-12-19)
+
+### Features
+
+* **worktrees:** keep worktrees under .claude/worktrees and sweep empty leftovers ([#69](https://github.com/killallgit/killall-skills/issues/69)) ([f9acd63](https://github.com/killallgit/killall-skills/commit/f9acd63dba6b330e4281e19b3fccdd6205a04d21))
+
 ## [10.2.1](https://github.com/killallgit/killall-skills/compare/v10.2.0...v10.2.1) (2026-12-19)
 
 ### Bug Fixes
