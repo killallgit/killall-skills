@@ -314,7 +314,8 @@ When one is needed:
   invoke independent review again. This does not bypass required human approval.
 - **Already reviewed**: step 0 completed independent review of the current
   head, or another reviewer already covered it. An attempted or blocked review
-  does not count. Name the reviewer.
+  does not count, and neither does one whose last fixes no reviewer checked.
+  Name the reviewer.
 - **Otherwise** invoke the `independent-review` skill. It tries CI reviewers
   and viable fresh-context local alternatives. If all routes fail, print
   `[x] review blocked` with the failures and stop before merge; self-review and

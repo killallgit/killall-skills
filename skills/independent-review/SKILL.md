@@ -159,8 +159,13 @@ Rule on each finding as in step 3, then push. Local findings have no thread, so
 the report in step 5 is their record. Each further round dispatches a new
 reviewer.
 
-Done when a round returns no finding to fix. Stop after two rounds and report
-what is still open.
+Done when a round returns no finding to fix. When the second round still led to
+fixes, run one final verification round instead of stopping with an unreviewed
+head: dispatch a new fresh-context reviewer with the second round's findings and
+the commits that fix them, and ask only whether each fix resolves its finding
+without breaking the surrounding code. It opens no new scope. When it reports
+no findings, the review covers the current head. When it reports any, stop and
+report them as still open; do not fix and push again without another review.
 
 ## 5. Report
 
@@ -171,6 +176,8 @@ per finding, one or two
 sentences each: what the reviewer found, and what happened to it (fixed,
 declined with the reason, or still open). Group bullets by reviewer when
 several ran. Cut praise, process narration, and anything that is not a finding.
+If the current head carries fixes no independent reviewer has checked, say
+the head is unreviewed; never present it as reviewed.
 If blocked, lead with **Independent review BLOCKED**, the failed routes and
 errors, and what the user must unblock or explicitly waive. If waived, label
 it **WAIVED**, never reviewed or passed. Always distinguish an attempted
