@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.3.2](https://github.com/killallgit/killall-skills/compare/v10.3.1...v10.3.2) (2026-12-19)
+
+### Bug Fixes
+
+* **self-improve:** prioritize reusable workflow improvements ([#73](https://github.com/killallgit/killall-skills/issues/73)) ([e37b2cf](https://github.com/killallgit/killall-skills/commit/e37b2cf563ffaa76551c13e74d4754bba94f7669))
+
 ## [10.3.1](https://github.com/killallgit/killall-skills/compare/v10.3.0...v10.3.1) (2026-12-19)
 
 ### Bug Fixes
