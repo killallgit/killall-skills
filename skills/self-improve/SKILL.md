@@ -74,6 +74,15 @@ For each, give:
 2. **Change:** What to remove, reuse, or change and where.
 3. **Next run:** Show the shorter or safer path and which steps disappear.
 
+Generalize before recommending. The evidence is specific; the improvement must
+not be. Name the kind of mistake and a fix that would help the next, different
+task or project, then test it: would someone working on something else benefit?
+A fix that only prevents this exact incident, or that states a fact about one
+repository, service or tool setup, does not belong in a shared skill. Drop it,
+or say it belongs in that project's own instructions file (`CLAUDE.md` or
+`AGENTS.md`) when it is worth keeping at all. When a skill already covers the
+point, the gap is usually that it was not used; say so instead of adding a copy.
+
 Avoid generic best practices, speculative automation, and cosmetic busywork.
 If nothing clearly warrants action, say **“No obvious improvements.”**
 

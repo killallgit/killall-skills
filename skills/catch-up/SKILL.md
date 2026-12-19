@@ -31,7 +31,10 @@ Read before writing. Cheap, and wrong summaries come from skipping it.
    away, and the user's memory will be of whichever one they last saw.
 3. **What moved without them.** Has `main` advanced? Did a PR get merged,
    reviewed, or go red? This is the part they cannot reconstruct from memory at
-   all, so it earns its place even when the answer is small.
+   all, so it earns its place even when the answer is small. Read live state
+   (what is running, deployed or published) from the system itself. A version or
+   status remembered from earlier in the session is a claim to re-check, not a
+   fact.
 4. **Trackers — only the ones this repo actually uses.** Check for wiring before
    querying, and skip any that is absent:
    - GitHub: `gh pr list`, `gh issue list`, `gh pr checks <n>` when a PR is open.
