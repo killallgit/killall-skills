@@ -94,8 +94,10 @@ merging; ask only when they differ or compatibility is unknown.
 ## PRs
 
 Use the PR numbers in the argument, each from a checkout of its branch
-(`gh pr checkout <n>`), since the CI reviewer waits watch the local `HEAD`. With
-none, use the open PR for the current branch
+(`gh pr checkout <n>`), since the CI reviewer waits watch the local `HEAD`. After
+each checkout, confirm `git branch --show-current` names the PR's `headRefName`;
+when it does not, print `[x]` and stop, because every later check would run on
+the wrong branch and pass for the wrong reason. With none, use the open PR for the current branch
 (`gh pr view --json number,title,url,headRefName,reviewDecision,body,isCrossRepository`).
 When on the default branch (or detached `HEAD`): if there are no uncommitted
 changes and no commits ahead of `origin/<default>`, stop and say there is
