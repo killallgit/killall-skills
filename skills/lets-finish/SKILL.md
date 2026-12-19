@@ -104,8 +104,13 @@ anything but remote refs:
 
 Print a very short summary, one line per item that is unfinished: an open PR
 (with draft, failing CI or requested changes when true), a branch with commits
-that are neither in a PR nor merged (`gh pr list --head <branch> --state
-merged` catches squash merges), and uncommitted changes. No diffs or history.
+that are neither in a PR nor merged, and uncommitted changes. For normal merges,
+use ancestry against the default branch. For squash merges, retrieve merged PR
+`headRefOid` values with `gh pr list --head <branch> --state merged --json headRefOid`
+and compare the branch tip: exclude it only if equal to or an ancestor of a
+merged PR head. A branch-name match alone is insufficient; report later or
+divergent commits, or ambiguous/unavailable coverage proof, as unfinished.
+No diffs or history.
 
 ```
 PR #12 fix/login: Handle expired tokens (CI failing)
