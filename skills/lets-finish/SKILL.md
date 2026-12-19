@@ -269,11 +269,16 @@ out of the commit. Push with `-u` and open the PR with `gh pr create --base
 
 ## 1. confirming ci...
 
-If you confirm `.github/workflows` is absent at the pin and no other CI applies
-to the PR, record `[-] no ci configured` for that SHA and go on. An empty
-rollup or a lookup error does not establish that exemption. Otherwise wait for
-every check on the pinned head. Checks register a few seconds after a push,
-and an early look can show none.
+Establish the expected checks before evaluating results. Read the repository's
+CI configuration for the pinned PR, including jobs from workflows that apply to
+its event, target branch and changed paths. Add checks required by the pinned
+base branch's protection and applicable server rulesets, including any required
+check provider. Use configuration and rules, not the observed rollup, to decide
+what should register. If the expected set cannot be determined, print `[x] ci
+unverified` and stop. If `.github/workflows` is absent at the pin and no other
+CI or server-required check applies, record `[-] no ci configured` for that SHA
+and go on. Otherwise wait for every expected check on the pinned head; checks
+can register at different times.
 
 Use the first waiter that exists. An error from the one you chose (`ERROR`,
 exit 3) is `[x]` with its message. Stop. Keep the head/base bracketing above,
@@ -303,7 +308,8 @@ SHA for every result. A PR-number read can report B while both reads see A;
    status per context and keep distinct check runs unless superseded.
    Poll every 5 seconds for up to 2 minutes for a nonempty list of check runs
    or statuses. Wait 10 more seconds for the rest to register, then read both
-   sources again and keep polling pending checks within the CI wait budget.
+   sources again and keep polling pending or missing expected checks within
+   the CI wait budget.
    Run a long wait in the background if the host limits foreground calls.
 
 Outcomes for the pinned SHA:
@@ -313,8 +319,8 @@ Outcomes for the pinned SHA:
   path filter can explain this; whether to merge is the user's decision. Stop.
 - Any `FAILURE`, `ERROR`, `TIMED_OUT`, `ACTION_REQUIRED`, `STARTUP_FAILURE`,
   `STALE`, or `CANCELLED`: `[x]` with those check names, and stop.
-- A timeout, pending checks, or known required checks missing at the end of
-  the wait: `[x]` with the timeout or affected check names, and stop.
+- A timeout, pending checks, or any expected check missing at the end of the
+  wait: `[x]` with the timeout or affected check names, and stop.
 - A nonempty list, all expected checks registered, and every result is
   `SUCCESS`, `SKIPPED`, or `NEUTRAL`: `[+] ci passed`.
 
@@ -364,11 +370,13 @@ is available, print `[x]` and stop for manual merge.
 Confirm local `HEAD` still matches the head pin. Resolve the default branch
 fresh from GitHub and fetch its tip as above. Immediately before `gh pr merge
 <n> --squash --match-head-commit <pinned-sha>`, re-read `headRefOid,baseRefName`.
-Stop on a changed default name or PR base. If the head changed, follow the
-head-change rule above. If the default SHA differs from the base pin or is not
-an ancestor of the pinned head, rerun the PR check (rebase if needed) and restart
-at step 1 even if the head did not move. Never update a pin in this step or
-retry against an unverified SHA. A conflict,
+Stop on a changed default name or PR base. If the default SHA differs from the
+base pin or is not an ancestor of the pinned head, invalidate CI and review and
+return to **Pin the base and head before verification**. Rerun the PR check
+(rebase if needed), pin the verified base and head there, then restart at step 1
+even if the head did not move. Otherwise, if the head changed, follow the
+head-change rule above. Never update a pin in this step or retry against an
+unverified SHA. A conflict,
 squash refusal or branch-protection refusal is `[x]` with gh's message. Keep the
 merged pin as `headRefOid` for step 7. Delete the branch there, not here, because
 a worktree holding it blocks the local delete.

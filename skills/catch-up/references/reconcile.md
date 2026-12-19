@@ -19,11 +19,16 @@ the local copy, which may be behind.
 
 Group changes by purpose, not by file: one fix spread across three files is one
 group. For each group, record `HEAD`, separate staged (`git diff --cached`) and
-unstaged (`git diff`) diffs, and the untracked path list, types, contents (or
-link targets) and modes. For all classification, capture and comparison diff
-reads, use `GIT_OPTIONAL_LOCKS=0`, `--no-textconv --no-ext-diff --binary` and
-exact literal paths. Classify from that snapshot; each group lands in exactly
-one bucket, with the evidence noted:
+unstaged (`git diff`) diffs, and a filesystem snapshot of its tracked and
+untracked paths: presence, type, mode and raw bytes (or symlink target), without
+following symlinks. For all classification, capture and comparison diff reads,
+use `GIT_OPTIONAL_LOCKS=0`, `--no-textconv --no-ext-diff --binary` and exact
+literal paths. Record assume-unchanged and skip-worktree flags (`git ls-files
+-v`: lowercase and `S`/`s`, respectively) and effective filter and text
+normalization settings (attributes and Git config). Retain flagged or converted
+paths unless the raw snapshot proves the disposition covers all worktree
+changes; diff equality alone is not proof. Classify from that snapshot; each
+group lands in exactly one bucket, with the evidence noted:
 
 - **Landed**: the result is already on `origin/<default>`. Evidence is content:
   the file matches `git show origin/<default>:<path>`, the hunk already appears
@@ -47,16 +52,19 @@ Immediately before any discard, check the whole group's exact target paths
 against the current index and filesystem. Reject a directory at a file target
 or a file or symlink blocking an ancestor; do not follow symlinks. Before
 restore, list non-indexed paths from the checkout root with `git ls-files
---others -z` (no exclude rules, so ignored files are included). Protect exact
-matches and ancestor/descendant conflicts on path-component boundaries. A
-staged deletion can leave an ignored replacement at the same path. On a
-conflict or uncertain check, retain the group and report the blocker.
+--others -z` (no exclude rules, so ignored files are included). Compare these
+entries only against tracked restore targets, protecting exact matches and
+ancestor/descendant conflicts on path-component boundaries. A staged deletion
+can leave an ignored replacement at the same path. Verify intended untracked
+cleanup targets separately as below. On a conflict or uncertain check, retain
+the group and report the blocker.
 
-Before each discard command, also match current `HEAD`, both diffs, and the
-untracked entries for the whole group against its classification snapshot. On
-any mismatch or uncertainty, retain the group and report why. If restore and
-clean are both needed, repeat the whole-group check before the second command,
-allowing only the expected effects of the first.
+Immediately before each discard command, match current `HEAD`, both diffs,
+index flags, conversion settings and the raw filesystem snapshot for the whole
+group against the classification snapshot. On any mismatch or uncertainty,
+retain the group and report why. If restore and clean are both needed, repeat
+the whole-group check before the second command, allowing only the expected
+effects of the first.
 
 - **Landed** and **Scratch**: discard only with the content evidence from
   step 2, never a name or a timestamp alone. Use `git --literal-pathspecs
