@@ -80,9 +80,10 @@ landing first (such as publication or cleanup), record the authorized later
 step and keep them pending until verified there; they are not done or deferred.
 Missing authority or an absent plan for those outcomes also blocks merge.
 
-Check the repository's publishing behavior before any merge. A request to
-finish or merge authorizes the repository's normal automatic release or
-deployment; state that consequence and proceed without a separate approval.
+Check the repository's publishing behavior for the expected PR base before
+any merge. A request to finish or merge authorizes the normal automatic
+release or deployment for that target, not a different target; state the
+consequence and proceed without a separate approval.
 Step 6's explicit authorization rule applies to manually starting or retrying
 publication, not publication triggered by the requested merge. Honor an explicit
 `no release` or `stop before release` override by stopping before an
@@ -178,12 +179,18 @@ diff and the commits:
   review fixes.
 - **Rebased.** The branch contains the default branch's latest commit:
   `git fetch origin <default>`, then `git merge-base --is-ancestor
-  origin/<default> HEAD`. When it does not, rebase onto `origin/<default>`
-  (`git rebase origin/<default>`), run the project's tests, and push to the PR
-  branch with `--force-with-lease=refs/heads/<headRefName>:<pre-rebase-pr-sha>`.
-  If the lease fails because the PR head moved, preserve the local rebase and
-  follow the head-change rule below. Never merge the default branch in or
-  rebase a branch that is not yours. After resolving a conflict, run
+  origin/<default> HEAD`. When it does not, record `git rev-parse HEAD` as
+  `<pre-rebase-local-sha>` and require a fresh PR read to show that exact
+  `headRefOid` and the expected `baseRefName`. Confirm local `HEAD` still equals
+  `<pre-rebase-local-sha>` immediately before `git rebase origin/<default>`.
+  On a PR head mismatch, follow the head-change rule below without rebasing;
+  if local `HEAD` changed, stop. Run the project's tests, recheck the expected
+  base, and push to the PR branch with
+  `--force-with-lease=refs/heads/<headRefName>:<pre-rebase-local-sha>`.
+  Never substitute a newer remote head for that lease expectation. If the
+  lease fails because the PR head moved, preserve the local rebase and follow
+  the head-change rule below. Never merge the default branch in or rebase a
+  branch that is not yours. After resolving a conflict, run
   `git diff --check origin/<default>...HEAD` and `git diff origin/<default>...HEAD | grep -nE
   '^\+(<{7}|={7}|>{7}|\|{7})'` before the push, so both look at the lines
   that go out, not the working tree or the whole tree (an unchanged `=======`
@@ -223,23 +230,29 @@ independent review. A missing dependency is not a docs-only exemption or a
 completed review; an explicit user waiver still does not bypass required human
 approval.
 
-## Pin the head before verification
+## Pin the base and head before verification
 
-Read `gh pr view <n> --json headRefOid` and safely update the PR checkout to
-match it; verify local `HEAD` and keep uncommitted or unpublished work out of
-verification (use a clean checkout or stop, never drop the work). Run the PR
-check above. After any fixes and pushes, check the resulting diff again. Before
-step 1, pin the exact checked SHA: the PR head and local `HEAD` must both
-match it.
+Read `gh pr view <n> --json headRefOid,baseRefName` before the PR check above.
+Pin `baseRefName` as the expected target for this run; stop if it differs from
+any target the user specified. Evaluate publishing against the pin. Safely
+update the PR checkout to the reported head and verify local
+`HEAD`; keep uncommitted or unpublished work out of verification (use a clean
+checkout or stop, never drop the work). Run the PR check above. After any fixes
+and pushes, check the resulting diff again. Before step 1, pin the exact checked
+SHA: the PR head and local `HEAD` must both match it and the base must still
+match the expected target.
 
-Use SHA-specific evidence where available. Bracket PR-number-based waits,
-check/status reads, and review calls with `headRefOid` reads before and after;
-both must match the pin before accepting the result. For local checks and
-reviews, confirm the checkout also stayed on the pin. Missing or mismatched
-SHA evidence never passes a gate. If the head moves (including review fixes,
-autofixes or a rebase), invalidate CI, review and exemption decisions. Safely
-update the checkout, rerun the PR check, and restart at step 1 with a new pin.
-Report CI and review outcomes against the pinned SHA.
+Use SHA-specific evidence where available. At each gate, bracket verification
+(including PR-number-based waits, check/status reads, review calls and
+exemptions) with fresh reads of both PR fields; both must match their pins.
+For local checks and reviews, confirm the checkout also stayed on the pinned
+SHA. Missing head or base evidence never passes a gate. On an unexpected base
+change, print `[x]` with the expected and actual targets and stop; do not adopt
+the new target or assume publishing authority for it. If only the head moves
+(including review fixes, autofixes or a rebase), invalidate CI, review and
+exemption decisions. Safely update the checkout, rerun the PR check, and restart
+at step 1 with a new head pin and the same base pin. Report CI and review outcomes
+against the pinned SHA.
 
 ## 0. opening PR... (only when the branch has no open PR)
 
@@ -344,13 +357,17 @@ instead; do not name a reviewer that never completed a review.
 ## 3. merging <PR title>...
 
 Check the requested-outcome list, publishing authority, and PR title and body
-once more against the pinned diff. Confirm local `HEAD` and the PR head still
-match the pin, and fetch the default branch to check its latest commit is an
-ancestor of the pin. If a final rebase is needed, use the rebase check above
-and restart verification after the push. Never update the pin in this step.
+once more against the pinned diff and expected base. Confirm local `HEAD`, PR
+head and base still match their pins, and fetch the default branch to check
+its latest commit is an ancestor of the pinned head. If a final rebase is
+needed, use the rebase check above and restart verification after the push.
+Never update either pin in this step.
 
-Run `gh pr merge <n> --squash --match-head-commit <pinned-sha>`. If the head
-moved, restart verification; never retry against an unverified SHA. A conflict,
+Immediately before `gh pr merge <n> --squash --match-head-commit <pinned-sha>`,
+read `headRefOid,baseRefName` again and require both pins to match. The merge
+command guards only the head atomically; the separate base read cannot prevent
+a retarget between the read and the merge. If only the head moved, restart
+verification; never retry against an unverified SHA. A conflict,
 squash refusal or branch-protection refusal is `[x]` with gh's message. Keep the
 merged pin as `headRefOid` for step 7. Delete the branch there, not here, because
 a worktree holding it blocks the local delete.

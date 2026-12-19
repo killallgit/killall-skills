@@ -40,21 +40,33 @@ Act only on wholly owned paths: every staged and unstaged change on a path
 must belong to the same action. Leave mixed or ambiguous paths untouched;
 if separating them would leave a PR group incomplete, retain the whole group.
 
+Immediately before any discard, check the whole group's exact target paths
+against the current index and filesystem. Reject a directory at a file target
+or a file or symlink blocking an ancestor; do not follow symlinks. Before
+restore, list non-indexed paths from the checkout root with `git ls-files
+--others -z` (no exclude rules, so ignored files are included). Protect exact
+matches and ancestor/descendant conflicts on path-component boundaries. A
+staged deletion can leave an ignored replacement at the same path. On a
+conflict or uncertain check, retain the group and report the blocker.
+
 - **Landed** and **Scratch**: discard only with the content evidence from
-  step 2, never a name or a timestamp alone. Use `git restore --source=HEAD
-  --staged --worktree` for tracked paths and `git clean -f` for untracked files,
-  using `git --literal-pathspecs` with exact file paths after `--`, never
-  directories or globs.
+  step 2, never a name or a timestamp alone. Use `git --literal-pathspecs
+  restore --source=HEAD --staged --worktree -- <paths>` for tracked paths.
+  For untracked cleanup, immediately verify each exact path is still an
+  untracked, non-ignored file (or symlink), with the type, contents (or link
+  target) and mode recorded at classification or capture. Only then use
+  `git --literal-pathspecs clean -f -- <paths>` on those files, never on
+  directories or globs. Retain the group if verification fails.
 - **PR work** on the current branch: commit only the group's paths with a
   message describing the change; leave unrelated staged work staged.
 - **PR work** for another PR:
   1. Record source `HEAD`, both source diffs (`--binary`), and the group's
-     untracked path list, contents and modes. With `GIT_OPTIONAL_LOCKS=0`,
-     export the net tracked delta with `git diff HEAD --binary -- <paths>`
-     using exact literal paths; copy untracked files separately. Use the same
-     setting for source diff reads. Never stage in the source, even with
-     `git add -N`. Retain paths whose staged and unstaged work cancels out or
-     cannot be represented unambiguously in the transfer.
+     untracked path list, types, contents (or link targets) and modes. With
+     `GIT_OPTIONAL_LOCKS=0`, export the net tracked delta with `git diff HEAD
+     --binary -- <paths>` using exact literal paths; copy untracked files
+     separately. Use the same setting for source diff reads. Never stage in the
+     source, even with `git add -N`. Retain paths whose staged and unstaged work
+     cancels out or cannot be represented unambiguously in the transfer.
   2. Apply in a clean worktree at the destination PR head. Compute the expected
      tree independently by applying the full capture to that parent in a
      temporary index, including the captured untracked files. Verify the
@@ -63,16 +75,17 @@ if separating them would leave a PR group incomplete, retain the whole group.
      PR head; prove the verified commit is its ancestor (or equal) and its
      transferred paths still match there.
   3. Immediately before discarding, match source `HEAD`, both diffs, and the
-     untracked path list, contents and modes to the snapshot. Only then discard
-     the exact transferred paths as above. If any step fails or evidence is
-     uncertain, preserve the source and report the blocker; retain any dirty
+     untracked entries to the snapshot. Apply the discard checks above before
+     discarding only the exact transferred paths. If any step fails or evidence
+     is uncertain, preserve the source and report the blocker; retain any dirty
      destination worktree too.
 - **Unclaimed**: leave in place, untouched.
 
 ## 4. Sync the branch
 
-Skip sync if it would disturb retained paths or their staging. If a transfer
-failed or mixed ownership remains, leave the source checkout as is and report it.
+Skip sync if it would disturb retained paths, their staging, or protected
+files. If a transfer failed or mixed ownership remains, leave the source
+checkout as is and report it.
 
 - **On the default branch**: `git merge --ff-only origin/<default>`.
 - **On a branch whose PR merged**: leave it; report that it landed.
