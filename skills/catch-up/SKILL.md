@@ -62,8 +62,8 @@ housekeeping, not `git-janitor`'s age-based or repository-wide branch cleanup.
 
 ## Write
 
-The user reads this at a **glance**: eyes jump from heading to heading, take the
-first line under each, and stop at the end. Shape every section for that read:
+For this summary, invoke `caveman` if available in this session; otherwise continue.
+Keep the reasons for decisions and the evidence for anything discarded. Write for a glance:
 
 - A `###` heading, then one **bold line** that summarizes the section on its own.
 - Detail below it as bullets or a table, one line per item, each item opening

@@ -43,7 +43,8 @@ Stop rather than present this session's own exploration as independent review.
 
 The reviewer reports friction with `path:line` evidence, not fixes. Re-read
 every cited spot yourself and drop what you can't confirm. Keep only
-candidates that pass the deletion test.
+candidates that pass the deletion test. If none remain, name the scope reviewed,
+report that no candidate was confirmed, and stop. No HTML report or beads are needed.
 
 ## 4. Report
 
