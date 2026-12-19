@@ -10,8 +10,8 @@ Run only on the user's explicit request. A failed command, completed response,
 or idle agent is not a reason to run this skill. Review once and stop; do not
 schedule another review or ask for approval after each error.
 
-The question is: **What friction did we observe that a small, reusable change
-could prevent next time?** This is a review, not permission to implement fixes.
+**Improve the workflow, not the incident.** What would let a fresh agent do
+similar work in fewer steps or with fewer mistakes? Recommend only; do not apply.
 
 ## Scope the evidence
 
@@ -31,19 +31,13 @@ could prevent next time?** This is a review, not permission to implement fixes.
   missing activity. Do not rerun failed or consequential commands merely to
   reproduce them for this review.
 
-## Look for preventable friction
+## Trace the detour
 
-- **Skills used:** Missing steps, incorrect or ambiguous guidance, or instructions
-  the agent repeatedly had to supply itself. Name the used skill and the specific
-  correction; do not invent a new skill when an existing one could be improved.
-- **Failed commands:** Identify the demonstrated cause. Could corrected guidance,
-  a prerequisite check, or an existing tool have prevented it? Distinguish known
-  causes from guesses; leave speculative recommendations out.
-- **Repeated work:** Would an existing tool or a small reusable script remove a
-  repeated, error-prone sequence? A one-off command alone does not justify a script.
-- **User corrections:** Did the user restate a preference, correct an assumption,
-  or redirect work? Identify where guidance would belong so it is available next
-  time, without automatically persisting it.
+Scan for command retries, user redirects, repeated manual sequences, and long
+lookups **even when every step succeeded**. Work backward from the result:
+what finally answered the question or unblocked the task? Check whether that
+route was available at the first decision point. Separate avoidable work from
+steps that supplied necessary evidence.
 
 Group repeated instances by root cause. Exclude intentional failure demonstrations,
 expected red-phase regression tests, anticipated probes, user cancellations,
@@ -51,14 +45,34 @@ normal investigation, and resolved failures that reveal no remaining gap.
 Do not blanket-ignore a command or exit code: expectedness depends on the task.
 When intent is unclear, do not interrupt the user just to classify an error.
 
+## Choose the smallest reusable fix
+
+For each detour, check these options before proposing new instructions:
+
+- **Remove the cause.** If `AGENTS.md` or other guidance sent the agent astray,
+  verify it against the source of truth. Delete or replace the stale direction
+  rather than appending an exception.
+- **Fix the skill involved.** Inspect the relevant step. Where did it lead the
+  agent off course or leave it guessing? Change the trigger, lookup order, or
+  stopping condition to surface an existing shortcut at the point of use.
+- **Script repeatable work.** Check for an existing command first. If a recurring
+  sequence is mechanical, name the inputs, the steps a script would replace,
+  and the result it should return. One failed command alone isn't enough.
+- **Use a hook for an automatic check.** Name the supported event and the
+  deterministic check that should run every time. Keep judgment calls manual.
+
+Test the fix on a different example of the same task. If changing the filenames,
+flags, or inputs makes the advice useless, drop it. Add prose only for a durable
+rule the agent cannot discover cheaply, scoped to where the decision happens.
+
 ## Give a short review and checkpoint
 
-Recommend at most three changes, prioritizing clear recurring or consequential
-friction. Each recommendation must explain:
+Recommend at most three changes, ranked by recurring effort or risk avoided.
+For each, give:
 
-1. **Observed friction:** Specific evidence from this session.
-2. **Smallest improvement:** What to change and where; prefer existing resources.
-3. **Expected benefit:** The observed mistake or repeated work it would prevent.
+1. **Detour:** Session evidence and the cause shared by similar tasks.
+2. **Change:** What to remove, reuse, or change and where.
+3. **Next run:** Show the shorter or safer path and which steps disappear.
 
 Avoid generic best practices, speculative automation, and cosmetic busywork.
 If nothing clearly warrants action, say **“No obvious improvements.”**
