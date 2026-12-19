@@ -79,7 +79,8 @@ HEAD equal to the freshly fetched origin tip**. Restored local edits may still
 make the tree dirty; say so rather than claiming it is clean. This is a snapshot
 of origin at fetch time, not a guarantee against later remote changes.
 
-Keep the final response to a short status line and only meaningful leftovers:
+For the receipt, invoke `caveman` if available in this session; otherwise continue.
+Give a short status line and only meaningful leftovers:
 
 - **Status:** branch, synchronized or blocked, clean or dirty.
 - **Leftovers:** group staged/unstaged/untracked changes by purpose, with paths
