@@ -89,6 +89,14 @@
       "version": "10.4.0"
     },
     {
+      "name": "source-attribution",
+      "source": "./skills/source-attribution",
+      "description": "Cite facts retrieved from outside the conversation with an italic source tag at the end of each claim. Use whenever an answer relies on recalled memories, Beads or other tickets, repo files, docs, web pages, tool results, or subagent findings.",
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "10.4.0"
+    },
+    {
       "name": "wait-for-action",
       "source": "./skills/wait-for-action",
       "description": "Wait for observable GitHub PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.",
@@ -114,6 +122,7 @@
         "./logseq",
         "./rust-app",
         "./self-improve",
+        "./source-attribution",
         "./wait-for-action"
       ]
     }

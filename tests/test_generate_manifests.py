@@ -94,7 +94,8 @@ def test_repository_catalogs_publish_only_retained_skills():
     root = Path(__file__).resolve().parents[1]
     expected = [
         "architectural-review", "catch-up", "clean-tree", "git-janitor",
-        "independent-review", "kustomize", "lets-finish", "logseq", "rust-app", "self-improve", "wait-for-action",
+        "independent-review", "kustomize", "lets-finish", "logseq", "rust-app",
+        "self-improve", "source-attribution", "wait-for-action",
     ]
     assert [skill.name for skill in read_skills(root / "skills")] == expected
     files = generated_files(root)
@@ -112,6 +113,13 @@ def test_repository_catalogs_publish_only_retained_skills():
     bundle = root / "skills/.cursor-plugin/plugin.json"
     assert bundle.read_text() == files[bundle]
     assert json.loads(files[bundle])["skills"] == [f"./{name}" for name in expected]
+
+
+def test_source_attribution_is_model_invoked_and_hidden_from_supported_slash_menus():
+    path = Path(__file__).resolve().parents[1] / "skills/source-attribution/SKILL.md"
+    text = path.read_text()
+    assert yaml.safe_load(text.split("---", 2)[1])["user-invocable"] is False
+    assert parse_skill(text).user_only is False
 
 
 def test_standalone_plugins_are_opt_in_and_only_in_claude_codex_catalog():

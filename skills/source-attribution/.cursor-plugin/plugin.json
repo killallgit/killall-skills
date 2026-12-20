@@ -1,0 +1,4 @@
+{
+  "name": "source-attribution",
+  "description": "Cite facts retrieved from outside the conversation with an italic source tag at the end of each claim. Use whenever an answer relies on recalled memories, Beads or other tickets, repo files, docs, web pages, tool results, or subagent findings."
+}

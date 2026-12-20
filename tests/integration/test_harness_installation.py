@@ -82,7 +82,8 @@ def test_claude_installs_manual_self_improve_skill(distribution, tmp_path):
 @pytest.mark.parametrize(("plugin", "skill_names"), [
     ("killall-skills", [
         "architectural-review", "catch-up", "clean-tree", "git-janitor",
-        "independent-review", "kustomize", "lets-finish", "logseq", "rust-app", "self-improve", "wait-for-action",
+        "independent-review", "kustomize", "lets-finish", "logseq", "rust-app",
+        "self-improve", "source-attribution", "wait-for-action",
     ]),
     ("independent-review", ["independent-review"]),
     ("self-improve", ["self-improve"]),
