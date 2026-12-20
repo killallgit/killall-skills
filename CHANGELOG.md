@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.5.1](https://github.com/killallgit/killall-skills/compare/v10.5.0...v10.5.1) (2026-12-20)
+
+### Bug Fixes
+
+* **lets-finish:** separate CI and review gates ([#77](https://github.com/killallgit/killall-skills/issues/77)) ([d3d3427](https://github.com/killallgit/killall-skills/commit/d3d3427568dd6c935d55eb3b83e9255c40f2453d))
+
 ## [10.5.0](https://github.com/killallgit/killall-skills/compare/v10.4.0...v10.5.0) (2026-12-20)
 
 ### Features
