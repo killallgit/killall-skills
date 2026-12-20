@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.6.0](https://github.com/killallgit/killall-skills/compare/v10.5.1...v10.6.0) (2026-12-20)
+
+### Features
+
+* **ci:** run checks for GitHub merge groups ([#78](https://github.com/killallgit/killall-skills/issues/78)) ([b2277f2](https://github.com/killallgit/killall-skills/commit/b2277f287d2a37694b9c2c2c84944ae89f1cc132))
+
 ## [10.5.1](https://github.com/killallgit/killall-skills/compare/v10.5.0...v10.5.1) (2026-12-20)
 
 ### Bug Fixes
