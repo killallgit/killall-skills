@@ -1,0 +1,4 @@
+{
+  "name": "rust-app",
+  "description": "House defaults for Rust applications - project layout, dependency injection, clap arguments, config files, env vars, .env and secrets, logging, errors, tests, and clean shutdown. Use when starting a Rust project, or when adding or changing any of these in an existing one."
+}

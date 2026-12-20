@@ -10,6 +10,7 @@
     "./kustomize",
     "./lets-finish",
     "./logseq",
+    "./rust-app",
     "./self-improve",
     "./wait-for-action"
   ]

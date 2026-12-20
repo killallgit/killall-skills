@@ -105,6 +105,18 @@
       "version": "10.3.5"
     },
     {
+      "name": "rust-app",
+      "source": "./",
+      "description": "House defaults for Rust applications - project layout, dependency injection, clap arguments, config files, env vars, .env and secrets, logging, errors, tests, and clean shutdown. Use when starting a Rust project, or when adding or changing any of these in an existing one.",
+      "strict": false,
+      "skills": [
+        "./skills/rust-app"
+      ],
+      "category": "workflow",
+      "homepage": "https://github.com/killallgit/killall-skills",
+      "version": "10.3.5"
+    },
+    {
       "name": "self-improve",
       "source": "./",
       "description": "Review this session for evidence-backed workflow improvements, only when the user explicitly requests self-improve. Identify preventable friction in skills, commands, repeated work, and user corrections; recommend changes without applying them.",
@@ -142,6 +154,7 @@
         "./skills/kustomize",
         "./skills/lets-finish",
         "./skills/logseq",
+        "./skills/rust-app",
         "./skills/self-improve",
         "./skills/wait-for-action"
       ],

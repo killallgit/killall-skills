@@ -43,7 +43,6 @@ def checkout(tmp_path):
     shutil.copy2(ROOT / ".release-it.mjs", clone / ".release-it.mjs")
     shutil.copytree(ROOT / ".github/release-hooks", clone / ".github/release-hooks")
     git(clone, "config", "core.hooksPath", ".github/release-hooks")
-    (clone / "README.md").write_text("<!-- skills:start -->\n<!-- skills:end -->\n")
     (clone / "CHANGELOG.md").write_text("# Changelog\n")
     (clone / ".gitignore").write_text("node_modules\n")
     (clone / "node_modules").symlink_to(ROOT / "node_modules", target_is_directory=True)
