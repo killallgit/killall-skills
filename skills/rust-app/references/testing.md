@@ -5,7 +5,7 @@ Because dependencies are injected, a test passes in what it needs: no env vars, 
 - **Decisions in `core`**: unit tests beside the code, calling it with plain values.
 - **Code that uses an outside system**: pass a small fake that implements the trait, as below.
 - **Configuration**: build the struct directly, `Server { port: 0, ..Server::default() }`, and pass the narrowest piece the code takes.
-- **Settings the application wires up**: pass `MyappSettings::load` a `Cli` from `Cli::parse_from(["myapp", "--server.port", "9000"])`, a temporary directory and a `HashMap` of variables. Test our mapping from flag to setting; the crates test their own parsing and precedence.
+- **Settings the application wires up**: pass `MyappSettings::load` a `Cli` from `Cli::parse_from(["myapp", "--server.port", "9000"])`, a temporary directory and a `HashMap` of variables. Set `cli.config = None` after parsing, because clap reads `MYAPP_CONFIG` from the machine running the tests. Test our mapping from flag to setting; the crates test their own parsing and precedence.
 - **Public behaviour**: integration tests in `tests/`, which can only use what `lib.rs` exports.
 
 Name a test for what it asserts, and match on the error variant instead of its text.
@@ -47,7 +47,7 @@ mod tests {
 
 ## Running them separately
 
-- `cargo test --lib` runs the unit tests, and `cargo test --test '*'` the integration tests.
+- `cargo test --lib --bins` runs the unit tests, and `cargo test --test '*'` the integration tests.
 - Mark tests that are slow or need a network or real service `#[ignore = "needs the rates API"]`. `cargo test` skips them; `cargo test -- --ignored` runs only them.
 
 ## Pitfalls

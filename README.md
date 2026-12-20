@@ -51,8 +51,9 @@ Plugins do not include the agents. From a local checkout, run:
 ./scripts/install-agents.sh
 ```
 
-It asks whether to install globally or for the current project, and links to this
-checkout, so keep it in place. Pi also needs a subagent extension.
+It asks whether to install globally or for the project in the current directory, so
+run it by its full path from another project. The agents are links to this
+checkout; keep it in place. Pi also needs a subagent extension.
 
 An agent's read-only instructions and tool list are not a security boundary. Use
 a read-only session or a sandbox when writes must be prevented.

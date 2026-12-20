@@ -22,7 +22,7 @@ Commit a `config.example.yaml` showing the settings people are likely to change,
 
 ```rust
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use config::{Config, ConfigError, Environment, File};
 use serde::Deserialize;
@@ -61,10 +61,8 @@ impl MyappSettings {
     ) -> Result<Self, ConfigError> {
         variables.remove("MYAPP_CONFIG");
 
-        let file = match &cli.config {
-            Some(chosen) => File::from(chosen.as_path()),
-            None => File::from(default_dir.join("config")).required(false),
-        };
+        let path = cli.config.clone().or_else(|| default_file(default_dir));
+        let file: Vec<_> = path.map(File::from).into_iter().collect();
         Config::builder()
             .add_source(file)
             .add_source(
@@ -79,6 +77,13 @@ impl MyappSettings {
             .build()?
             .try_deserialize()
     }
+}
+
+fn default_file(dir: &Path) -> Option<PathBuf> {
+    ["config.yaml", "config.toml", "config.json"]
+        .map(|name| dir.join(name))
+        .into_iter()
+        .find(|path| path.exists())
 }
 ```
 
@@ -98,5 +103,6 @@ With this many layers, people will ask which value won. A `myapp config show` co
 - **Use `snake_case` keys in every format.** Env names are lowercased, so they never match a `camelCase` key.
 - **Leave `try_parsing` off.** Numbers and booleans already convert to the field's type. Turning it on rewrites strings that look numeric: a token of `00123` becomes `123`.
 - **Keep lists in the config file.** An env var holding `a,b` does not load into a `Vec`. If a list must come from env, use `.try_parsing(true).list_separator(",").with_list_parse_key("tags")`; without the key, every string setting is split into a list. This accepts the `try_parsing` problem above.
-- **Keep one config file in the default directory.** When several formats are present, only one is loaded, with no warning.
+- **Look for the default file before adding it**, as `default_file` does. `File::required(false)` also hides a file that exists but cannot be read, so the app starts with defaults instead of the user's settings.
+- **Keep one config file in the default directory.** When several formats are present, only the first is loaded, with no warning.
 - **Use `etcetera::choose_base_strategy`.** `dirs::config_dir()` returns `~/Library/Application Support` on macOS.

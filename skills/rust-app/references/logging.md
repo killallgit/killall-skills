@@ -10,7 +10,7 @@ Crates: `tracing`, `tracing-subscriber` with `json`, and `tracing-appender` for 
 
 - A simple application can support only `text`: delete `Format`, the `format` field, the format flags and the `json` feature, and have `output` return `layer.boxed()`.
 - Logs go to stderr. Stdout is for the program's output, so it can be piped.
-- `level` applies to the application's own crates. Dependencies log at `warn` and above.
+- `level` applies to the application's own crates. Dependencies log at `warn` and above, or only `error` when `level` is `error`.
 - Record values as fields, `info!(port, "started")`, so `json` output can be queried.
 
 ```rust

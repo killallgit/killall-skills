@@ -66,6 +66,7 @@ impl MyappCtx {
 ## `main.rs`
 
 ```rust
+use std::collections::HashMap;
 use std::process::ExitCode;
 
 use anyhow::{Context, bail};
@@ -98,11 +99,19 @@ fn load_dotenv() -> anyhow::Result<()> {
 #[tokio::main]
 async fn run(cli: Cli) -> anyhow::Result<()> {
     let config_dir = etcetera::choose_base_strategy()?.config_dir().join("myapp");
-    let ctx = MyappCtx::load(&cli, &config_dir, std::env::vars().collect())?;
+    let ctx = MyappCtx::load(&cli, &config_dir, variables())
+        .context("could not load the configuration")?;
     logging::init(&ctx.settings.logging).context("could not start logging")?;
 
     // build the adapters from ctx and inject them into core
     Ok(())
+}
+
+/// Leaves out variables that are not Unicode; `std::env::vars` panics on them.
+fn variables() -> HashMap<String, String> {
+    std::env::vars_os()
+        .filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)))
+        .collect()
 }
 ```
 
