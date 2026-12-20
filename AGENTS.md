@@ -1,6 +1,7 @@
 # Rules
 
 - Killall skills is a public skills and plugin repository. Do not publish personal or work-related information.
+- End each claim based on retrieved information with a short italic source tag, e.g. `*(agentmemory)*`, `*(beads: id)*`, or `*(docs/file.md)*`. Leave user-provided facts untagged. If a strict output schema cannot accommodate citations, preserve the schema.
 
 # Supported tools
 - Claude Code and Codex are supported; CI checks marketplace acceptance/installation.

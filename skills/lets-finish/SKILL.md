@@ -92,10 +92,33 @@ determined, stop before merge. If the user requested a particular version, relea
 level, or deployment target, compare it with the automatic result before
 merging; ask only when they differ or compatibility is unknown.
 
+## Resolve the forge
+
+Before the first forge command, inspect `git remote -v` and the current branch's
+tracking remote. Identify the intended PR base from the user's target, branch
+tracking, and repository guidance. With forks, verify the head and base
+repositories separately and use the base for PR operations; a push remote or
+`origin` is not necessarily the base. Resolve a bare PR number against the
+verified base, not a CLI default. Recheck the target for each repository or PR.
+
+- **GitHub:** Use `gh` against the verified host and repository. The `gh`
+  examples below are GitHub-specific.
+- **Forgejo:** Use `tea` for forge operations, not `gh` or GitHub-only CI and
+  review helpers. Select the matching configured login and repository explicitly
+  (for example, `tea pulls --login <login> --repo <owner>/<repo>`). Use the
+  repository's documented workflow for equivalent gates. Stop before automated
+  merge if you cannot verify required checks and reviews or enforce the pinned
+  merge target and head server-side. A CLI substitution does not waive any gate.
+
+For an unfamiliar host, verify the forge from repository guidance or read-only
+server metadata; do not guess from the hostname. If the target, forge, or
+matching login cannot be established, or its CLI is unavailable, stop and report
+what is missing. Do not fall back to another remote, login, or CLI.
+
 ## What is here
 
 When the user gave no PR numbers and this session has not been working on
-anything, survey the repository before any other step, without changing
+anything, survey the repository after resolving its forge, without changing
 anything but remote refs:
 
 - `git fetch --prune`
@@ -122,6 +145,24 @@ main: 3 uncommitted files under docs/
 What to finish is clear when the only item is one non-draft PR or one branch:
 continue with it. With no items, say there is nothing to finish and stop.
 Otherwise ask which to finish and wait.
+
+## Repository rules
+
+For each target repository, before changing its worktree or PR, read its
+`AGENTS.md`, `CLAUDE.md`, and any scoped instructions for touched paths. Follow
+pointers to repository-local skills and release or contribution docs. Check
+for a local `lets-finish` or other landing, review, and release skills in the
+repository's skill directories (such as `.claude/skills/`, `.agents/skills/`,
+or `skills/`); read the relevant ones even if the host did not load them.
+An installed or pasted copy is not a substitute for the repository's own rules.
+
+Use that guidance to identify the repository's checks, reviewer requirements,
+merge method, and publication process. Keep stricter repository gates; local
+guidance cannot waive this workflow's safety checks. Check the verified default
+branch's rules too when a PR changes those rules, so unmerged changes cannot
+relax their own landing gate. Recheck guidance if the repository or applicable
+paths change. If requirements conflict or cannot be verified, stop and name the
+conflict or missing evidence before changing the worktree or PR.
 
 ## PRs
 
@@ -223,8 +264,7 @@ can make, or a conflict you cannot resolve), and stop.
 ## Dependency availability
 
 Use dependencies only when available; never install skills or tools
-automatically. If `wait-for-action` is absent, use step 1's waiter fallbacks.
-If `independent-review` is absent and review is required, print
+automatically. If `independent-review` is absent and review is required, print
 `[x] review blocked: independent-review unavailable` and stop before merge,
 release or deployment. Ask the user to make it available or explicitly waive
 independent review. A missing dependency is not a docs-only exemption or a
@@ -269,60 +309,43 @@ out of the commit. Push with `-u` and open the PR with `gh pr create --base
 
 ## 1. confirming ci...
 
-Establish the expected checks before evaluating results. Read the repository's
-CI configuration for the pinned PR, including jobs from workflows that apply to
-its event, target branch and changed paths. Add checks required by the pinned
-base branch's protection and applicable server rulesets, including any required
-check provider. Use configuration and rules, not the observed rollup, to decide
-what should register. If the expected set cannot be determined, print `[x] ci
-unverified` and stop. If `.github/workflows` is absent at the pin and no other
-CI or server-required check applies, record `[-] no ci configured` for that SHA
-and go on. Otherwise wait for every expected check on the pinned head; checks
-can register at different times.
+Establish the expected CI set from the repository configuration for the pinned
+PR: include CI jobs applicable to its event, target branch and changed paths,
+plus checks required by the pinned base's protection or rulesets. Honor any
+required check provider. A review bot's check belongs here if server rules
+require it or the project explicitly makes it a CI gate. Other bot review
+activity belongs to step 2, even if it shows up as a check run or status. Use
+configuration and rules, not the observed rollup or check names alone, to make
+this distinction. If the expected set cannot be determined, print `[x] ci
+unverified` and stop. If the set is known to be empty, record `[-] no ci
+configured` for that SHA and go on.
 
-Use the first waiter that exists. An error from the one you chose (`ERROR`,
-exit 3) is `[x]` with its message. Stop. Keep the head/base bracketing above,
-but require CI evidence fetched by the pinned SHA or explicitly tied to that
-SHA for every result. A PR-number read can report B while both reads see A;
-`gh pr checks <n>` alone cannot establish any outcome for A.
+Poll only the expected set. Use `gh api --paginate` to read all pages from
+`repos/<base-repo>/commits/<pinned-sha>/check-runs?filter=all&per_page=100`
+and `repos/<base-repo>/commits/<pinned-sha>/statuses?per_page=100`. Match by
+check and provider where required. Use the latest matching status per context
+and keep distinct check runs unless superseded. Keep the head/base bracketing above;
+`gh pr checks <n>` is not SHA-bound. A mixed activity waiter such as
+`wait-for-action` can observe optional bot work but cannot decide or delay this
+gate.
 
-1. **`wait-for-action`**, when that skill is available in this session. Read
-   it, resolve its absolute directory, and run
-   `python3 "<wait-for-action-dir>/scripts/wait_for_action.py" --pr <n>`
-   with the target checkout as the working directory, not the skill directory.
-   Outside a checkout, also pass `--repo OWNER/REPO` explicitly.
-   Use a background call when needed. Require `summary.json` `head` and
-   `activity.json` `head.headRefOid` to match the pin before using the
-   SHA-scoped results. Use the summary's pending and failed results and the
-   activity's check runs and commit statuses to enforce the outcomes below.
-   `DONE` alone is not CI approval: a bot review can settle the wait without
-   any checks. Step 2 independently decides whether review is required.
-2. **Another preferred waiter**, when that skill is not available. Look for a
-   skill or tool in this session whose job is waiting for GitHub Actions or
-   CI checks to finish. If its evidence is not complete and SHA-bound, use it
-   only to wait, then read the pinned results as below.
-3. **`gh`**, when neither exists or to get pinned results after another waiter.
-   Read all pages with `gh api --paginate` from
-   `repos/<base-repo>/commits/<pinned-sha>/check-runs?per_page=100` and
-   `repos/<base-repo>/commits/<pinned-sha>/statuses?per_page=100`. Use the latest
-   status per context and keep distinct check runs unless superseded.
-   Poll every 5 seconds for up to 2 minutes for a nonempty list of check runs
-   or statuses. Wait 10 more seconds for the rest to register, then read both
-   sources again and keep polling pending or missing expected checks within
-   the CI wait budget.
-   Run a long wait in the background if the host limits foreground calls.
+Poll every five seconds. Allow two minutes for the first expected check to
+register; then wait up to 15 minutes total for the whole expected set. Apply
+these outcomes to the pinned SHA and only to that set:
 
-Outcomes for the pinned SHA:
+- Evidence is unreadable, mismatched, or cannot be matched unambiguously to
+  the expected checks: `[x] ci unverified`; stop.
+- No expected checks registered after two minutes: `[x] no expected checks
+  started`; stop. An optional bot's check does not count.
+- An expected check is `FAILURE`, `ERROR`, `TIMED_OUT`, `ACTION_REQUIRED`,
+  `STARTUP_FAILURE`, `STALE`, or `CANCELLED`: `[x]` with its name; stop.
+- An expected check is pending or missing when the budget ends: `[x]` with its
+  name; stop.
+- Every expected check registered and is `SUCCESS`, `SKIPPED`, or `NEUTRAL`:
+  `[+] ci passed`. An optional bot's check cannot change this outcome; evaluate
+  any review verdict or findings separately in step 2.
 
-- An unreadable or mismatched result is `[x] ci unverified`; stop.
-- No check runs or statuses registered: `[x] no checks started`. Note that a
-  path filter can explain this; whether to merge is the user's decision. Stop.
-- Any `FAILURE`, `ERROR`, `TIMED_OUT`, `ACTION_REQUIRED`, `STARTUP_FAILURE`,
-  `STALE`, or `CANCELLED`: `[x]` with those check names, and stop.
-- A timeout, pending checks, or any expected check missing at the end of the
-  wait: `[x]` with the timeout or affected check names, and stop.
-- A nonempty list, all expected checks registered, and every result is
-  `SUCCESS`, `SKIPPED`, or `NEUTRAL`: `[+] ci passed`.
+Use a background call if the host limits foreground waits.
 
 ## 2. confirming review...
 
@@ -343,12 +366,15 @@ When one is needed:
   must be fixed on the pin or declined with a recorded reason. An aggregate
   `reviewDecision`, a blocked attempt, or an older verdict does not prove
   coverage. Name the reviewer.
-- **Otherwise**, including when findings remain open, invoke the
-  `independent-review` skill. It tries CI reviewers and viable fresh-context
-  local alternatives. Accept its verdict only for the pin and only when its
-  findings meet the same resolution rule. If all routes fail, print `[x]
-  review blocked` with the failures and stop; self-review and passing tests
-  cannot substitute. Findings still open are `[x] review not done`; stop.
+- **Otherwise**, including when findings remain open, invoke
+  `independent-review` with the pinned SHA and step 1's outcome. It checks for
+  existing verdicts and falls back to fresh-context local review without
+  waiting on an optional bot. A specifically required reviewer is not
+  replaceable without an explicit waiver. Accept the verdict only for the pin
+  and only when its findings meet the same resolution rule. If all routes fail,
+  print `[x] review blocked` with the failures and stop; self-review and
+  passing tests cannot substitute. Findings still open are `[x] review not
+  done`; stop.
 
 If human approval is required, verify `APPROVED` and approval covering the
 pinned SHA, including when independent review is waived; otherwise print
@@ -361,11 +387,21 @@ instead; do not name a reviewer that never completed a review.
 ## 3. merging <PR title>...
 
 Check the requested-outcome list, publishing authority, and PR title and body
-once more against the pinned diff and default base. The merge command's head
-CAS is not a base CAS: a fresh PR read cannot prevent a concurrent retarget.
-Automated merge requires a server-side guard that enforces the pinned default
-branch as the merge target, regardless of publication risk. If no such guard
-is available, print `[x]` and stop for manual merge.
+once more against the pinned diff and default base. Recheck for newly submitted
+review findings on the pin without waiting for optional bots. If any applicable
+findings are unresolved, return to step 2.
+
+Prefer server-side enforcement of both the pinned head and default branch.
+GitHub's `--match-head-commit` enforces the head only; a fresh PR read narrows
+but does not eliminate the retarget race. If no server-side base guard exists,
+an explicit request to release authorizes a judgment call. Proceed with
+GitHub's head-pinned squash merge if the immediate default/base checks below
+pass and there is no concrete sign of a retarget, ambiguous release destination,
+or delayed merge that would outlive those checks. Briefly state the basis for
+proceeding or name the evidence that blocks it; do not ask again solely because
+a server-side base pin is unavailable. This does not override repository rules,
+required checks or reviews, or the exact-head requirement. Without an explicit
+release request or a base guard, print `[x]` and stop for manual merge.
 
 Confirm local `HEAD` still matches the head pin. Resolve the default branch
 fresh from GitHub and fetch its tip as above. Immediately before `gh pr merge
@@ -380,7 +416,12 @@ unverified SHA. A conflict,
 squash refusal or branch-protection refusal is `[x]` with gh's message. Keep the
 merged pin as `headRefOid` for step 7. Delete the branch there, not here, because
 a worktree holding it blocks the local delete.
-Then `git fetch --prune`. `[+] merged <PR title>`.
+After the command, confirm the PR is merged into the pinned default branch.
+Then `git fetch --prune` and verify that the PR's reported merge commit is
+reachable from the fetched default branch. If either check fails, report the
+actual outcome and stop before manual publication or cleanup. Observe any
+publication that already started; do not trigger a retry. Otherwise print
+`[+] merged <PR title>`.
 
 ## 4. finding tickets|beads...
 
