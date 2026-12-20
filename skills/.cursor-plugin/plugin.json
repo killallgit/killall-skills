@@ -12,6 +12,7 @@
     "./logseq",
     "./rust-app",
     "./self-improve",
+    "./source-attribution",
     "./wait-for-action"
   ]
 }
