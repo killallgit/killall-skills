@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.4.0](https://github.com/killallgit/killall-skills/compare/v10.3.5...v10.4.0) (2026-12-20)
+
+### Features
+
+* **rust-app:** add house defaults for Rust applications ([#75](https://github.com/killallgit/killall-skills/issues/75)) ([0ed4d14](https://github.com/killallgit/killall-skills/commit/0ed4d14c0b320bf300be0d83a22ad4d1b6b3c795))
+
 ## [10.3.5](https://github.com/killallgit/killall-skills/compare/v10.3.4...v10.3.5) (2026-12-19)
 
 ### Bug Fixes
