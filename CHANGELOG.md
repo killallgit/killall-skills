@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.7.0](https://github.com/killallgit/killall-skills/compare/v10.6.0...v10.7.0) (2026-12-20)
+
+### Features
+
+* **rust-app:** adopt the patterns in existing projects one topic at a time ([#79](https://github.com/killallgit/killall-skills/issues/79)) ([e879208](https://github.com/killallgit/killall-skills/commit/e879208ead14182c78de934a59324649eea0c629))
+
 ## [10.6.0](https://github.com/killallgit/killall-skills/compare/v10.5.1...v10.6.0) (2026-12-20)
 
 ### Features
