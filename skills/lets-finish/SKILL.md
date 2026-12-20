@@ -394,11 +394,14 @@ findings are unresolved, return to step 2.
 Prefer server-side enforcement of both the pinned head and default branch.
 GitHub's `--match-head-commit` enforces the head only; a fresh PR read narrows
 but does not eliminate the retarget race. If no server-side base guard exists,
-an explicit request to release authorizes GitHub's head-pinned squash merge
-with the immediate default/base checks below. State the limitation and proceed
-without asking again. This does not override repository rules, required checks
-or reviews, or the exact-head requirement. Without an explicit release request
-or a base guard, print `[x]` and stop for manual merge.
+an explicit request to release authorizes a judgment call. Proceed with
+GitHub's head-pinned squash merge if the immediate default/base checks below
+pass and there is no concrete sign of a retarget, ambiguous release destination,
+or delayed merge that would outlive those checks. Briefly state the basis for
+proceeding or name the evidence that blocks it; do not ask again solely because
+a server-side base pin is unavailable. This does not override repository rules,
+required checks or reviews, or the exact-head requirement. Without an explicit
+release request or a base guard, print `[x]` and stop for manual merge.
 
 Confirm local `HEAD` still matches the head pin. Resolve the default branch
 fresh from GitHub and fetch its tip as above. Immediately before `gh pr merge
