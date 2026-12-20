@@ -17,7 +17,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "catch-up",
@@ -29,7 +29,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "clean-tree",
@@ -41,7 +41,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "git-janitor",
@@ -53,7 +53,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "independent-review",
@@ -65,7 +65,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "kustomize",
@@ -77,7 +77,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "lets-finish",
@@ -89,7 +89,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "logseq",
@@ -101,7 +101,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "rust-app",
@@ -113,7 +113,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "self-improve",
@@ -125,7 +125,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "source-attribution",
@@ -137,7 +137,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "wait-for-action",
@@ -149,7 +149,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     },
     {
       "name": "killall-skills",
@@ -172,7 +172,7 @@
       ],
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
-      "version": "10.4.0"
+      "version": "10.5.0"
     }
   ]
 }

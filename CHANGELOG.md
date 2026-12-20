@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.5.0](https://github.com/killallgit/killall-skills/compare/v10.4.0...v10.5.0) (2026-12-20)
+
+### Features
+
+* add source-attribution skill ([#76](https://github.com/killallgit/killall-skills/issues/76)) ([c715778](https://github.com/killallgit/killall-skills/commit/c7157781c0cdd8803fa4409547ac0d3707ece54a))
+
 ## [10.4.0](https://github.com/killallgit/killall-skills/compare/v10.3.5...v10.4.0) (2026-12-20)
 
 ### Features
