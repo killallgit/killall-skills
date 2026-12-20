@@ -6,7 +6,17 @@ user-invocable: false
 
 # Rust applications
 
-These are defaults, not rules. Take the parts that fit, and adapt them when the project has a reason to differ. In an existing project, use the parts the task touches, fit them to what is there, and keep the names users already depend on.
+These are defaults, not rules. Take the parts that fit, and adapt them when the project has a reason to differ.
+
+## Existing projects
+
+Never rewrite an existing project to match these files. Each topic stands alone, so adopt them one at a time and only when the user wants them.
+
+1. **Audit before changing.** Compare the project with each topic and list the differences, one line each, marked as cheap and self-contained (toolchain file, lints, error types, logging) or visible to users (config files, env var names, flags, output). Change nothing yet.
+2. **The user picks.** Offer the list and let them choose which differences to close, or none. A difference is not a defect: the project may differ for a reason, and a topic that does not apply (a CLI has no use for `services.md`) is skipped without comment.
+3. **Keep names users depend on.** Existing flags, env vars, config paths, exit codes and public types stay. Add the new name beside the old and keep the old working; remove it only when the user says so.
+4. **One topic per change.** Each adopted topic is its own commit or PR, so it can be reviewed or reverted alone.
+5. **When the task touches a topic, follow what is there.** Adding a flag to a project with its own flag conventions uses those conventions, not the ones here.
 
 ## One setting, three names
 
