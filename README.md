@@ -83,3 +83,18 @@ Every merge to `main` releases. The version comes from the squash commit's
 Conventional Commit type; anything that is not `feat:` or breaking is a patch.
 `task release` retries a failed release. If only the GitHub Release is missing,
 run `gh release create vX.Y.Z --verify-tag --generate-notes --title vX.Y.Z`.
+
+### Merge queue
+
+Until a queue is enabled, rebase onto the latest `main` when it moves, rerun
+CI, then squash-merge. Before enforcing a queue, verify there is a protected
+path for the release workflow to land its version-bump commit on `main`. It
+currently pushes that commit directly with `GITHUB_TOKEN`; CI on the queued
+merge does not cover the later version bump.
+
+Once that release path is verified, create a repository ruleset targeting
+`main` in **Settings → Rules → Rulesets**. Require the `manifests` and
+`installation` checks from GitHub Actions and enable **Require merge queue**
+with the squash merge method. Both checks already run on `merge_group`.
+Publication runs only on `main` after a push or manual dispatch, never on a
+queue candidate. See [GitHub’s merge queue setup guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue).

@@ -3,6 +3,9 @@ name: checks and release
 on:
   workflow_dispatch:
   pull_request:
+  merge_group:
+    types: [checks_requested]
+    branches: [main]
   push:
     branches: [main]
 
