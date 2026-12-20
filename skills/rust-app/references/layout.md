@@ -67,6 +67,7 @@ impl MyappCtx {
 
 ```rust
 use std::collections::HashMap;
+use std::ffi::OsStr;
 use std::process::ExitCode;
 
 use anyhow::{Context, bail};
@@ -107,11 +108,15 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Leaves out variables that are not Unicode; `std::env::vars` panics on them.
+/// `std::env::vars` panics on any value that is not Unicode, even an unrelated one.
 fn variables() -> HashMap<String, String> {
     std::env::vars_os()
-        .filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)))
+        .map(|(name, value)| (lossy(&name), lossy(&value)))
         .collect()
+}
+
+fn lossy(text: &OsStr) -> String {
+    text.to_string_lossy().into_owned()
 }
 ```
 
