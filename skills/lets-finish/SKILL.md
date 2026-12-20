@@ -389,11 +389,16 @@ instead; do not name a reviewer that never completed a review.
 Check the requested-outcome list, publishing authority, and PR title and body
 once more against the pinned diff and default base. Recheck for newly submitted
 review findings on the pin without waiting for optional bots. If any applicable
-findings are unresolved, return to step 2. The merge command's head
-CAS is not a base CAS: a fresh PR read cannot prevent a concurrent retarget.
-Automated merge requires a server-side guard that enforces the pinned default
-branch as the merge target, regardless of publication risk. If no such guard
-is available, print `[x]` and stop for manual merge.
+findings are unresolved, return to step 2.
+
+Prefer server-side enforcement of both the pinned head and default branch.
+GitHub's `--match-head-commit` enforces the head only; a fresh PR read narrows
+but does not eliminate the retarget race. If no server-side base guard exists,
+an explicit request to release authorizes GitHub's head-pinned squash merge
+with the immediate default/base checks below. State the limitation and proceed
+without asking again. This does not override repository rules, required checks
+or reviews, or the exact-head requirement. Without an explicit release request
+or a base guard, print `[x]` and stop for manual merge.
 
 Confirm local `HEAD` still matches the head pin. Resolve the default branch
 fresh from GitHub and fetch its tip as above. Immediately before `gh pr merge
@@ -408,7 +413,12 @@ unverified SHA. A conflict,
 squash refusal or branch-protection refusal is `[x]` with gh's message. Keep the
 merged pin as `headRefOid` for step 7. Delete the branch there, not here, because
 a worktree holding it blocks the local delete.
-Then `git fetch --prune`. `[+] merged <PR title>`.
+After the command, confirm the PR is merged into the pinned default branch.
+Then `git fetch --prune` and verify that the PR's reported merge commit is
+reachable from the fetched default branch. If either check fails, report the
+actual outcome and stop before manual publication or cleanup. Observe any
+publication that already started; do not trigger a retry. Otherwise print
+`[+] merged <PR title>`.
 
 ## 4. finding tickets|beads...
 
