@@ -55,26 +55,33 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Check whether this run still matches main
+        id: freshness
+        run: |
+          if [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping release: main advanced after CI started for $GITHUB_SHA"
+          fi
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.freshness.outputs.current == 'true'
         with:
           node-version: '24'
           cache: npm
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        if: steps.freshness.outputs.current == 'true'
       - run: npm ci --ignore-scripts
-      - name: Install supported harness CLIs
-        run: |
-          npm install --prefix "$RUNNER_TEMP/harnesses" @anthropic-ai/claude-code@2.1.333 @openai/codex@0.170.0
-          echo "$RUNNER_TEMP/harnesses/node_modules/.bin" >> "$GITHUB_PATH"
-      - name: Validate the current main revision before publishing
-        run: |
-          uv run --python 3.12 --with pytest --with pyyaml pytest
-          uv run --python 3.12 --with pytest --with pyyaml pytest -m integration tests/integration
-          uv run --python 3.12 scripts/generate_manifests.py --check
-          uv run --python 3.12 scripts/generate_agents.py --check
+        if: steps.freshness.outputs.current == 'true'
       - name: Publish release
+        if: steps.freshness.outputs.current == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          git fetch --no-tags origin refs/heads/main
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo "::notice::Skipping release: main advanced after CI started for $GITHUB_SHA"
+            exit 0
+          fi
           git config core.hooksPath .github/release-hooks
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

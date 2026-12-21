@@ -79,10 +79,17 @@ Stage new skill files before `task test:install`; it installs only tracked files
 
 ## Releases
 
-Every merge to `main` releases. The version comes from the squash commit's
-Conventional Commit type; anything that is not `feat:` or breaking is a patch.
-`task release` retries a failed release. If only the GitHub Release is missing,
-run `gh release create vX.Y.Z --verify-tag --generate-notes --title vX.Y.Z`.
+Merging to `main` starts CI and a release. Only one release job publishes at a
+time. It reuses the `manifests` and `installation` results from its own run and
+publishes only if that checked commit is still the tip of `main`. Superseded
+runs skip publication; the newer push runs its own checks and can publish all
+changes since the last tag. If `main` moves during publication, the non-force,
+atomic push rejects the version-bump commit and tag together.
+
+The version comes from the squash commits' Conventional Commit types. Changes
+that are neither features nor breaking changes get a patch bump. `task release`
+retries a failed release. If only the GitHub Release is missing, run
+`gh release create vX.Y.Z --verify-tag --generate-notes --title vX.Y.Z`.
 
 ### Merge queue
 

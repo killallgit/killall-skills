@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import pytest
+import yaml
 
 pytestmark = pytest.mark.integration
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,6 +74,37 @@ def commit(clone, message):
     git(clone, "add", ".")
     git(clone, "commit", "-m", message)
     git(clone, "push")
+
+
+@pytest.mark.parametrize("main_advanced", [False, True], ids=["current", "superseded"])
+def test_release_step_publishes_only_the_checked_main(checkout, tmp_path, monkeypatch, main_advanced):
+    clone, origin = checkout
+    checked = git(clone, "rev-parse", "HEAD")
+    publisher = tmp_path / "publisher"
+    git(tmp_path, "clone", str(origin), str(publisher))
+    if main_advanced:
+        commit(clone, "fix: advance main after the release job checked out")
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/manifests.yml").read_text())
+    steps = workflow["jobs"]["release"]["steps"]
+    publish = next(step["run"] for step in steps if step.get("name") == "Publish release")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    npm = bin_dir / "npm"
+    npm.write_text('#!/bin/sh\nprintf "%s\\n" "$*" > "$PUBLISH_TRACE"\n')
+    npm.chmod(0o755)
+    trace = tmp_path / "publish-trace"
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("GITHUB_SHA", checked)
+    monkeypatch.setenv("PUBLISH_TRACE", str(trace))
+
+    result = run(publisher, "bash", "-e", "-c", publish)
+
+    if main_advanced:
+        assert "Skipping release" in result.stdout
+        assert not trace.exists()
+    else:
+        assert trace.read_text() == "run release\n"
 
 
 @pytest.mark.parametrize(("message", "version"), [
