@@ -31,5 +31,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base verify/branch-rules-16da0f8-target --head verify/branch-rules-16da0f8-driver --title 'Temporary branch rules probe' --body 'Disposable merge-queue validation, not for main.')
-          gh pr merge "$url" --match-head-commit "$GITHUB_SHA"
+          id=$(gh pr view 80 --repo "$GITHUB_REPOSITORY" --json id,baseRefName,headRefOid | jq -er --arg head "$GITHUB_SHA" 'select(.baseRefName=="verify/branch-rules-16da0f8-target" and .headRefOid==$head) | .id')
+          test -n "$id"
+          gh api graphql -f query='mutation($id:ID!, $head:GitObjectID!) { enqueuePullRequest(input:{pullRequestId:$id, expectedHeadOid:$head}) { mergeQueueEntry { id state } } }' -f id="$id" -f head="$GITHUB_SHA"
