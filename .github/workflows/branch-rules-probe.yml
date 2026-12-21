@@ -3,6 +3,9 @@ name: Temporary branch rules probe
 on:
   push:
     branches: [verify/branch-rules-16da0f8-driver]
+  merge_group:
+    types: [checks_requested]
+    branches: [verify/branch-rules-16da0f8-target]
 
 permissions:
   contents: read
@@ -16,27 +19,17 @@ jobs:
           fetch-depth: 2
       - run: git diff --check HEAD^ HEAD
 
-  probe-push:
+  probe-queue:
+    if: github.event_name == 'push'
     needs: probe-check
     runs-on: ubuntu-latest
     permissions:
-      checks: read
       contents: write
+      pull-requests: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
-      - name: Push only this checked commit to the disposable target
+      - name: Queue only the disposable PR with the built-in Actions token
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for _ in {1..8}; do
-            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --jq '.check_runs[] | select(.name == "probe-check" and .app.id == 15368) | .conclusion')
-            if [ "$result" = success ]; then
-              git push origin "$GITHUB_SHA:refs/heads/verify/branch-rules-16da0f8-target"
-              exit
-            fi
-            sleep 5
-          done
-          echo 'The required check did not report success'
-          exit 1
+          url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base verify/branch-rules-16da0f8-target --head verify/branch-rules-16da0f8-driver --title 'Temporary branch rules probe' --body 'Disposable merge-queue validation, not for main.')
+          gh pr merge "$url" --match-head-commit "$GITHUB_SHA"
