@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.7.1](https://github.com/killallgit/killall-skills/compare/v10.7.0...v10.7.1) (2026-12-21)
+
+### Bug Fixes
+
+* **release:** publish only checked main commits ([#81](https://github.com/killallgit/killall-skills/issues/81)) ([debc2ff](https://github.com/killallgit/killall-skills/commit/debc2ffff309c1b86eff8e961142f8b65e1c1410))
+
 ## [10.7.0](https://github.com/killallgit/killall-skills/compare/v10.6.0...v10.7.0) (2026-12-20)
 
 ### Features
