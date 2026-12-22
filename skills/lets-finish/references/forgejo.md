@@ -14,7 +14,7 @@
   to stderr (`HTTP/2.0 404 Not Found`) and require 2xx. An error body is a
   failed read, not an empty result.
 - Read lists with `?limit=50&page=N` (`&` after another query) until a page is
-  empty. Issue comments arrive all at once; read them once.
+  empty or adds no new `id`. Some endpoints ignore `page` and return everything.
 
 `R` below is `/repos/{owner}/{repo}`, so write it out in the command.
 
@@ -26,15 +26,15 @@
 | Read a PR | `GET R/pulls/<n>`: fields below |
 | Open PR for a branch | `GET R/pulls?state=open`, match `head.ref` (**Branch lookups**) |
 | My open PRs | the same list, `user.login` equal to `login` from `GET /user` |
-| Merged heads of a branch | `GET R/pulls?state=closed`, keep `merged` with that branch as `head.label` (**Branch lookups**), read `head.sha` |
-| Check out a PR | `git fetch <remote> <head.ref>` (fork: `git fetch <head.repo.clone_url> <head.ref>:<head.ref>`), then `git switch <head.ref>` |
+| Merged heads of a branch | `GET R/pulls?state=closed`, keep `merged` with that branch as `head.label` (**Branch lookups**), then `git ls-remote <remote> 'refs/pull/<n>/head'` |
+| Check out a PR | see **Checking out a PR** |
 | Open a PR | `tea pulls create --base <default> --head <branch> --title <title> --description-file <file>` |
 | Edit title or body | `tea pulls edit --title <title> --description-file <file> <n>` |
 | Ready or draft | `tea pulls edit --ready <n>` or `tea pulls edit --draft <n>` |
 | Update someone else's branch | `tea api --include --login <login> --repo <owner>/<repo> -X POST 'R/pulls/<n>/update?style=merge'` |
 | Commit statuses | `GET R/commits/<sha>/statuses` |
 | Workflow runs | `tea actions runs ls` |
-| Required checks and reviews | `GET R/branch_protections`, rule for the base branch |
+| Required checks and reviews | `GET R/branches/<base>` |
 | Submitted reviews | `GET R/pulls/<n>/reviews` |
 | Inline findings | `GET R/pulls/<n>/reviews/<id>/comments` |
 | Comment on a PR or issue | `tea comment <n> "<body>"` |
@@ -48,11 +48,21 @@ matches and `head.repo.full_name` is the repository of the branch's own remote.
 More than one match, or a null `head.repo` (deleted fork), is ambiguous: stop before
 any write. In the merged-heads survey, report the branch as unfinished.
 
+## Checking out a PR
+
+- Same repository: `git fetch <remote> <head.ref>`, then
+  `git switch <head.ref>`.
+- Fork: `git fetch <head.repo.clone_url> <head.ref>:pr-<n>`, then
+  `git switch pr-<n>`. Update it there with
+  `git pull --ff-only <head.repo.clone_url> <head.ref>`. Push only with an
+  explicit destination, keeping any lease:
+  `git push <head.repo.clone_url> pr-<n>:<head.ref>`.
+
 ## Fields
 
 | `gh` | Forgejo |
 | --- | --- |
-| `headRefOid` | `head.sha` |
+| `headRefOid` | `head.sha` for an open PR. Merged: `git ls-remote <remote> 'refs/pull/<n>/head'` (`head.sha` follows the live branch) |
 | `headRefName` | `head.ref`; `head.label` once the branch is deleted (`head.ref` is then `refs/pull/<n>/head`) |
 | `baseRefName` | `base.ref` |
 | `isDraft` | `draft` |
@@ -72,8 +82,9 @@ There are no check runs; Actions report as commit statuses. Read the value from
 highest `id` wins. `success` and `skipped` pass, `pending` waits, `failure`,
 `error` and `warning` fail.
 
-The protection rule gives `enable_status_check`, `status_check_contexts` (may be
-glob patterns), `required_approvals` and `block_on_outdated_branch`.
+The base branch read (`GET R/branches/<base>`) gives `protected`,
+`enable_status_check`, `status_check_contexts` (may be glob patterns) and
+`required_approvals`.
 
 ## Reviews
 

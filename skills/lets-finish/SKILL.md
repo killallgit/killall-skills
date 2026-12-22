@@ -21,21 +21,29 @@ has one. Without it, stop and tell the user what needs fixing.
 A PR branch behind its base is work to do, never a reason to stop or ask.
 Update it, push it, and rerun the gates.
 
-- **Your own branch** (you authored the PR, or this session made the branch):
-  rebase it, as under **Rebased** below.
-- **Someone else's branch:** keep their history. Immediately before updating,
-  re-read the PR: a changed base name stops as a retarget, a moved head follows
-  the head-change rule. Then merge the base in server-side with `gh api -X PUT
-  repos/<base-repo>/pulls/<n>/update-branch -f expected_head_sha=<head-sha>`,
-  which refuses if the head moved, and fetch the new head. If a conflict makes
-  it fail, merge the verified base into a local checkout of their branch,
-  resolve it, and push normally, without force.
+**Your own branch** (you authored the PR, or this session made the branch):
+rebase it, as under **Rebased** below.
 
-After any update, return to **Pin the base and head before verification**, pin
-both the new base SHA and the new head SHA, and restart at step 1.
+**Someone else's branch:** keep their history.
+
+- Re-read the PR just before updating. A changed base name stops as a retarget;
+  a moved head follows the head-change rule.
+- Merge the base in server-side: `gh api -X PUT
+  repos/<base-repo>/pulls/<n>/update-branch -f expected_head_sha=<head-sha>`.
+  It refuses if the head moved.
+- The call returns before the head moves. Poll the PR for up to two minutes
+  until `headRefOid` changes, then fetch. Still unchanged: `[x]` with the API's
+  message, and send no second update.
+- If a conflict makes the call fail, merge the verified base into a local
+  checkout of their branch and resolve it there. Push without force, naming the
+  PR's head repository and branch (`git push <head-repo-url>
+  HEAD:refs/heads/<headRefName>`), never a bare `git push`.
+
+**After any update**, return to **Pin the base and head before verification**,
+pin both the new base SHA and the new head SHA, and restart at step 1.
 
 Resolve a mechanical conflict yourself; one that needs judgement goes to
-`builder`. Stop only when a conflict cannot be resolved or the push is refused.
+`builder`. A conflict that cannot be resolved or a refused push stops the run.
 
 ## Arguments
 
@@ -191,7 +199,8 @@ Use the PR numbers in the argument, each from a checkout of its branch
 Before switching or updating a checkout, inspect staged, unstaged and untracked
 work and local commits. Preserve unrelated or unpublished work; if you cannot
 safely use or update the checkout, stop and report what needs preserving. After
-each checkout, confirm `git branch --show-current` names the PR's `headRefName`;
+each checkout, confirm `git branch --show-current` names the PR's `headRefName`
+(a fork PR on Forgejo or Gitea: `pr-<n>`, with local `HEAD` at its head SHA);
 when it does not, print `[x]` and stop, because every later check would run on
 the wrong branch and pass for the wrong reason. With none, use the item chosen
 above, from the checkout that holds its branch (`gh pr checkout <n>` or

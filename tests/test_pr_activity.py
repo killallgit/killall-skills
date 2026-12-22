@@ -309,11 +309,12 @@ def tea_routes(statuses=(), reviews=(), comments=(), pulls=None):
             "/reviews": list(reviews), "/comments": list(comments)}
 
 
-def test_tea_latest_status_per_context_wins(monkeypatch):
+@pytest.mark.parametrize("order", [1, -1], ids=["newest-first", "oldest-first"])
+def test_tea_latest_status_per_context_wins(monkeypatch, order):
     rows = [dict(id=3, context="ci", status="success", state=None),
             dict(id=2, context="ci", status="failure", state=None),
             dict(id=4, context="lint", status="pending", state=None)]
-    client, _ = fake_tea(monkeypatch, tea_routes(statuses=[rows]))
+    client, _ = fake_tea(monkeypatch, tea_routes(statuses=[rows[::order]]))
     report = activity.summarize(client.snapshot(7))
     assert report["failed"] == []
     assert report["pending"] == ["lint: pending"]

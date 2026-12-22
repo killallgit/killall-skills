@@ -62,7 +62,7 @@ ref, upstream, and linked worktree path, and query PRs with
 `gh pr list --state all --head "$short_branch"` (Forgejo or Gitea: `tea pulls
 ls --login <login> --repo <owner>/<repo> --state all --limit 50 --page <N>
 --output json --fields index,state,head`, paged until empty and matched on
-`head`; then `tea api --include --login <login> --repo <owner>/<repo>
+`head` (the branch, or ending in `:<branch>`); then `tea api --include --login <login> --repo <owner>/<repo>
 '/repos/{owner}/{repo}/pulls/<n>'` must return 2xx with `head.repo.full_name`
 naming the repository of the branch's own remote, else the PR state is unknown).
 A failed PR lookup is unknown, not no PR.

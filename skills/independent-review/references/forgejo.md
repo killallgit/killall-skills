@@ -14,7 +14,7 @@
   to stderr (`HTTP/2.0 404 Not Found`) and require 2xx. An error body is a
   failed read, not an empty result.
 - Read lists with `?limit=50&page=N` (`&` after another query) until a page is
-  empty. Issue comments arrive all at once; read them once.
+  empty or adds no new `id`. Some endpoints ignore `page` and return everything.
 
 `R` below is `/repos/{owner}/{repo}`, so write it out in the command.
 
