@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.8.0](https://github.com/killallgit/killall-skills/compare/v10.7.1...v10.8.0) (2026-12-22)
+
+### Features
+
+* **skills:** support Forgejo through tea and update branches behind their base ([#82](https://github.com/killallgit/killall-skills/issues/82)) ([17492c0](https://github.com/killallgit/killall-skills/commit/17492c0429d120b19c93a1b473612e5c3c2cd7c5))
+
 ## [10.7.1](https://github.com/killallgit/killall-skills/compare/v10.7.0...v10.7.1) (2026-12-21)
 
 ### Bug Fixes
