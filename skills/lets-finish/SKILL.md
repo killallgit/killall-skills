@@ -16,6 +16,35 @@ This skill runs on a small model: it waits, triggers, and merges. A code change,
 such as fixing a review finding, goes to the `builder` agent when this project
 has one. Without it, stop and tell the user what needs fixing.
 
+## Behind the base
+
+A PR branch behind its base is work to do, never a reason to stop or ask.
+Update it, push it, and rerun the gates.
+
+**Your own branch** (you authored the PR, or this session made the branch):
+rebase it, as under **Rebased** below.
+
+**Someone else's branch:** keep their history.
+
+- Re-read the PR just before updating. A changed base name stops as a retarget;
+  a moved head follows the head-change rule.
+- Merge the base in server-side: `gh api -X PUT
+  repos/<base-repo>/pulls/<n>/update-branch -f expected_head_sha=<head-sha>`.
+  It refuses if the head moved.
+- The call returns before the head moves. Poll the PR for up to two minutes
+  until `headRefOid` changes, then fetch. Still unchanged: `[x]` with the API's
+  message, and send no second update.
+- If a conflict makes the call fail, merge the verified base into a local
+  checkout of their branch and resolve it there. Push without force, naming the
+  PR's head repository and branch (`git push <head-repo-url>
+  HEAD:refs/heads/<headRefName>`), never a bare `git push`.
+
+**After any update**, return to **Pin the base and head before verification**,
+pin both the new base SHA and the new head SHA, and restart at step 1.
+
+Resolve a mechanical conflict yourself; one that needs judgement goes to
+`builder`. A conflict that cannot be resolved or a refused push stops the run.
+
 ## Arguments
 
 Read the words after the command as plain-language overrides. Skip the step the
@@ -103,12 +132,11 @@ verified base, not a CLI default. Recheck the target for each repository or PR.
 
 - **GitHub:** Use `gh` against the verified host and repository. The `gh`
   examples below are GitHub-specific.
-- **Forgejo:** Use `tea` for forge operations, not `gh` or GitHub-only CI and
-  review helpers. Select the matching configured login and repository explicitly
-  (for example, `tea pulls --login <login> --repo <owner>/<repo>`). Use the
-  repository's documented workflow for equivalent gates. Stop before automated
-  merge if you cannot verify required checks and reviews or enforce the pinned
-  merge target and head server-side. A CLI substitution does not waive any gate.
+- **Forgejo or Gitea:** Use `tea`, not `gh`. Read
+  [references/forgejo.md](references/forgejo.md) before the first forge command
+  and use its equivalent for every `gh` example below. A CLI substitution does
+  not waive any gate: required checks or reviews you cannot verify stop the
+  merge.
 
 For an unfamiliar host, verify the forge from repository guidance or read-only
 server metadata; do not guess from the hostname. If the target, forge, or
@@ -221,7 +249,8 @@ diff and the commits:
 - **Rebased.** Fetch the verified default base from the PR's base repository
   (`git fetch origin refs/heads/<default>` when `origin` is that repository).
   Resolve `FETCH_HEAD` to `<base-sha>` and run `git merge-base --is-ancestor
-  <base-sha> HEAD`. When it is not an ancestor, record `git rev-parse HEAD` as
+  <base-sha> HEAD`. When it is not an ancestor, the branch is **Behind the
+  base**. To rebase your own branch, record `git rev-parse HEAD` as
   `<pre-rebase-local-sha>` and require a fresh PR read to show that exact
   `headRefOid` and the verified default `baseRefName`. Confirm local `HEAD` still
   equals `<pre-rebase-local-sha>` immediately before `git rebase <base-sha>`.
@@ -231,8 +260,7 @@ diff and the commits:
   `--force-with-lease=refs/heads/<headRefName>:<pre-rebase-local-sha>`.
   Never substitute a newer remote head for that lease expectation. If the
   lease fails because the PR head moved, preserve the local rebase and follow
-  the head-change rule below. Never merge the default branch in or rebase a
-  branch that is not yours. After resolving a conflict, run
+  the head-change rule below. After resolving a conflict, run
   `git diff --check <base-sha>...HEAD` and `git diff <base-sha>...HEAD | grep -nE
   '^\+(<{7}|={7}|>{7}|\|{7})'` before the push, so both look at the lines
   that go out, not the working tree or the whole tree (an unchanged `=======`
@@ -274,15 +302,15 @@ approval.
 ## Pin the base and head before verification
 
 Before the PR check above, resolve the current default branch of the PR's base
-repository from GitHub (`gh repo view <base-repo> --json defaultBranchRef`). Read
-`gh pr view <n> --json headRefOid,baseRefName` and require `baseRefName` to equal
-that default. Pin the default branch name; stop if the PR or user asks for any
+repository from the forge (`gh repo view <base-repo> --json defaultBranchRef`).
+Read `gh pr view <n> --json headRefOid,baseRefName` and require `baseRefName` to
+equal that default. Pin the default branch name; stop if the PR or user asks for any
 other base. Safely update the PR checkout to the reported head and verify local
 `HEAD`; keep uncommitted or unpublished work out of verification (use a clean
 checkout or stop, never drop the work). Run the PR check above. After any fixes
-and pushes, check the resulting diff again. Before step 1, verify GitHub still
-reports the pinned default name and fetch its tip again as above. If the tip
-moved, repeat the PR check (rebase if needed). Pin the verified base SHA and
+and pushes, check the resulting diff again. Before step 1, verify the forge
+still reports the pinned default name and fetch its tip again as above. If the tip
+moved, repeat the PR check (**Behind the base**). Pin the verified base SHA and
 checked head SHA. The PR head and local `HEAD` must match the head pin, and
 `baseRefName` must still equal the pinned default.
 
@@ -290,13 +318,15 @@ Use SHA-specific evidence where available. At each gate, bracket verification
 (including PR-number-based waits, check/status reads, review calls and
 exemptions) with fresh reads of both PR fields; both must match their pins.
 For local checks and reviews, confirm the checkout also stayed on the pinned
-SHA. Missing head or base evidence never passes a gate. On an unexpected base
-change, print `[x]` with the expected and actual targets and stop; do not adopt
-the new target or assume publishing authority for it. If only the head moves
-(including review fixes, autofixes or a rebase), invalidate CI, review and
-exemption decisions. Safely update the checkout, rerun the PR check, and restart
-at step 1 with a new head pin and the same base pin. Report CI and review outcomes
-against the pinned SHA.
+SHA. Missing head or base evidence never passes a gate. If the base branch
+**name** changes (the PR was retargeted), print `[x]` with the expected and
+actual names and stop; do not adopt the new target or assume publishing
+authority for it. The base branch's tip moving forward is normal: follow
+**Behind the base**. If only the head moves, other than by a base update (review
+fixes, autofixes, someone's push), invalidate CI, review and exemption
+decisions. Safely update the checkout, rerun the PR check, and restart at step 1
+with a new head pin and the same base pin. Report CI and review outcomes against
+the pinned SHA.
 
 ## 0. opening PR... (only when the branch has no open PR)
 
@@ -392,36 +422,40 @@ review findings on the pin without waiting for optional bots. If any applicable
 findings are unresolved, return to step 2.
 
 Prefer server-side enforcement of both the pinned head and default branch.
-GitHub's `--match-head-commit` enforces the head only; a fresh PR read narrows
-but does not eliminate the retarget race. If no server-side base guard exists,
-an explicit request to release authorizes a judgment call. Proceed with
-GitHub's head-pinned squash merge if the immediate default/base checks below
-pass and there is no concrete sign of a retarget, ambiguous release destination,
-or delayed merge that would outlive those checks. Briefly state the basis for
-proceeding or name the evidence that blocks it; do not ask again solely because
-a server-side base pin is unavailable. This does not override repository rules,
-required checks or reviews, or the exact-head requirement. Without an explicit
-release request or a base guard, print `[x]` and stop for manual merge.
+`--match-head-commit` enforces the head only; a fresh PR read narrows but does
+not close the retarget race. The user's request to finish or merge authorizes
+the head-pinned squash merge when the immediate default and base checks below
+pass and nothing concrete points to a retarget, an ambiguous publishing
+destination, or a delayed merge that would outlive those checks. When something
+does, name it and stop. Repository rules, required checks and reviews, the
+exact-head requirement, `don't merge` and `no release` still apply.
 
 Confirm local `HEAD` still matches the head pin. Resolve the default branch
-fresh from GitHub and fetch its tip as above. Immediately before `gh pr merge
+fresh from the forge and fetch its tip as above. Immediately before `gh pr merge
 <n> --squash --match-head-commit <pinned-sha>`, re-read `headRefOid,baseRefName`.
 Stop on a changed default name or PR base. If the default SHA differs from the
-base pin or is not an ancestor of the pinned head, invalidate CI and review and
-return to **Pin the base and head before verification**. Rerun the PR check
-(rebase if needed), pin the verified base and head there, then restart at step 1
-even if the head did not move. Otherwise, if the head changed, follow the
-head-change rule above. Never update a pin in this step or retry against an
-unverified SHA. A conflict,
-squash refusal or branch-protection refusal is `[x]` with gh's message. Keep the
-merged pin as `headRefOid` for step 7. Delete the branch there, not here, because
-a worktree holding it blocks the local delete.
-After the command, confirm the PR is merged into the pinned default branch.
-Then `git fetch --prune` and verify that the PR's reported merge commit is
-reachable from the fetched default branch. If either check fails, report the
-actual outcome and stop before manual publication or cleanup. Observe any
-publication that already started; do not trigger a retry. Otherwise print
-`[+] merged <PR title>`.
+base pin or is not an ancestor of the pinned head, invalidate CI and review,
+update the branch if it is behind, and end as **Behind the base** says, even if
+the head did not move. Otherwise, if the head changed, follow the head-change
+rule above. Never update a pin in this step or retry against an unverified SHA.
+
+When the merge is refused because the branch is behind its base (`gh pr view <n>
+--json mergeStateStatus` shows `BEHIND`, "not up to date", "base branch was
+modified", or Forgejo's block on an outdated branch), follow **Behind the
+base**. Any other refusal (a conflict you cannot resolve, squash not allowed,
+missing approval) is `[x]` with the CLI's message.
+
+Keep the merged pin as `headRefOid` for step 7. Delete the branch there, not
+here, because a worktree holding it blocks the local delete. After the command,
+confirm the PR is merged into the pinned default branch. Then `git fetch
+--prune` and verify that the PR's reported merge commit is reachable from the
+fetched default branch. If either check fails, report the actual outcome and
+stop before manual publication or cleanup. Observe any publication that already
+started; do not trigger a retry. Otherwise print `[+] merged <PR title>`. When
+the merge commit's first parent (`git rev-parse <merge-commit>^1`) is not the
+base pin, the default branch advanced during the merge. The merge stands and the
+run goes on; add to that line that the combination was not verified before
+landing.
 
 ## 4. finding tickets|beads...
 
@@ -434,8 +468,8 @@ PR title and body, and the PR's commit messages, in each tracker that exists:
   title.
 - **Jira**: ids shaped like `ABC-123`, through the Atlassian MCP tools when the
   host has them (`getJiraIssue`).
-- **GitHub issues**: `gh pr view --json closingIssuesReferences`, plus `#n`
-  references in the body.
+- **Forge issues** (GitHub, Forgejo, Gitea): `gh pr view --json
+  closingIssuesReferences`, plus `#n` references in the body.
 
 Skip a tracker that is not there (no `.beads/`, no `bd`, no Jira tools, no
 issue references) without comment. Drop anything already closed. If no tracker
@@ -455,7 +489,7 @@ explicit keyword:
   - beads: `bd close <id> --reason "Merged in <PR url>"`
   - Jira: add a comment with the PR url, then transition to Done
     (`getTransitionsForJiraIssue`, `transitionJiraIssue`)
-  - GitHub: already closed by the merge; add nothing
+  - Forge issue: already closed by the merge; add nothing
 - Only mentioned (`refs`, `part of`, a title match, or the id is just in the
   branch name): add a comment with the PR
   url and leave the status.

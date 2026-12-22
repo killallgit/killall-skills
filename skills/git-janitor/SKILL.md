@@ -19,7 +19,10 @@ cleanup policy below. Follow any more specific instruction in the user's request
 
 Confirm the repository root and resolve the default branch to a local commit.
 Use a default named by the user; otherwise try `origin/HEAD`, then
-`gh repo view --json defaultBranchRef` if available. Use `main` or `master`
+`gh repo view --json defaultBranchRef` if available. On a Forgejo or Gitea
+remote, read `default_branch` from `tea api --include --login <login> --repo
+<owner>/<repo> '/repos/{owner}/{repo}'` instead, and require a 2xx status line
+on stderr (`tea api` exits 0 on errors). Use `main` or `master`
 only when one is the sole plausible local default. Ask only if the reference
 remains ambiguous. Record the current checkout, all local branch tip OIDs,
 and `git worktree list --porcelain`.
@@ -56,8 +59,14 @@ uncertain**; note the evidence for each classification.
 
 Inspect unmerged branches yourself, read-only: the expected tip OID, default
 ref, upstream, and linked worktree path, and query PRs with
-`gh pr list --state all --head "$short_branch"`. A failed PR lookup is
-unknown, not no PR.
+`gh pr list --state all --head "$short_branch"` (Forgejo or Gitea: `tea pulls
+ls --login <login> --repo <owner>/<repo> --state all --limit 50 --page <N>
+--output json --fields index,state,head`, paged until empty and matched on
+`head` (the branch, or ending in `:<branch>`); then `tea api --include
+--login <login> --repo <owner>/<repo> '/repos/{owner}/{repo}/pulls/<n>'` must
+return 2xx with `head.repo.full_name` naming the repository of the branch's own
+remote, else the PR state is unknown). A failed PR lookup is unknown, not no
+PR.
 
 ## 3. Decide and clean without repeated prompts
 

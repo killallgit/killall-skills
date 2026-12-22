@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import os
 import re
@@ -15,7 +16,7 @@ GOOD = {"success", "neutral", "skipped"}
 EXIT_DONE, EXIT_FAILED, EXIT_TIMEOUT, EXIT_ERROR, EXIT_NONE = 0, 1, 2, 3, 5
 
 
-class GhError(Exception):
+class ForgeError(Exception):
     pass
 
 
@@ -35,28 +36,38 @@ def bot(login):
     return login.endswith("[bot]") or login.lower() in {"coderabbitai", "copilot", "copilot-pull-request-reviewer", "github-copilot"}
 
 
-class Client:
-    def __init__(self, repo=None):
-        self.repo = repo
+class Forge:
+    """A read-only forge CLI whose calls share the watch's deadline."""
+
+    def __init__(self):
         self.deadline = 0
 
-    def gh(self, *args):
+    def run(self, args, env=None):
         remaining = self.deadline - time.monotonic()
         if remaining <= 0:
             raise TimeoutError
-        env = dict(os.environ, GH_PROMPT_DISABLED="1")
-        if self.repo:
-            env["GH_REPO"] = self.repo
         try:
-            result = subprocess.run(["gh", *args], capture_output=True, text=True,
+            result = subprocess.run(args, capture_output=True, text=True,
                                     timeout=min(30, remaining), env=env)
         except subprocess.TimeoutExpired as err:
             if time.monotonic() >= self.deadline:
                 raise TimeoutError from err
-            raise GhError("GitHub request timed out") from err
+            raise ForgeError(f"{args[0]} request timed out") from err
         if result.returncode:
-            raise GhError(result.stderr.strip() or "GitHub request failed")
-        return json.loads(result.stdout)
+            raise ForgeError(result.stderr.strip() or f"{args[0]} request failed")
+        return result
+
+
+class Client(Forge):
+    def __init__(self, repo=None):
+        super().__init__()
+        self.repo = repo
+
+    def gh(self, *args):
+        env = dict(os.environ, GH_PROMPT_DISABLED="1")
+        if self.repo:
+            env["GH_REPO"] = self.repo
+        return json.loads(self.run(["gh", *args], env).stdout)
 
     def pages(self, endpoint):
         return self.gh("api", "--paginate", "--slurp", endpoint)
@@ -76,6 +87,52 @@ class Client:
         if latest["headRefOid"] != sha:
             return None
         return dict(head=head, checks=checks, statuses=statuses, workflows=workflows,
+                    reviews=reviews, comments=comments)
+
+
+class TeaClient(Forge):
+    """Forgejo and Gitea, which report CI as commit statuses only."""
+
+    def __init__(self, login, repo):
+        super().__init__()
+        self.login = login
+        self.repo = repo
+
+    def get(self, endpoint):
+        result = self.run(["tea", "api", "--include", "--login", self.login,
+                           "--repo", self.repo, endpoint])
+        # `tea api` exits 0 on HTTP errors; only the status line tells.
+        status = re.search(r"^HTTP/\S+ (\d{3}).*", result.stderr, re.MULTILINE)
+        if not status or not status[1].startswith("2"):
+            raise ForgeError(f"{endpoint}: {status[0] if status else 'no HTTP status'}")
+        return json.loads(result.stdout)
+
+    def pages(self, endpoint):
+        rows = {}
+        for page in itertools.count(1):
+            batch = self.get(f"{endpoint}?limit=50&page={page}")
+            # Some endpoints, such as issue comments, ignore `page` and repeat.
+            new = {row["id"]: row for row in batch if row["id"] not in rows}
+            if not new:
+                return list(rows.values())
+            rows.update(new)
+
+    def snapshot(self, pr):
+        root = "/repos/{owner}/{repo}"
+        pull = self.get(f"{root}/pulls/{pr}")
+        sha = pull["head"]["sha"]
+        head = dict(number=pull["number"], url=pull["html_url"], headRefOid=sha,
+                    reviewRequests=pull.get("requested_reviewers") or [])
+        # Forgejo has a `skipped` status, which GitHub statuses do not.
+        statuses = [dict(s, state="success" if s["status"] == "skipped" else s["status"])
+                    for s in self.pages(f"{root}/commits/{sha}/statuses")]
+        reviews = [r for r in self.pages(f"{root}/pulls/{pr}/reviews")
+                   if r["state"] not in {"PENDING", "REQUEST_REVIEW"}]
+        comments = self.pages(f"{root}/issues/{pr}/comments")
+        # Re-read to reject snapshots straddling a push.
+        if self.get(f"{root}/pulls/{pr}")["head"]["sha"] != sha:
+            return None
+        return dict(head=head, checks=[], statuses=statuses, workflows=[],
                     reviews=reviews, comments=comments)
 
 
@@ -219,7 +276,7 @@ def watch(client, pr, ttl, log_dir, clock=time, settle=10):
                     return EXIT_DONE
         except TimeoutError:
             break
-        except (GhError, ValueError, KeyError, TypeError, OSError) as err:
+        except (ForgeError, ValueError, KeyError, TypeError, OSError) as err:
             errors += 1
             last = None
             stable_at = clock.monotonic()
@@ -238,15 +295,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pr", type=int, help="PR number; defaults to the current branch's PR")
     parser.add_argument("--repo", help="OWNER/REPO; defaults to the current repository")
+    parser.add_argument("--login", metavar="NAME", help="tea login for a Forgejo or Gitea PR; omit for GitHub")
     parser.add_argument("--ttl", type=duration, default="15m", metavar="DURATION")
     parser.add_argument("--log-dir", help="artifact directory; defaults to a private temporary directory")
     args = parser.parse_args()
     if args.pr is not None and args.pr <= 0:
         parser.error("--pr must be positive")
+    if args.login and (args.pr is None or not args.repo):
+        parser.error("--login requires --pr and --repo")
+    client = TeaClient(args.login, args.repo) if args.login else Client(args.repo)
     log_dir = args.log_dir
     if not log_dir:
         log_dir = tempfile.mkdtemp(prefix=f"activity-{args.pr or 'current'}-")
-    return watch(Client(args.repo), args.pr, args.ttl, log_dir)
+    return watch(client, args.pr, args.ttl, log_dir)
 
 
 if __name__ == "__main__":
