@@ -1,6 +1,6 @@
 ---
 name: wait-for-action
-description: Wait for observable GitHub PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.
+description: Wait for observable GitHub, Forgejo or Gitea PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.
 ---
 
 # Wait for action
@@ -11,27 +11,33 @@ Resolve this skill's absolute directory as `<wait-for-action-dir>`. Keep the
 target checkout as the working directory; do not change into the skill directory.
 
 ```bash
-python3 "<wait-for-action-dir>/scripts/wait_for_action.py" [--pr N] [--repo OWNER/REPO] [--ttl 15m]
+python3 "<wait-for-action-dir>/scripts/wait_for_action.py" [--pr N] [--repo OWNER/REPO] [--login NAME] [--ttl 15m]
 ```
 
 - `--pr`: defaults to the current branch's PR. Pass it outside a checkout.
 - `--repo`: defaults to the current repository. Outside a checkout, pass
   `--repo OWNER/REPO` explicitly as well as `--pr N`. With no `--pr`, resolves
   the current branch's PR in that repository.
+- `--login`: the `tea` login for a Forgejo or Gitea PR; omit it for GitHub. It
+  requires `--pr` and `--repo`. Pick the login from `tea logins ls` whose URL or
+  SSH host matches the PR's remote.
 - `--ttl`: total budget, including API calls; accepts `45s`, `15m`, `1h`, or seconds.
 - `--log-dir`: optional artifact directory; otherwise creates a private unique one.
 
-Requires authenticated `gh` 2.48+ and Python 3.10+. Use one blocking call, or
-background it when the host's foreground timeout is shorter than the budget.
-Do not replace it with conversational polling. Each poll makes at least seven
-API calls, plus pagination; avoid concurrent waits against the same token and
-keep the budget short enough for the account's remaining API quota.
+Requires Python 3.10+ and authenticated `gh` 2.48+, or `tea` with `--login`.
+Use one blocking call, or background it when the host's foreground timeout is
+shorter than the budget. Do not replace it with conversational polling. Each
+poll makes at least seven `gh` or five `tea` API calls, plus pagination; avoid
+concurrent waits against the same token and keep the budget short enough for the
+account's remaining API quota.
 
 ## Fixed behavior
 
 - Poll every five seconds. Stop immediately on an observed failure.
 - Discover check runs, commit statuses, Actions workflows, bot reviews, review
   requests, and bot comments. Follow pagination and changes to the PR head.
+- Forgejo and Gitea report CI, Actions included, as commit statuses only. Their
+  bots have no `[bot]` suffix, so only known bot names are recognised.
 - Keep distinct check suites and overlapping running workflows separate.
   Discard completed results only when evidence establishes supersession.
 - Report completed check titles, including CodeRabbit skip/rate-limit notices.

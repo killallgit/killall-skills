@@ -25,6 +25,13 @@ An explicit user instruction such as `don't review` is a waiver. A caller's
 docs-only exemption may skip invoking this skill, but is not a waiver once
 independent review has been requested or attempted.
 
+## Resolve the forge
+
+Find the PR's remote with `git remote -v`. The `gh` commands below are for
+GitHub. For Forgejo or Gitea, read [references/forgejo.md](references/forgejo.md)
+before the first forge command, use its `tea` equivalents, and run the waiter
+with `--login <login> --pr <n> --repo <owner>/<repo>`.
+
 ## 1. Get a PR
 
 Run `gh pr view --json number,url,state,isDraft,headRefName`.

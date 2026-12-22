@@ -11,9 +11,12 @@ and repository-wide branch cleanup belong to `git-janitor`.
 
 ## 1. Fetch and resolve the default branch
 
-`git fetch --prune`. Resolve the default branch from `origin/HEAD`, else
-`gh repo view --json defaultBranchRef`. Compare against `origin/<default>`, not
-the local copy, which may be behind.
+`git fetch --prune`. Resolve the default branch from `origin/HEAD`, else from
+the remote's forge: `gh repo view --json defaultBranchRef` on GitHub; on Forgejo
+or Gitea, `default_branch` from `tea api --include --login <login> --repo
+<owner>/<repo> '/repos/{owner}/{repo}'` (it exits 0 on errors, so require a 2xx
+status line on stderr). Compare against `origin/<default>`, not the local copy,
+which may be behind.
 
 ## 2. Classify each dangling change
 
@@ -36,8 +39,9 @@ group lands in exactly one bucket, with the evidence noted:
   squash or a later rewrite counts as landed.
 - **Scratch**: throwaway by nature: debug prints, temp and log files, stray
   build output, an editor's backup files.
-- **PR work**: continues an open PR authored by the current `gh` user. Evidence
-  is overlap: the PR's diff touches the same files or the same feature, and the
+- **PR work**: continues an open PR authored by the current `gh` user (Forgejo
+  or Gitea: `login` from the same `tea api` call on `/user`). Evidence is
+  overlap: the PR's diff touches the same files or the same feature, and the
   change reads as the next step of that PR's description.
 - **Unclaimed**: everything else, including any group whose bucket rests on a
   guess. New work with no PR is unclaimed.

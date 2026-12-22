@@ -99,7 +99,7 @@
     {
       "name": "wait-for-action",
       "source": "./skills/wait-for-action",
-      "description": "Wait for observable GitHub PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.",
+      "description": "Wait for observable GitHub, Forgejo or Gitea PR activity to settle in one read-only call. Discovers CI and bot reviewers, including activity outside Actions. Never triggers reviews or decides what is required. Use after a push or when checking what is still running.",
       "category": "workflow",
       "homepage": "https://github.com/killallgit/killall-skills",
       "version": "10.7.1"

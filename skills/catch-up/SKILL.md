@@ -38,6 +38,9 @@ Read before writing. Cheap, and wrong summaries come from skipping it.
 4. **Trackers — only the ones this repo actually uses.** Check for wiring before
    querying, and skip any that is absent:
    - GitHub: `gh pr list`, `gh issue list`, `gh pr checks <n>` when a PR is open.
+   - Forgejo or Gitea: `tea pulls ls --output json --fields index,title,head,ci`
+     and `tea issues ls`, each with `--login <login> --repo <owner>/<repo>`
+     (the `tea logins ls` entry matching the remote).
    - Jira or another external tracker: query it only if the repo or the session
      already established a project key. Never guess one.
 

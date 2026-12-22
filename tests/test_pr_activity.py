@@ -72,11 +72,11 @@ def test_failure_is_not_hidden_by_pending_work(tmp_path):
 
 
 def test_api_errors_are_bounded_and_never_a_pass(tmp_path):
-    code, _, log = run(tmp_path, activity.GhError("offline"))
+    code, _, log = run(tmp_path, activity.ForgeError("offline"))
     assert code == 3
     assert "ERROR discovery failed" in log
 
-    code, clock, _ = run(tmp_path, snapshot(), activity.GhError("offline"), snapshot())
+    code, clock, _ = run(tmp_path, snapshot(), activity.ForgeError("offline"), snapshot())
     assert (code, clock.t) == (5, 20)
 
 
@@ -277,6 +277,99 @@ else:
     commands = [json.loads(line) for line in calls.read_text().splitlines()]
     assert len(commands) == 7
     assert all("POST" not in command and "-X" not in command for command in commands)
+
+
+def fake_tea(monkeypatch, routes, status="200 OK"):
+    """Serve `tea api` from routes: endpoint suffix -> successive JSON bodies."""
+    calls = []
+
+    def fake_run(args, **kwargs):
+        calls.append(args)
+        path, _, query = args[-1].partition("?")
+        page = int(query.rpartition("page=")[2] or 1) if query else 1
+        bodies = next(body for suffix, body in routes.items() if path.endswith(suffix))
+        if path.endswith("/pulls/7"):
+            body = bodies.pop(0) if len(bodies) > 1 else bodies[0]
+        else:
+            body = bodies[page - 1] if page <= len(bodies) else []
+        return SimpleNamespace(returncode=0, stdout=json.dumps(body), stderr=f"HTTP/2.0 {status}\nX: y\n")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    client = activity.TeaClient("<login>", "owner/repo")
+    client.deadline = activity.time.monotonic() + 5
+    return client, calls
+
+
+def pull(sha="abc"):
+    return dict(number=7, html_url="https://example.test/pulls/7", head=dict(sha=sha), requested_reviewers=None)
+
+
+def tea_routes(statuses=(), reviews=(), comments=(), pulls=None):
+    return {"/pulls/7": pulls or [pull()], "/statuses": list(statuses),
+            "/reviews": list(reviews), "/comments": list(comments)}
+
+
+def test_tea_latest_status_per_context_wins(monkeypatch):
+    rows = [dict(id=3, context="ci", status="success", state=None),
+            dict(id=2, context="ci", status="failure", state=None),
+            dict(id=4, context="lint", status="pending", state=None)]
+    client, _ = fake_tea(monkeypatch, tea_routes(statuses=[rows]))
+    report = activity.summarize(client.snapshot(7))
+    assert report["failed"] == []
+    assert report["pending"] == ["lint: pending"]
+
+
+def test_tea_skipped_status_is_not_a_failure(monkeypatch):
+    client, _ = fake_tea(monkeypatch, tea_routes(statuses=[[dict(id=1, context="ci", status="skipped")]]))
+    assert activity.summarize(client.snapshot(7))["failed"] == []
+
+
+def test_tea_unsubmitted_reviews_are_left_out(monkeypatch):
+    reviews = [dict(id=i, state=state) for i, state in enumerate(["PENDING", "REQUEST_REVIEW", "COMMENT"])]
+    client, _ = fake_tea(monkeypatch, tea_routes(reviews=[reviews]))
+    assert [r["state"] for r in client.snapshot(7)["reviews"]] == ["COMMENT"]
+
+
+def test_tea_http_error_with_exit_zero_is_not_an_empty_result(monkeypatch):
+    client, _ = fake_tea(monkeypatch, tea_routes(), status="404 Not Found")
+    with pytest.raises(activity.ForgeError, match="404"):
+        client.snapshot(7)
+
+
+def test_tea_pagination_stops_at_an_empty_page(monkeypatch):
+    client, calls = fake_tea(monkeypatch, tea_routes(statuses=[[dict(id=1, context="a", status="success")],
+                                                              [dict(id=2, context="b", status="success")]]))
+    assert len(client.snapshot(7)["statuses"]) == 2
+    assert [c[-1].rpartition("page=")[2] for c in calls if "/statuses" in c[-1]] == ["1", "2", "3"]
+
+
+def test_tea_pagination_stops_when_the_server_ignores_the_page(monkeypatch):
+    everything = [dict(id=1, body="hi")]
+    client, _ = fake_tea(monkeypatch, tea_routes(comments=[everything] * 100))
+    assert client.snapshot(7)["comments"] == everything
+
+
+def test_tea_snapshot_is_discarded_when_the_head_moves(monkeypatch):
+    client, _ = fake_tea(monkeypatch, tea_routes(pulls=[pull("abc"), pull("new")]))
+    assert client.snapshot(7) is None
+
+
+def test_tea_requests_are_get_only_for_the_named_login_and_repo(monkeypatch):
+    client, calls = fake_tea(monkeypatch, tea_routes())
+    client.snapshot(7)
+    assert calls
+    for args in calls:
+        assert args[:7] == ["tea", "api", "--include", "--login", "<login>", "--repo", "owner/repo"]
+        assert len(args) == 8
+
+
+@pytest.mark.parametrize("options", [["--pr", "7"], ["--repo", "owner/repo"]])
+def test_login_requires_pr_and_repo(options):
+    script = Path(__file__).resolve().parents[1] / "skills/wait-for-action/scripts/wait_for_action.py"
+    result = subprocess.run([sys.executable, str(script), "--login", "x", *options],
+                            capture_output=True, text=True, timeout=10)
+    assert result.returncode == 2
+    assert "--login requires --pr and --repo" in result.stderr
 
 
 @pytest.mark.parametrize("flag", ["--checks", "--coderabbit", "--no-trigger"])
