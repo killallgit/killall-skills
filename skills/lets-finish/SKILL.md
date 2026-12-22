@@ -23,9 +23,12 @@ Update it, push it, and rerun the gates.
 
 - **Your own branch** (you authored the PR, or this session made the branch):
   rebase it, as under **Rebased** below.
-- **Someone else's branch:** keep their history. Run `gh pr update-branch <n>`
-  to merge the base in server-side and fetch the new head. If a conflict makes
-  that fail, merge the verified base into a local checkout of their branch,
+- **Someone else's branch:** keep their history. Immediately before updating,
+  re-read the PR: a changed base name stops as a retarget, a moved head follows
+  the head-change rule. Then merge the base in server-side with `gh api -X PUT
+  repos/<base-repo>/pulls/<n>/update-branch -f expected_head_sha=<head-sha>`,
+  which refuses if the head moved, and fetch the new head. If a conflict makes
+  it fail, merge the verified base into a local checkout of their branch,
   resolve it, and push normally, without force.
 
 After any update, return to **Pin the base and head before verification**, pin
@@ -440,7 +443,11 @@ confirm the PR is merged into the pinned default branch. Then `git fetch
 --prune` and verify that the PR's reported merge commit is reachable from the
 fetched default branch. If either check fails, report the actual outcome and
 stop before manual publication or cleanup. Observe any publication that already
-started; do not trigger a retry. Otherwise print `[+] merged <PR title>`.
+started; do not trigger a retry. Otherwise print `[+] merged <PR title>`. When
+the merge commit's first parent (`git rev-parse <merge-commit>^1`) is not the
+base pin, the default branch advanced during the merge. The merge stands and the
+run goes on; add to that line that the combination was not verified before
+landing.
 
 ## 4. finding tickets|beads...
 

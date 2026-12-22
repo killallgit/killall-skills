@@ -2,8 +2,11 @@
 
 ## Ground rules
 
+- Written against tea 0.16.0; if a flag is missing, ask the user to upgrade
+  `tea`.
 - Pick the login from `tea logins ls` whose URL or SSH host matches the remote.
 - Pass `--login <login> --repo <owner>/<repo>` on every command, in long form.
+  Put all flags before the endpoint or number.
 - `GET <path>` below means:
   `tea api --include --login <login> --repo <owner>/<repo> '<path>'`
   `tea` fills `{owner}` and `{repo}` from `--repo`.
@@ -19,15 +22,22 @@
 
 | Need | Use |
 | --- | --- |
-| Find the branch's PR | `GET R/pulls?state=open`, match `head.ref`; merged or closed: `state=closed`, match `head.label` |
+| Find the branch's PR | `GET R/pulls?state=open`, match `head.ref`; merged or closed: `state=closed`, match `head.label` (**Branch lookups**) |
 | Read a PR | `GET R/pulls/<n>`: `head.sha`, `head.ref`, `draft`, `merged`, `html_url`, `user.login` |
 | Open a PR | `tea pulls create --base <default> --head <branch> --title <title> --description-file <file>` |
 | Default branch | `GET R`: `default_branch` |
-| Mark ready | `tea pulls edit <n> --ready` |
+| Mark ready | `tea pulls edit --ready <n>` |
 | Submitted reviews | `GET R/pulls/<n>/reviews` |
 | Inline findings | `GET R/pulls/<n>/reviews/<id>/comments` |
 | PR comments | `GET R/issues/<n>/comments` |
 | Answer findings | `tea comment <n> "<body>"` |
+
+## Branch lookups
+
+Forks can share a branch name. A PR belongs to a branch only when the name
+matches and `head.repo.full_name` is the repository of the branch's own remote.
+More than one match, or a null `head.repo` (deleted fork), is ambiguous: stop before
+any write.
 
 ## Reviews
 
