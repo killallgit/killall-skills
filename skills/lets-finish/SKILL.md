@@ -199,8 +199,7 @@ Use the PR numbers in the argument, each from a checkout of its branch
 Before switching or updating a checkout, inspect staged, unstaged and untracked
 work and local commits. Preserve unrelated or unpublished work; if you cannot
 safely use or update the checkout, stop and report what needs preserving. After
-each checkout, confirm `git branch --show-current` names the PR's `headRefName`
-(a fork PR on Forgejo or Gitea: `pr-<n>`, with local `HEAD` at its head SHA);
+each checkout, confirm `git branch --show-current` names the PR's `headRefName`;
 when it does not, print `[x]` and stop, because every later check would run on
 the wrong branch and pass for the wrong reason. With none, use the item chosen
 above, from the checkout that holds its branch (`gh pr checkout <n>` or

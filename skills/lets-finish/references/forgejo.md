@@ -4,6 +4,11 @@
 
 - Written against tea 0.16.0; if a flag is missing, ask the user to upgrade
   `tea`.
+- Fork PRs are not supported here. When the PR to work on has a null
+  `head.repo`, or `head.repo.full_name` differs from `base.repo.full_name`,
+  print `[x] fork PRs on Forgejo are not supported` and stop before any
+  checkout, push or comment; the user finishes it by hand. In the merged-heads
+  survey, a null `head.repo` instead reports the branch as unfinished.
 - Pick the login from `tea logins ls` whose URL or SSH host matches the remote.
 - Pass `--login <login> --repo <owner>/<repo>` on every command, in long form.
   Put all flags before the endpoint or number.
@@ -26,8 +31,8 @@
 | Read a PR | `GET R/pulls/<n>`: fields below |
 | Open PR for a branch | `GET R/pulls?state=open`, match `head.ref` (**Branch lookups**) |
 | My open PRs | the same list, `user.login` equal to `login` from `GET /user` |
-| Merged heads of a branch | `GET R/pulls?state=closed`, keep `merged` with that branch as `head.label` (**Branch lookups**), then `git ls-remote <remote> 'refs/pull/<n>/head'` |
-| Check out a PR | see **Checking out a PR** |
+| Merged heads of a branch | `GET R/pulls?state=closed`, keep `merged` with that branch as `head.label` (**Branch lookups**), then `git ls-remote <base-remote> 'refs/pull/<n>/head'` |
+| Check out a PR | `git fetch <remote> <head.ref>`, then `git switch <head.ref>` |
 | Open a PR | `tea pulls create --base <default> --head <branch> --title <title> --description-file <file>` |
 | Edit title or body | `tea pulls edit --title <title> --description-file <file> <n>` |
 | Ready or draft | `tea pulls edit --ready <n>` or `tea pulls edit --draft <n>` |
@@ -43,32 +48,24 @@
 
 ## Branch lookups
 
-Forks can share a branch name. A PR belongs to a branch only when the name
-matches and `head.repo.full_name` is the repository of the branch's own remote.
-More than one match, or a null `head.repo` (deleted fork), is ambiguous: stop before
-any write. In the merged-heads survey, report the branch as unfinished.
-
-## Checking out a PR
-
-- Same repository: `git fetch <remote> <head.ref>`, then
-  `git switch <head.ref>`.
-- Fork: `git fetch <head.repo.clone_url> <head.ref>:pr-<n>`, then
-  `git switch pr-<n>`. Update it there with
-  `git pull --ff-only <head.repo.clone_url> <head.ref>`. Push only with an
-  explicit destination, keeping any lease:
-  `git push <head.repo.clone_url> pr-<n>:<head.ref>`.
+A PR belongs to a branch only when the name matches and `head.repo.full_name` is
+this repository. More than one open match stops before any write. When the
+branch's own remote is another repository, its PR is a fork PR: stop as above
+rather than opening a new one.
 
 ## Fields
 
 | `gh` | Forgejo |
 | --- | --- |
-| `headRefOid` | `head.sha` for an open PR. Merged: `git ls-remote <remote> 'refs/pull/<n>/head'` (`head.sha` follows the live branch) |
+| `headRefOid` | `head.sha` for an open PR. Merged: `git ls-remote <base-remote> 'refs/pull/<n>/head'` (`head.sha` follows the live branch) |
 | `headRefName` | `head.ref`; `head.label` once the branch is deleted (`head.ref` is then `refs/pull/<n>/head`) |
 | `baseRefName` | `base.ref` |
 | `isDraft` | `draft` |
 | `isCrossRepository` | `head.repo.full_name` differs from `base.repo.full_name` |
 | `url`, `author` | `html_url`, `user.login` |
 | merge commit | `merge_commit_sha` |
+
+`<base-remote>` is the remote of the base repository.
 
 ## Updating someone else's branch
 
@@ -84,7 +81,7 @@ highest `id` wins. `success` and `skipped` pass, `pending` waits, `failure`,
 
 The base branch read (`GET R/branches/<base>`) gives `protected`,
 `enable_status_check`, `status_check_contexts` (may be glob patterns) and
-`required_approvals`.
+`required_approvals`. Write a `/` in the base name as `%2F`.
 
 ## Reviews
 
@@ -115,3 +112,6 @@ repository needs a set title. Leave `force_merge` unset. A status outside 2xx
 means not merged; read the message. Confirm with a fresh PR read: `merged` and
 `merge_commit_sha`. A 2xx with `merged` still false is not merged yet (it may be
 queued): report that, and do not send the merge again.
+
+- 409 `head out of date`: the head moved; follow the head-change rule.
+- 405 `head branch is behind the base branch`: follow **Behind the base**.

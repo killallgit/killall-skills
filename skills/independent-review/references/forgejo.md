@@ -4,6 +4,10 @@
 
 - Written against tea 0.16.0; if a flag is missing, ask the user to upgrade
   `tea`.
+- Fork PRs are not supported here. When the PR to work on has a null
+  `head.repo`, or `head.repo.full_name` differs from `base.repo.full_name`,
+  report review BLOCKED with `fork PRs on Forgejo are not supported` and stop
+  before any checkout, push or comment; the user finishes it by hand.
 - Pick the login from `tea logins ls` whose URL or SSH host matches the remote.
 - Pass `--login <login> --repo <owner>/<repo>` on every command, in long form.
   Put all flags before the endpoint or number.
@@ -34,10 +38,10 @@
 
 ## Branch lookups
 
-Forks can share a branch name. A PR belongs to a branch only when the name
-matches and `head.repo.full_name` is the repository of the branch's own remote.
-More than one match, or a null `head.repo` (deleted fork), is ambiguous: stop before
-any write.
+A PR belongs to a branch only when the name matches and `head.repo.full_name` is
+this repository. More than one open match stops before any write. When the
+branch's own remote is another repository, its PR is a fork PR: stop as above
+rather than opening a new one.
 
 ## Reviews
 

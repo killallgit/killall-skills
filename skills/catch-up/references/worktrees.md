@@ -32,11 +32,11 @@ work separately. Missing upstream means unpublished status unknown. Look up
 any branch's PR with `gh pr list --state all --head <branch>` when available
 (Forgejo or Gitea: `tea pulls ls --login <login> --repo <owner>/<repo> --state
 all --limit 50 --page <N> --output json --fields index,state,head`, paged until
-empty and matched on `head` (the branch, or ending in `:<branch>`); then `tea api --include --login <login> --repo
-<owner>/<repo> '/repos/{owner}/{repo}/pulls/<n>'` must return 2xx with
-`head.repo.full_name` naming the repository of the branch's own remote, else the
-PR state is unknown); a failed lookup is unknown, not evidence that no PR
-exists.
+empty and matched on `head` (the branch, or ending in `:<branch>`); then
+`tea api --include --login <login> --repo <owner>/<repo>
+'/repos/{owner}/{repo}/pulls/<n>'` must return 2xx with `head.repo.full_name`
+naming the repository of the branch's own remote, else the PR state is unknown);
+a failed lookup is unknown, not evidence that no PR exists.
 
 ## 2. Decide by purpose and evidence
 
