@@ -1,5 +1,11 @@
 # Changelog
 
+## [10.9.0](https://github.com/killallgit/killall-skills/compare/v10.8.0...v10.9.0) (2026-12-31)
+
+### Features
+
+* **independent-review:** add the exact command to review with Pi ([#83](https://github.com/killallgit/killall-skills/issues/83)) ([eb00df2](https://github.com/killallgit/killall-skills/commit/eb00df2f9e6ac0ac42bb22682b5ee865694754ea))
+
 ## [10.8.0](https://github.com/killallgit/killall-skills/compare/v10.7.1...v10.8.0) (2026-12-22)
 
 ### Features
