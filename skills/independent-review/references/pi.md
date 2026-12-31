@@ -23,6 +23,7 @@ echo "review output: $out"
 git fetch -q "$remote" "+refs/heads/$base:refs/remotes/$remote/$base"
 head=$(git rev-parse HEAD)
 git diff "$remote/$base...$head" -- :/ ':(top,exclude)*package-lock.json' > "$out/review.diff"
+test -s "$out/review.diff" || git diff "$remote/$base...$head" > "$out/review.diff" # only the lockfile changed
 test -s "$out/review.diff" || { echo "nothing to review" >&2; exit 1; }
 git diff --stat "$remote/$base...$head" >> "$out/review.diff"
 git worktree add -q --detach "$out/checkout" "$head"
@@ -30,8 +31,8 @@ cd "$out/checkout"
 cat > "$out/brief.md" <<BRIEF
 Review a code change that you did not write. The working directory is a checkout
 of the change. The diff against the base branch is in $out/review.diff: the changes,
-without those to package-lock.json, then a list of all changed files. Read all of it,
-then read the surrounding source to check each suspicion.
+then a list of all changed files. Changes to package-lock.json are left out when other
+files changed too. Read all of it, then read the surrounding source to check each suspicion.
 
 Review only: do not edit, commit or post anything. Report real defects the change
 introduces: wrong behavior, crashes, leaks of secrets or personal data, resource
@@ -62,6 +63,10 @@ timeout 900 pi -p --mode json --no-session --no-approve --no-context-files \
 - Add one sentence to the brief on what the repository is. Keep out what step 4 says
   to leave out.
 
+For the final verification round of step 4, replace the brief: give the findings of the
+round before and the commits that fix them, and ask only whether each fix resolves its
+finding without breaking the surrounding code.
+
 ## Wait for it
 
 1. Run the block as one background command of the host, so its exit wakes you. Do not
@@ -73,6 +78,8 @@ timeout 900 pi -p --mode json --no-session --no-approve --no-context-files \
 3. Then wait for the exit. Do not poll. A diff of 3,000 lines takes 3 to 5 minutes.
 
 ## Read the result
+
+In a new shell, first set `out` to the path printed as `review output:`.
 
 ```bash
 jq -rs '[.[] | select(.type == "message_end" and .message.role == "assistant").message]
