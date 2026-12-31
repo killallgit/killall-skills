@@ -126,7 +126,9 @@ in a reply. Stop after three rounds and report what is still open.
 
 Dispatch one reviewer that starts with **fresh context**: a new subagent, never
 a fork, and never this session. Where the host has no subagents, a headless
-`claude -p` or `codex exec` process serves.
+`claude -p`, `codex exec` or `pi -p` process serves. For Pi, use the exact command,
+wait and result check in `references/pi.md`. Close the standard input of any headless
+reviewer (`< /dev/null`): one that waits for it hangs without an error.
 
 Use the user's previously stated reviewer choice for this project when it is
 available; check project instructions and relevant saved project preferences.
